@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3AiMate\Command;
 
 use InvalidArgumentException;
+use KonradMichalik\Typo3AiMate\Command\Support\Clock;
 use KonradMichalik\Typo3AiMate\Command\Support\{RecordQueryInput, SchedulerTaskFormatter};
 use KonradMichalik\Typo3AiMate\Support\Cast;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -84,7 +85,7 @@ final class SchedulerCommand extends AbstractJsonCommand
         // TaskService resolves task titles through $GLOBALS['LANG'], which v13 requires to be set.
         $GLOBALS['LANG'] ??= $this->languageServiceFactory->create('default');
 
-        $now = time();
+        $now = Clock::now();
         $tasks = $this->collect(Cast::array($this->taskRepository->getGroupedTasks()), $now, null !== $uid);
         $result = [
             'installed' => true,

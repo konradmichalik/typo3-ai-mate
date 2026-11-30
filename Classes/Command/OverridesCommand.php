@@ -153,7 +153,7 @@ final class OverridesCommand extends AbstractJsonCommand
      */
     private function psr4Namespaces(PackageInterface $package): array
     {
-        $autoload = json_decode((string) json_encode($package->getValueFromComposerManifest('autoload')), true);
+        $autoload = json_decode(json_encode($package->getValueFromComposerManifest('autoload'), \JSON_THROW_ON_ERROR), true, 512, \JSON_THROW_ON_ERROR);
         $psr4 = Cast::array(Cast::array($autoload)['psr-4'] ?? null);
 
         return array_values(array_filter(array_map(strval(...), array_keys($psr4)), static fn (string $namespace): bool => '' !== $namespace));
