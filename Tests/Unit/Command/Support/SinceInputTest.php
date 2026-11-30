@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Tests\Unit\Command\Support;
 
+use KonradMichalik\Ttt\Attribute\FreezeTime;
 use KonradMichalik\Typo3AiMate\Command\Support\SinceInput;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * @author Konrad Michalik <hej@konradmichalik.dev>
  * @license GPL-2.0-or-later
  */
+#[FreezeTime('now')]
 final class SinceInputTest extends TestCase
 {
     #[Test]

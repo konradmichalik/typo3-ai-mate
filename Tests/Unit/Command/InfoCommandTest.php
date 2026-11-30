@@ -15,7 +15,7 @@ namespace KonradMichalik\Typo3AiMate\Tests\Unit\Command;
 
 use Composer\InstalledVersions;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
-use KonradMichalik\Ttt\Attribute\WithEnvironment;
+use KonradMichalik\Ttt\Attribute\{FreezeTime, WithEnvironment};
 use KonradMichalik\Typo3AiMate\Command\InfoCommand;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +39,7 @@ use function mkdir;
  * @license GPL-2.0-or-later
  */
 #[WithEnvironment]
+#[FreezeTime('now')]
 final class InfoCommandTest extends TestCase
 {
     #[Test]

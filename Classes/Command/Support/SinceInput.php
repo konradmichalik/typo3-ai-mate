@@ -38,7 +38,7 @@ final class SinceInput
         if (1 === preg_match('/^(\d+)\s*([smhd])$/i', $since, $matches)) {
             $unit = ['s' => 1, 'm' => 60, 'h' => 3600, 'd' => 86400][strtolower($matches[2])] ?? 1;
 
-            return time() - ((int) $matches[1] * $unit);
+            return Clock::now() - ((int) $matches[1] * $unit);
         }
 
         $timestamp = strtotime($since);

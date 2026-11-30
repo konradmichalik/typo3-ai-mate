@@ -15,6 +15,7 @@ namespace KonradMichalik\Typo3AiMate\Command;
 
 use Composer\InstalledVersions;
 use JsonException;
+use KonradMichalik\Typo3AiMate\Command\Support\Clock;
 use KonradMichalik\Typo3AiMate\Support\{OwnPackages, RuntimeArtifacts, ToolClusterGate};
 use ReflectionClass;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -316,6 +317,6 @@ final class InfoCommand extends AbstractJsonCommand
 
         $expiresAt = is_array($data) && is_int($data['expiresAt'] ?? null) ? $data['expiresAt'] : null;
 
-        return null !== $expiresAt && $expiresAt > time();
+        return null !== $expiresAt && $expiresAt > Clock::now();
     }
 }

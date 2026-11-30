@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Tests\Unit\Command;
 
-use KonradMichalik\Ttt\Attribute\WithEnvironment;
+use KonradMichalik\Ttt\Attribute\{FreezeTime, WithEnvironment};
 use KonradMichalik\Ttt\Fixture\LogFixtures;
 use KonradMichalik\Typo3AiMate\Command\LogsCommand;
 use PHPUnit\Framework\Attributes\Test;
@@ -30,6 +30,7 @@ use function strlen;
  * @license GPL-2.0-or-later
  */
 #[WithEnvironment]
+#[FreezeTime('now')]
 final class LogsCommandTest extends TestCase
 {
     private LogsCommand $command;

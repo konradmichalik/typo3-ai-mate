@@ -16,6 +16,7 @@ namespace KonradMichalik\Typo3AiMate\Command;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Exception\TableDoesNotExist;
 use InvalidArgumentException;
+use KonradMichalik\Typo3AiMate\Command\Support\Clock;
 use KonradMichalik\Typo3AiMate\Command\Support\{RecordQueryInput, RecordSchema, RecordTrimmer};
 use KonradMichalik\Typo3AiMate\Support\Cast;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -216,7 +217,7 @@ final class RecordsCommand extends AbstractJsonCommand
      */
     private function shape(array $rows, array $enableColumns, ?string $deleteField, array $redactColumns, bool $isFull, bool $explicit): array
     {
-        $now = Cast::int(\TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\TYPO3\CMS\Core\Context\Context::class)->getPropertyFromAspect('date', 'timestamp') ?? time());
+        $now = Clock::now();
         $valueLimit = $isFull ? 0 : self::VALUE_LIMIT;
 
         return array_map(static function (array $row) use ($enableColumns, $deleteField, $redactColumns, $now, $valueLimit, $explicit): array {
