@@ -100,7 +100,7 @@ final class ServiceDetailCommandTest extends TestCase
     public function aServiceThatFailsToInstantiateFailsWithItsExceptionMessageRatherThanCrashing(): void
     {
         $container = new InMemoryContainer(['acme.broken' => static function (): never {
-            throw new RuntimeException('missing runtime dependency', 5241347027);
+            throw new RuntimeException('missing runtime dependency', 1764600005);
         }]);
 
         $result = $this->runCommand($container, 'acme.broken');

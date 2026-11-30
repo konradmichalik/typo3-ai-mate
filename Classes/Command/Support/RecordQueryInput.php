@@ -39,7 +39,7 @@ final class RecordQueryInput
             return null;
         }
         if (!is_numeric($value)) {
-            throw new InvalidArgumentException(sprintf('Option "%s" must be numeric, got "%s".', $name, Cast::string($value)), 4232683209);
+            throw new InvalidArgumentException(sprintf('Option "%s" must be numeric, got "%s".', $name, Cast::string($value)), 1764600001);
         }
 
         return (int) $value;
@@ -63,12 +63,12 @@ final class RecordQueryInput
                 continue;
             }
             if (!str_contains($pair, '=')) {
-                throw new InvalidArgumentException(sprintf('Invalid where constraint "%s" (expected field=value).', $pair), 2337432224);
+                throw new InvalidArgumentException(sprintf('Invalid where constraint "%s" (expected field=value).', $pair), 1764600002);
             }
             [$field, $value] = explode('=', $pair, 2);
             $field = trim($field);
             if (!in_array($field, $columns, true)) {
-                throw new InvalidArgumentException(sprintf('Unknown field "%s" in where.', $field), 4626974546);
+                throw new InvalidArgumentException(sprintf('Unknown field "%s" in where.', $field), 1764600003);
             }
             $constraints[] = [$field, trim($value)];
         }

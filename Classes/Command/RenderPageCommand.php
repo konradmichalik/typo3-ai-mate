@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Command;
 
+use KonradMichalik\Typo3AiMate\Command\Support\Clock;
 use KonradMichalik\Typo3AiMate\Service\SiteUrlResolver;
 use KonradMichalik\Typo3AiMate\Support\Cast;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -94,7 +95,7 @@ final class RenderPageCommand extends AbstractJsonCommand
             return $this->emit($output, ['error' => $error ?? 'Unable to resolve a URL to render.'], Command::FAILURE);
         }
 
-        $boundary = time();
+        $boundary = Clock::now();
         $started = microtime(true);
         $request = $this->performRequest($url);
         $durationMs = (int) round((microtime(true) - $started) * 1000);

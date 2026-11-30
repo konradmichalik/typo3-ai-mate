@@ -247,7 +247,7 @@ final class RecordSchema
         $parts = explode(':', $orderBy, 2);
         $field = trim($parts[0]);
         if (!in_array($field, $columns, true)) {
-            throw new InvalidArgumentException(sprintf('Unknown field "%s" in order-by.', $field), 5379417855);
+            throw new InvalidArgumentException(sprintf('Unknown field "%s" in order-by.', $field), 1764600004);
         }
 
         return [$field, isset($parts[1]) && 'desc' === strtolower(trim($parts[1])) ? 'DESC' : 'ASC'];

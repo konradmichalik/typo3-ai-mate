@@ -62,7 +62,7 @@ final class RecordQueryInputTest extends TestCase
     public function parseWhereRejectsPairsWithoutAnEqualsSign(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionCode(2337432224);
+        $this->expectExceptionCode(1764600002);
         RecordQueryInput::parseWhere('CType', self::COLUMNS);
     }
 
