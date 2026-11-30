@@ -32,7 +32,7 @@ final class Typo3CliRunnerTest extends TestCase
     protected function setUp(): void
     {
         $this->rootDir = sys_get_temp_dir().'/typo3-ai-mate-'.bin2hex(random_bytes(8));
-        mkdir($this->rootDir.'/vendor/bin', 0777, true);
+        mkdir($this->rootDir.'/vendor/bin', 0o777, true);
 
         // Fake CLI: branches on the first argument (the command name).
         $script = <<<'PHP_WRAP'

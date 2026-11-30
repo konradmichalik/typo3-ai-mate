@@ -31,8 +31,8 @@ final class ProfilerStateProviderTest extends TestCase
     protected function setUp(): void
     {
         $this->rootDir = sys_get_temp_dir().'/typo3-ai-mate-state-'.bin2hex(random_bytes(8));
-        mkdir($this->rootDir.'/var/log', 0777, true);
-        mkdir($this->rootDir.'/vendor/bin', 0777, true);
+        mkdir($this->rootDir.'/var/log', 0o777, true);
+        mkdir($this->rootDir.'/vendor/bin', 0o777, true);
 
         // Stands in for `vendor/bin/typo3`: records the argv it was called with so
         // a test can assert the forwarded command, and mimics profiler:activate by

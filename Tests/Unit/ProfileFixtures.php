@@ -27,7 +27,7 @@ trait ProfileFixtures
     {
         $this->rootDir = sys_get_temp_dir().'/'.$prefix.bin2hex(random_bytes(8));
         $this->profilesDir = $this->rootDir.'/var/log/profiles';
-        mkdir($this->profilesDir, 0777, true);
+        mkdir($this->profilesDir, 0o777, true);
     }
 
     private function cleanupProfilesDir(): void

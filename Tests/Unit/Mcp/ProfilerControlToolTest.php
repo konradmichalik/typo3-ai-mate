@@ -34,8 +34,8 @@ final class ProfilerControlToolTest extends TestCase
     protected function setUp(): void
     {
         $this->rootDir = sys_get_temp_dir().'/typo3-ai-mate-ctrl-'.bin2hex(random_bytes(8));
-        mkdir($this->rootDir.'/var/log', 0777, true);
-        mkdir($this->rootDir.'/vendor/bin', 0777, true);
+        mkdir($this->rootDir.'/var/log', 0o777, true);
+        mkdir($this->rootDir.'/vendor/bin', 0o777, true);
         // Records every invocation, so a test can assert that a tool did *not*
         // shell out, and mimics the profiler commands' effect on the state file.
         file_put_contents($this->rootDir.'/vendor/bin/typo3', <<<'PHP'
