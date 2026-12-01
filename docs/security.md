@@ -3,11 +3,11 @@
 > [!WARNING]
 > All tools operate on the **local installation only** and must never be exposed over a network. [ai-mate](https://symfony.com/doc/current/ai/components/mate.html) redacts cookies, auth headers and secrets by default.
 
-Every command refuses to run in a Production context (`Environment::getContext()->isProduction()`) and answers with an error instead. Development, including sub-contexts such as `Development/DDEV`, and Testing stay allowed, the latter on purpose so the test suite exercises the real command path. The Mate process passes its `TYPO3_CONTEXT` through to the console, so the gate applies to tool calls as well as to direct console calls, provided the variable is set in the Mate process (see [application context](how-it-works.md#application-context)). No tool executes arbitrary code, and none expose a raw SQL surface: `typo3-records` is a structured, parameterised query with equality filters only, never a `SELECT` string.
+Every command refuses to run in a Production context (`Environment::getContext()->isProduction()`) and answers with an error instead. Development, including sub-contexts such as `Development/DDEV`, and Testing stay allowed, the latter on purpose so the test suite exercises the real command path. The Mate process passes its `TYPO3_CONTEXT` through to the console, so the gate applies to tool calls as well as to direct console calls, provided the variable is set in the Mate process (see [application context](how-it-works.md#application-context)). When it is not set there, tool calls assume `Development`, unlike TYPO3 itself, which assumes `Production`. A context set only through the web server (`SetEnv`) or in a `.env` file loaded at boot is not visible to the Mate process, so on such a host the gate does not stop tool calls. No tool executes arbitrary code, and none expose a raw SQL surface: `typo3-records` is a structured, parameterised query with equality filters only, never a `SELECT` string.
 
 ## Read-only by default
 
-Only 3 of the 47 tools mutate anything:
+Only 3 of the 45 tools mutate anything:
 
 - `typo3-profiler-start` / `-stop` change profiler control state, and only as a time-boxed dev switch. They touch no records.
 - `typo3-render-page` issues a real internal HTTP request, so it has side effects in caches and logs.

@@ -22,7 +22,7 @@ This _dev-only_ extension hands the assistant that already-resolved state instea
 > This package is in early development stage and may change significantly in the future. I am working steadily to release a stable version as soon as possible.
 
 > [!IMPORTANT]
-> This package is **disabled in the Production application context** (`Environment::getContext()->isProduction()`). Development, including sub-contexts like `Development/DDEV`, and Testing are allowed.
+> This package is **disabled in the Production application context** (`Environment::getContext()->isProduction()`). Development, including sub-contexts like `Development/DDEV`, and Testing are allowed. Tool calls see the `TYPO3_CONTEXT` of the Mate process. When it is not set there, they assume `Development`, unlike TYPO3 itself, which assumes `Production`. See [application context](docs/how-it-works.md#application-context).
 
 ## ✨ Features
 
