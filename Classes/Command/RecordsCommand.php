@@ -135,7 +135,7 @@ final class RecordsCommand extends AbstractJsonCommand
         } elseif (!$explicit) {
             $result['_hint'] = 'Columns with an empty, zero or null value are omitted per row; pass fields=<names> to read one regardless of its value.';
         }
-        $withheldHint = RecordSchema::withheldHint($table);
+        $withheldHint = RecordSchema::withheldHint($table, $selectFields);
         if (null !== $withheldHint) {
             $result['_hint'] = trim(Cast::string($result['_hint'] ?? '').' '.$withheldHint);
         }

@@ -175,10 +175,10 @@ final class RecordSchemaTest extends TestCase
     #[Test]
     public function redactColumnsWithholdsWhatTheSysLogToolWithholds(): void
     {
-        $columns = ['uid', 'tstamp', 'userid', 'IP', 'log_data', 'data', 'details', 'tablename'];
+        $columns = ['uid', 'tstamp', 'userid', 'IP', 'workspace', 'log_data', 'data', 'details', 'tablename'];
 
         self::assertSame(
-            ['userid', 'IP', 'log_data', 'data'],
+            ['userid', 'IP', 'workspace', 'log_data', 'data'],
             RecordSchema::redactColumns([], 'sys_log', $columns),
         );
     }
@@ -236,10 +236,19 @@ final class RecordSchemaTest extends TestCase
     #[Test]
     public function withheldHintPointsAtTheDedicatedTool(): void
     {
-        self::assertStringContainsString('typo3-syslog', (string) RecordSchema::withheldHint('sys_log'));
-        self::assertStringContainsString('typo3-scheduler', (string) RecordSchema::withheldHint('tx_scheduler_task'));
-        self::assertStringContainsString('mfa', (string) RecordSchema::withheldHint('be_users'));
-        self::assertNull(RecordSchema::withheldHint('tt_content'));
+        self::assertSame(
+            'Withheld and shown as ***: userid, IP. typo3-syslog reports this table without them.',
+            RecordSchema::withheldHint('sys_log', ['uid', 'userid', 'IP', 'details']),
+        );
+        self::assertStringContainsString('typo3-scheduler', (string) RecordSchema::withheldHint('tx_scheduler_task', ['uid', 'parameters']));
+        self::assertSame('Withheld and shown as ***: mfa, uc.', RecordSchema::withheldHint('be_users', ['uid', 'mfa', 'uc']));
+        self::assertNull(RecordSchema::withheldHint('tt_content', ['uid', 'userid']));
+    }
+
+    #[Test]
+    public function withheldHintIsAbsentWhenNoWithheldColumnIsSelected(): void
+    {
+        self::assertNull(RecordSchema::withheldHint('sys_log', ['uid', 'tstamp', 'details']));
     }
 
     #[Test]

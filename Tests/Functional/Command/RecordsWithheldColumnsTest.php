@@ -54,6 +54,7 @@ final class RecordsWithheldColumnsTest extends FunctionalTestCase
         foreach ($result['rows'] as $row) {
             self::assertSame('***', $row['userid']);
             self::assertSame('***', $row['IP']);
+            self::assertSame('***', $row['workspace']);
             self::assertSame('***', $row['log_data']);
         }
         $output = json_encode($result, \JSON_THROW_ON_ERROR);

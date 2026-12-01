@@ -17,6 +17,7 @@ use InvalidArgumentException;
 use KonradMichalik\Typo3AiMate\Support\{Cast, KeyPolicy};
 
 use function array_slice;
+use function implode;
 use function in_array;
 use function is_string;
 use function sprintf;
@@ -50,17 +51,17 @@ final class RecordSchema
      * column names are matched case-insensitively.
      */
     private const WITHHELD_COLUMNS = [
-        'sys_log' => ['userid', 'ip', 'log_data', 'data'],
+        'sys_log' => ['userid', 'ip', 'workspace', 'log_data', 'data'],
+        // v14 `execution_details` (interval, cron, start) is schedule config
+        // without a payload and stays readable; unverified against core SQL.
         'tx_scheduler_task' => ['serialized_task_object', 'serialized_executions', 'parameters'],
         'be_users' => ['mfa', 'uc'],
         'fe_users' => ['mfa', 'uc', 'felogin_forgothash'],
     ];
 
-    private const WITHHELD_HINTS = [
-        'sys_log' => 'userid, IP, log_data and data are withheld here; typo3-syslog reports log entries without them.',
-        'tx_scheduler_task' => 'The task payload columns are withheld here; typo3-scheduler reports tasks without their arguments.',
-        'be_users' => 'mfa and uc are withheld here, next to personal data and credentials.',
-        'fe_users' => 'mfa and uc are withheld here, next to personal data and credentials.',
+    private const DEDICATED_TOOLS = [
+        'sys_log' => 'typo3-syslog',
+        'tx_scheduler_task' => 'typo3-scheduler',
     ];
 
     /**
@@ -129,9 +130,23 @@ final class RecordSchema
         return array_values(array_filter($columns, static fn (string $column): bool => in_array(strtolower($column), $withheld, true)));
     }
 
-    public static function withheldHint(string $table): ?string
+    /**
+     * Names the selected columns that come back as `***`, and the tool that
+     * reports the table without them. Null when none of them was selected.
+     *
+     * @param list<string> $selectFields
+     */
+    public static function withheldHint(string $table, array $selectFields): ?string
     {
-        return self::WITHHELD_HINTS[strtolower($table)] ?? null;
+        $withheld = self::withheldColumns($table, $selectFields);
+        if ([] === $withheld) {
+            return null;
+        }
+
+        $hint = sprintf('Withheld and shown as ***: %s.', implode(', ', $withheld));
+        $tool = self::DEDICATED_TOOLS[strtolower($table)] ?? null;
+
+        return null === $tool ? $hint : sprintf('%s %s reports this table without them.', $hint, $tool);
     }
 
     /**
