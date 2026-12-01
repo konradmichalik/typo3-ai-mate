@@ -96,6 +96,9 @@ instead of finding out via a wasted call.
 
 ## What the tool surface does consistently
 
+- **Caches**: every tool reads the same caches the site does. After editing TCA, `Services.yaml`,
+  `ext_localconf.php` or site configuration, run `vendor/bin/typo3 cache:flush` before asking a tool
+  about the result, or it describes the state from before the edit.
 - **`request_id`** (= profile `token` = TYPO3 `Core\RequestId`, logged as
   `request="…"`) links the request-scoped tools: `typo3-profiler-*`, `typo3-page`,
   `typo3-logs-*` and `typo3-syslog` all accept or report it, so one failing
