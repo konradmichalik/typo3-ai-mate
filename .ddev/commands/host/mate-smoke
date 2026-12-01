@@ -137,6 +137,14 @@ check_pii_redaction() {
 }
 assert_behavior "typo3-records (PII/secret redaction)" "expected email/realName/password to be redacted" check_pii_redaction
 
+# Third-party extension settings named *ApiKey must be masked by key (fixture: sitepackage/ext_localconf.php).
+check_extension_api_key_redaction() {
+  local result
+  result="$(call_tool typo3-config "--section=extension --path=sitepackage")"
+  grep -q 'deeplApiKey' <<<"${result}" && ! grep -q 'smoke-test-not-a-real-key' <<<"${result}"
+}
+assert_behavior "typo3-config (extension *ApiKey redaction)" "expected the deeplApiKey value to be masked" check_extension_api_key_redaction
+
 # The envelope is part of the contract: application-derived output must arrive
 # flagged as untrusted data, so a regression that drops the wrapper is caught
 # here rather than in a reviewer's head.
