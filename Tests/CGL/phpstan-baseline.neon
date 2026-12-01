@@ -1,47 +1,6 @@
 parameters:
 	ignoreErrors:
-		-
-			message: '#^Error suppression via "@" should not be used\.$#'
-			identifier: ergebnis.noErrorSuppression
-			count: 1
-			path: ../../Classes/Command/ChangelogSearchCommand.php
-
-		-
-			message: '#^Error suppression via "@" should not be used\.$#'
-			identifier: ergebnis.noErrorSuppression
-			count: 1
-			path: ../../Classes/Command/InfoCommand.php
-
-		-
-			message: '#^Error suppression via "@" should not be used\.$#'
-			identifier: ergebnis.noErrorSuppression
-			count: 1
-			path: ../../Classes/Command/LogsCommand.php
-
-		-
-			message: '#^Error suppression via "@" should not be used\.$#'
-			identifier: ergebnis.noErrorSuppression
-			count: 1
-			path: ../../Classes/Command/Support/LogFileReader.php
-
-		-
-			message: '#^Error suppression via "@" should not be used\.$#'
-			identifier: ergebnis.noErrorSuppression
-			count: 1
-			path: ../../Classes/Command/Support/DeprecationOriginResolver.php
-
-		-
-			message: '#^Error suppression via "@" should not be used\.$#'
-			identifier: ergebnis.noErrorSuppression
-			count: 1
-			path: ../../Classes/Command/Support/PhpFileScanner.php
-
-		-
-			message: '#^Error suppression via "@" should not be used\.$#'
-			identifier: ergebnis.noErrorSuppression
-			count: 1
-			path: ../../Classes/Mate/ProfilerStateProvider.php
-
+		# All "@" entries in Tests/Unit below: best-effort cleanup of temp files and directories in tear down, a failing unlink or rmdir is harmless
 		-
 			message: '#^Error suppression via "@" should not be used\.$#'
 			identifier: ergebnis.noErrorSuppression

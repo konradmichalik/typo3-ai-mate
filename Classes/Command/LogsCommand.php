@@ -229,7 +229,7 @@ final class LogsCommand extends AbstractJsonCommand
         $files = glob(Environment::getVarPath().'/log/typo3_*.log') ?: [];
         sort($files);
         if (null !== $since) {
-            $files = array_values(array_filter($files, static fn (string $file): bool => (int) @filemtime($file) >= $since));
+            $files = array_values(array_filter($files, static fn (string $file): bool => is_file($file) && (int) filemtime($file) >= $since));
         }
 
         return $files;

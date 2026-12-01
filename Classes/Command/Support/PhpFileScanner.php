@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Command\Support;
 
-use KonradMichalik\Typo3AiMate\Support\Cast;
+use KonradMichalik\Typo3AiMate\Support\{Cast, ReadableFile};
 use PhpParser\{NodeTraverser, NodeVisitor, ParserFactory, PhpVersion};
 use PhpParser\NodeVisitor\NameResolver;
 use RuntimeException;
@@ -46,8 +46,8 @@ final readonly class PhpFileScanner
      */
     public function scan(string $absolutePath, string $relativeName, array $matcherConfigurations): ?array
     {
-        $code = @file_get_contents($absolutePath);
-        if (false === $code) {
+        $code = ReadableFile::contents($absolutePath);
+        if (null === $code) {
             return null;
         }
 

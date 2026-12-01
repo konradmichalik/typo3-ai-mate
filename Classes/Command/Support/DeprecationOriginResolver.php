@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Command\Support;
 
+use KonradMichalik\Typo3AiMate\Support\ReadableFile;
+
 use function array_slice;
 use function count;
 use function in_array;
@@ -156,7 +158,7 @@ final readonly class DeprecationOriginResolver
     {
         // Read on demand (unless a content cache was supplied) so the whole own-code
         // corpus is never held in memory at once.
-        $content = $ownFile['content'] ?? (string) @file_get_contents($ownFile['path']);
+        $content = $ownFile['content'] ?? ReadableFile::contents($ownFile['path']) ?? '';
         if ('' === $content) {
             return [];
         }

@@ -17,6 +17,7 @@ use Composer\InstalledVersions;
 use JsonException;
 use KonradMichalik\Typo3AiMate\Command\Support\Clock;
 use KonradMichalik\Typo3AiMate\Support\{OwnPackages, RuntimeArtifacts, ToolClusterGate};
+use KonradMichalik\Typo3AiMate\Support\ReadableFile;
 use ReflectionClass;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\{InputInterface, InputOption};
@@ -300,8 +301,8 @@ final class InfoCommand extends AbstractJsonCommand
      */
     private function isProfilerActivationWindowOpen(): bool
     {
-        $contents = @file_get_contents(Environment::getProjectPath().self::PROFILER_STATE_FILE);
-        if (false === $contents) {
+        $contents = ReadableFile::contents(Environment::getProjectPath().self::PROFILER_STATE_FILE);
+        if (null === $contents) {
             return false;
         }
 
