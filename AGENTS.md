@@ -81,6 +81,9 @@ ddev composer test:coverage         # merged coverage in .Build/coverage (pcov)
 
 - PHP-CS-Fixer with `konradmichalik/php-cs-fixer-preset` (`Tests/CGL/.php-cs-fixer.php`).
 - PHPStan at level max with `konradmichalik/phpstan-typo3-preset` and a baseline (`Tests/CGL/phpstan.neon`, `phpstan-baseline.neon`).
+- Dead code detection: `shipmonk/dead-code-detector` with `konradmichalik/phpstan-typo3-dead-code` and the ttt rules from `konradmichalik/ttt-phpstan`, included by hand in `Tests/CGL/phpstan.neon` (no extension installer). `sca` passes `--autoload-file=../../vendor/autoload.php`, which the detector needs to see the project's dependencies
+- Usages from `Tests/` do not keep code alive (`usageExcluders.tests`), so a method that only a test calls is reported. Entry points that Mate calls through reflection are marked by `Tests/CGL/phpstan/MateEntrypointProvider.php`: methods with a Mate attribute (`MateTool`, `MateResource`, `MateResourceTemplate`) and all cases of the enums in `Classes/Mcp/Enum`. A new attribute type or enum location needs an update there, not a baseline entry
+- Dead code findings are fixed by deleting the code, by `@api` in the PHPDoc for a method that is public API of the extension, or by a provider. The baseline holds no `shipmonk.dead*` entries, a new one needs a reason in the pull request. `deadProperties.neverRead` stays on, a value object that is only read by serialisation gets a read in its test instead of an ignore
 - Rector (`Tests/CGL/rector.php`) and `composer-dependency-analyser`.
 - `.editorconfig` is enforced via `ec`. `composer.json` is normalized with `ergebnis/composer-normalize`.
 - CI runs CGL, the security workflow and the tests through reusable workflows.

@@ -1,6 +1,15 @@
 includes:
 	- %rootDir%/../../konradmichalik/phpstan-typo3-preset/phpstan.neon.dist
+	- %rootDir%/../../shipmonk/dead-code-detector/rules.neon
+	- %rootDir%/../../konradmichalik/phpstan-typo3-dead-code/rules.neon
+	- %rootDir%/../../konradmichalik/ttt-phpstan/rules.neon
 	- phpstan-baseline.neon
+
+services:
+	-
+		class: KonradMichalik\Typo3AiMate\Cgl\PhpStan\MateEntrypointProvider
+		tags:
+			- shipmonk.deadCode.memberUsageProvider
 
 parameters:
 	level: max
@@ -10,4 +19,12 @@ parameters:
 	paths:
 		- ../../Classes
 		- ../../Configuration
+		- ../../ext_localconf.php
 		- ../../Tests/Unit
+
+	shipmonkDeadCode:
+		usageExcluders:
+			tests:
+				enabled: true
+				devPaths:
+					- %currentWorkingDirectory%/../../Tests

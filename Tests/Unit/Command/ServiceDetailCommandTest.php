@@ -36,7 +36,8 @@ final class ServiceDetailCommandTest extends TestCase
     #[Test]
     public function reportsClassSharedAndConstructorArgumentTypesForAPublicService(): void
     {
-        $container = new InMemoryContainer(['acme.logger' => static fn () => new WithTypedConstructor(new stdClass(), 'default', null)]);
+        $service = new WithTypedConstructor(new stdClass(), 'default', null);
+        $container = new InMemoryContainer(['acme.logger' => static fn () => $service]);
 
         $result = $this->runCommand($container, 'acme.logger');
 
@@ -44,6 +45,9 @@ final class ServiceDetailCommandTest extends TestCase
         self::assertSame('acme.logger', $result[1]['id']);
         self::assertSame(WithTypedConstructor::class, $result[1]['class']);
         self::assertTrue($result[1]['shared']);
+        self::assertSame('default', $service->label);
+        self::assertNull($service->nullable);
+        self::assertInstanceOf(stdClass::class, $service->dependency);
         self::assertSame([
             ['position' => 0, 'name' => 'dependency', 'type' => 'stdClass'],
             ['position' => 1, 'name' => 'label', 'type' => 'string'],

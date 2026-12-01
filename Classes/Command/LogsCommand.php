@@ -124,19 +124,9 @@ final class LogsCommand extends AbstractJsonCommand
 
     /**
      * Parse the tail window of every TYPO3 log file in var/log into a flat,
-     * chronological list. Files last modified before $since are skipped. Shared
-     * with the render-page command, which reuses this command as the log parser
-     * rather than re-globbing var/log itself.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function allEntries(?int $since = null): array
-    {
-        return $this->readEntries($since)['entries'];
-    }
-
-    /**
-     * Like allEntries(), and says whether any file was cut to its tail window.
+     * chronological list and say whether any file was cut to it. Files last
+     * modified before $since are skipped. Shared with the render-page command,
+     * which reuses this command as the log parser rather than re-globbing var/log.
      *
      * @return array{entries: list<array<string, mixed>>, truncated: bool}
      */

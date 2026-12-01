@@ -199,7 +199,7 @@ final class LogsCommandTest extends TestCase
     }
 
     #[Test]
-    public function allEntriesParsesEveryLogFileInVarLog(): void
+    public function readEntriesParsesEveryLogFileInVarLog(): void
     {
         LogFixtures::write(Environment::getVarPath().'/log/typo3_test.log', [
             'Mon, 15 Jun 2026 16:16:25 +0200 [ERROR] request="a" component="TYPO3.CMS.Core": One',
@@ -208,7 +208,7 @@ final class LogsCommandTest extends TestCase
             'Mon, 15 Jun 2026 16:16:26 +0200 [NOTICE] request="b" component="TYPO3.CMS.deprecations": Two',
         ]);
 
-        $messages = array_column($this->command->allEntries(), 'message');
+        $messages = array_column($this->command->readEntries()['entries'], 'message');
 
         self::assertContains('One', $messages);
         self::assertContains('Two', $messages);
@@ -378,7 +378,7 @@ final class LogsCommandTest extends TestCase
     }
 
     #[Test]
-    public function allEntriesSkipsFilesOlderThanTheSinceBound(): void
+    public function readEntriesSkipsFilesOlderThanTheSinceBound(): void
     {
         LogFixtures::write(Environment::getVarPath().'/log/typo3_stale.log', [
             'Mon, 15 Jun 2026 16:16:25 +0200 [ERROR] request="a" component="TYPO3.CMS.Core": Stale',
@@ -388,10 +388,10 @@ final class LogsCommandTest extends TestCase
             'Mon, 15 Jun 2026 16:16:26 +0200 [ERROR] request="b" component="TYPO3.CMS.Core": Fresh',
         ]);
 
-        $messages = array_column($this->command->allEntries(time() - 3600), 'message');
+        $messages = array_column($this->command->readEntries(time() - 3600)['entries'], 'message');
 
         self::assertSame(['Fresh'], $messages);
-        $everything = array_column($this->command->allEntries(), 'message');
+        $everything = array_column($this->command->readEntries()['entries'], 'message');
         sort($everything);
         self::assertSame(['Fresh', 'Stale'], $everything);
     }
