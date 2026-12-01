@@ -121,6 +121,15 @@ check_ssrf_guard() {
 }
 assert_behavior "typo3-render-page (SSRF guard)" "expected the cloud-metadata host to be rejected" check_ssrf_guard
 
+# A profile's detail sits behind its resource_uri, read through resources:read.
+check_resource_read() {
+  ddev exec bash -c "cd ${INSTANCE} && ./vendor/bin/mate resources:read typo3-profiler://profile/${TOKEN}/timing --format=json" 2>&1 \
+    | grep -q 'timing'
+}
+if [ -n "${TOKEN}" ]; then
+  assert_behavior "resources:read (profile section)" "expected the timing section of the profile" check_resource_read
+fi
+
 # Profile token validation: a path-traversal-shaped token must be rejected before
 # any file-based lookup, and must never leak filesystem content.
 check_token_validation() {

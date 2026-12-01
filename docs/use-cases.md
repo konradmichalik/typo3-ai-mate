@@ -7,8 +7,9 @@ Concrete, tool-by-tool flows an assistant can follow against the **resolved runt
 _"This page is slow — find the performance problem."_
 
 1. **`typo3-profiler-latest`** — read the most recent request profile. It surfaces the SQL the request ran, normalised N+1 patterns (the same query shape repeated dozens of times), the cache state (`hit` / `cacheable`) and the overall timing.
-2. **`typo3-page`** — for the page in question, inspect its composition: content elements, `colPos`, and the cache signals that explain *why* it was (not) cached — `no_cache`, a low `cache_timeout`, or a `USER_INT` plugin forcing an uncached render.
-3. **Correlate** via `request_id`: the profile's `token` is the same id that appears in the matching log lines, so the slow query, the uncached block and the page that produced them line up.
+2. **`resources:read`** — the summary carries a `resource_uri`; read one section of it for the detail, e.g. `vendor/bin/mate resources:read typo3-profiler://profile/<token>/duplicate_queries --format=toon`. Other sections: `queries`, `slow_queries`, `timing`, `cache`.
+3. **`typo3-page`** — for the page in question, inspect its composition: content elements, `colPos`, and the cache signals that explain *why* it was (not) cached — `no_cache`, a low `cache_timeout`, or a `USER_INT` plugin forcing an uncached render.
+4. **Correlate** via `request_id`: the profile's `token` is the same id that appears in the matching log lines, so the slow query, the uncached block and the page that produced them line up.
 
 Typical outcome: "Element X on this page runs a `USER_INT` plugin that fires the same query per row → N+1; either cache it or batch the lookup."
 
