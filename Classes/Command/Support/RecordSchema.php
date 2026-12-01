@@ -17,6 +17,7 @@ use InvalidArgumentException;
 use KonradMichalik\Typo3AiMate\Support\{Cast, KeyPolicy};
 
 use function array_slice;
+use function implode;
 use function in_array;
 use function is_string;
 use function sprintf;
@@ -40,6 +41,28 @@ final class RecordSchema
      * Deliberately excludes `username` so records stay identifiable for debugging.
      */
     private const PII_COLUMNS = ['email', 'name', 'first_name', 'middle_name', 'last_name', 'realname', 'address', 'city', 'zip', 'country', 'telephone', 'fax', 'title', 'company', 'www', 'image'];
+
+    /**
+     * Columns withheld per table because a dedicated tool already keeps them
+     * out of its output, so `typo3-records` must not hand them out instead:
+     * `typo3-syslog` never returns user ids, IP addresses or log data and
+     * `typo3-scheduler` never returns task payloads. `mfa` and `uc` hold the
+     * stored MFA configuration and the user's serialized settings. Table and
+     * column names are matched case-insensitively.
+     */
+    private const WITHHELD_COLUMNS = [
+        'sys_log' => ['userid', 'ip', 'workspace', 'log_data', 'data'],
+        // v14 `execution_details` (interval, cron, start) is schedule config
+        // without a payload and stays readable; unverified against core SQL.
+        'tx_scheduler_task' => ['serialized_task_object', 'serialized_executions', 'parameters'],
+        'be_users' => ['mfa', 'uc'],
+        'fe_users' => ['mfa', 'uc', 'felogin_forgothash'],
+    ];
+
+    private const DEDICATED_TOOLS = [
+        'sys_log' => 'typo3-syslog',
+        'tx_scheduler_task' => 'typo3-scheduler',
+    ];
 
     /**
      * Tables never exposed regardless of column selection: raw session rows hold
@@ -94,6 +117,25 @@ final class RecordSchema
     }
 
     /**
+     * Names the selected columns that come back as `***`, and the tool that
+     * reports the table without them. Null when none of them was selected.
+     *
+     * @param list<string> $selectFields
+     */
+    public static function withheldHint(string $table, array $selectFields): ?string
+    {
+        $withheld = self::withheldColumns($table, $selectFields);
+        if ([] === $withheld) {
+            return null;
+        }
+
+        $hint = sprintf('Withheld and shown as ***: %s.', implode(', ', $withheld));
+        $tool = self::DEDICATED_TOOLS[strtolower($table)] ?? null;
+
+        return null === $tool ? $hint : sprintf('%s %s reports this table without them.', $hint, $tool);
+    }
+
+    /**
      * Columns whose value must be redacted: any column whose name matches a
      * secret pattern plus any column declared as a `password` TCA type.
      *
@@ -132,6 +174,7 @@ final class RecordSchema
         $redact = array_values(array_unique([
             ...self::sensitiveColumns($tcaColumns, $columns),
             ...self::piiColumns($table, $columns),
+            ...self::withheldColumns($table, $columns),
         ]));
         $blobs = array_filter($columns, static fn (string $column): bool => in_array(strtolower($column), self::BOOKKEEPING_COLUMNS, true));
 
@@ -227,6 +270,20 @@ final class RecordSchema
         $delete = Cast::string($ctrl['delete'] ?? '');
 
         return '' !== $delete && in_array($delete, $columns, true) ? $delete : null;
+    }
+
+    /**
+     * Columns of a table that a dedicated tool withholds (empty for other tables).
+     *
+     * @param list<string> $columns
+     *
+     * @return list<string>
+     */
+    private static function withheldColumns(string $table, array $columns): array
+    {
+        $withheld = self::WITHHELD_COLUMNS[strtolower($table)] ?? [];
+
+        return array_values(array_filter($columns, static fn (string $column): bool => in_array(strtolower($column), $withheld, true)));
     }
 
     /**

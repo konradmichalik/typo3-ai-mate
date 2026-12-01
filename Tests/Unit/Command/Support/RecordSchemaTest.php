@@ -161,6 +161,97 @@ final class RecordSchemaTest extends TestCase
     }
 
     #[Test]
+    public function redactColumnsCoversPasswordsAndPersonalDataOfUserTables(): void
+    {
+        // Characterization: the existing guarantee stays as it is.
+        $columns = ['uid', 'username', 'password', 'email', 'realname', 'header'];
+
+        self::assertSame(
+            ['password', 'email', 'realname'],
+            RecordSchema::redactColumns([], 'be_users', $columns),
+        );
+    }
+
+    #[Test]
+    public function redactColumnsWithholdsWhatTheSysLogToolWithholds(): void
+    {
+        $columns = ['uid', 'tstamp', 'userid', 'IP', 'workspace', 'log_data', 'data', 'details', 'tablename'];
+
+        self::assertSame(
+            ['userid', 'IP', 'workspace', 'log_data', 'data'],
+            RecordSchema::redactColumns([], 'sys_log', $columns),
+        );
+    }
+
+    #[Test]
+    public function redactColumnsWithholdsTheSchedulerTaskPayload(): void
+    {
+        $columns = ['uid', 'description', 'serialized_task_object', 'serialized_executions', 'parameters', 'execution_details', 'tasktype'];
+
+        self::assertSame(
+            ['serialized_task_object', 'serialized_executions', 'parameters'],
+            RecordSchema::redactColumns([], 'tx_scheduler_task', $columns),
+        );
+    }
+
+    #[Test]
+    public function redactColumnsWithholdsMfaAndUcOfUserTables(): void
+    {
+        $columns = ['uid', 'username', 'mfa', 'uc'];
+
+        self::assertSame(['mfa', 'uc'], RecordSchema::redactColumns([], 'be_users', $columns));
+        self::assertSame(['mfa', 'uc'], RecordSchema::redactColumns([], 'fe_users', $columns));
+    }
+
+    #[Test]
+    public function redactColumnsWithholdsTheFrontendPasswordResetHash(): void
+    {
+        self::assertSame(
+            ['felogin_forgotHash'],
+            RecordSchema::redactColumns([], 'fe_users', ['uid', 'username', 'felogin_forgotHash']),
+        );
+    }
+
+    #[Test]
+    public function withheldColumnsMatchTableAndColumnCaseInsensitively(): void
+    {
+        self::assertSame(['IP', 'USERID'], RecordSchema::redactColumns([], 'SYS_LOG', ['uid', 'IP', 'USERID']));
+    }
+
+    #[Test]
+    public function withheldColumnsAreEmptyForOtherTables(): void
+    {
+        self::assertSame([], RecordSchema::redactColumns([], 'tt_content', ['uid', 'userid', 'IP', 'parameters', 'uc']));
+    }
+
+    #[Test]
+    public function redactColumnsAlsoCoversTheDiffsourceBlobOfAWithheldTable(): void
+    {
+        self::assertSame(
+            ['uc', 'l18n_diffsource'],
+            RecordSchema::redactColumns([], 'be_users', ['uid', 'uc', 'l18n_diffsource']),
+        );
+    }
+
+    #[Test]
+    public function withheldHintPointsAtTheDedicatedTool(): void
+    {
+        self::assertSame(
+            'Withheld and shown as ***: userid, IP. typo3-syslog reports this table without them.',
+            RecordSchema::withheldHint('sys_log', ['uid', 'userid', 'IP', 'details']),
+        );
+        self::assertStringContainsString('typo3-scheduler', (string) RecordSchema::withheldHint('tx_scheduler_task', ['uid', 'parameters']));
+        self::assertSame('Withheld and shown as ***: mfa, uc.', RecordSchema::withheldHint('be_users', ['uid', 'mfa', 'uc']));
+        self::assertNull(RecordSchema::withheldHint('tt_content', ['uid', 'userid']));
+    }
+
+    #[Test]
+    public function withheldHintIsAbsentWhenNoWithheldColumnIsSelected(): void
+    {
+        self::assertNull(RecordSchema::withheldHint('sys_log', ['uid', 'tstamp', 'details']));
+    }
+
+    #[Test]
     public function isBlockedTableRejectsSessionStorage(): void
     {
         self::assertTrue(RecordSchema::isBlockedTable('be_sessions'));
