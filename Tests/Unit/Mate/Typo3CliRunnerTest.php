@@ -185,4 +185,35 @@ final class Typo3CliRunnerTest extends TestCase
         self::assertIsString($result['error']);
         self::assertStringContainsString('failed (exit 1): boom', $result['error']);
     }
+
+    #[Test]
+    public function buildEnvironmentPassesTheParentApplicationContextThroughUnchanged(): void
+    {
+        $environment = Typo3CliRunner::buildEnvironment('Development/DDEV');
+
+        self::assertSame('Development/DDEV', $environment['TYPO3_CONTEXT']);
+    }
+
+    #[Test]
+    public function buildEnvironmentKeepsAProductionContextSoTheCommandGateCanRefuseIt(): void
+    {
+        $environment = Typo3CliRunner::buildEnvironment('Production/Staging');
+
+        self::assertSame('Production/Staging', $environment['TYPO3_CONTEXT']);
+    }
+
+    #[Test]
+    public function buildEnvironmentFallsBackToDevelopmentWhenTheContextIsUnset(): void
+    {
+        $environment = Typo3CliRunner::buildEnvironment(false);
+
+        self::assertSame('Development', $environment['TYPO3_CONTEXT']);
+        self::assertSame('off', $environment['XDEBUG_MODE']);
+    }
+
+    #[Test]
+    public function buildEnvironmentFallsBackToDevelopmentWhenTheContextIsEmpty(): void
+    {
+        self::assertSame('Development', Typo3CliRunner::buildEnvironment('')['TYPO3_CONTEXT']);
+    }
 }

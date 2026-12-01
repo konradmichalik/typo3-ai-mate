@@ -91,9 +91,7 @@ final readonly class Typo3CliRunner
         $process = new Process(
             $this->buildCommandLine($command, $arguments, $options),
             $this->rootDir,
-            // XDEBUG_MODE=off spares each spawned TYPO3 boot the Xdebug overhead
-            // (a 3-10x slowdown on debug-enabled dev machines).
-            ['TYPO3_CONTEXT' => 'Development', 'XDEBUG_MODE' => 'off'],
+            self::buildEnvironment(getenv('TYPO3_CONTEXT')),
         );
         $process->setTimeout(self::TIMEOUT_SECONDS);
         $process->run();
@@ -103,6 +101,28 @@ final readonly class Typo3CliRunner
         }
 
         return $process->getOutput();
+    }
+
+    /**
+     * The application context of the Mate process is passed through, so a
+     * Development/DDEV installation is inspected as exactly that and a
+     * Production context still reaches AbstractJsonCommand's gate. Only an unset
+     * or empty context falls back to Development. A context that a project sets
+     * solely in a .env file loaded at boot is invisible here and gets shadowed by
+     * the fallback; export TYPO3_CONTEXT for the Mate process in that case.
+     *
+     * @internal public for unit testing only
+     *
+     * @return array<string, string>
+     */
+    public static function buildEnvironment(string|false $parentContext): array
+    {
+        return [
+            'TYPO3_CONTEXT' => false === $parentContext || '' === $parentContext ? 'Development' : $parentContext,
+            // XDEBUG_MODE=off spares each spawned TYPO3 boot the Xdebug overhead
+            // (a 3-10x slowdown on debug-enabled dev machines).
+            'XDEBUG_MODE' => 'off',
+        ];
     }
 
     /**
