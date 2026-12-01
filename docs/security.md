@@ -3,7 +3,7 @@
 > [!WARNING]
 > All tools operate on the **local installation only** and must never be exposed over a network. [ai-mate](https://symfony.com/doc/current/ai/components/mate.html) redacts cookies, auth headers and secrets by default.
 
-Every command runs only in a Development context (`Environment::getContext()->isDevelopment()`). No tool executes arbitrary code, and none expose a raw SQL surface: `typo3-records` is a structured, parameterised query with equality filters only, never a `SELECT` string.
+Every command refuses to run in a Production context (`Environment::getContext()->isProduction()`) and answers with an error instead. Development, including sub-contexts such as `Development/DDEV`, and Testing stay allowed, the latter on purpose so the test suite exercises the real command path. The Mate process passes its `TYPO3_CONTEXT` through to the console, so the gate applies to tool calls as well as to direct console calls, provided the variable is set in the Mate process (see [application context](how-it-works.md#application-context)). No tool executes arbitrary code, and none expose a raw SQL surface: `typo3-records` is a structured, parameterised query with equality filters only, never a `SELECT` string.
 
 ## Read-only by default
 
@@ -16,7 +16,7 @@ Only 3 of the 43 tools mutate anything:
 
 ## Guards
 
-- **Redacts PII and secrets** (`Support\Redactor`) — emails, IPv4 addresses and `key=value`/`key: value` secrets (`password`, `token`, `api_key`, `authorization`, …) are stripped from logs, TypoScript/TSconfig dumps, resolved records and profiler data before they reach the AI client.
+- **Redacts PII and secrets** (`Support\Redactor`) — emails, IPv4 addresses, `key=value`/`key: value` secrets (`password`, `token`, `api_key`, `authorization`, …), `Bearer`/`Basic` credentials and the userinfo of `scheme://user:pass@host` URLs are stripped from logs, TypoScript/TSconfig dumps, resolved records and profiler data before they reach the AI client.
 - **Keeps user identities out of `typo3-syslog`**: `sys_log` stores a user id, an IP address and a workspace id with every row, and PSR-3 rows a context `data` blob. None of these columns is ever selected. Login entries and `be_users`/`fe_users` records keep their unfilled details template, because their log data is a user name, and a `be_users`/`fe_users` record uid is left out because it is a user id. All other details, and the PSR-3 message shown in their place, are filled from `log_data` where applicable and then redacted like log messages.
 - **Restricts `typo3-render-page` to configured site hosts** — an absolute `--url` is rejected unless its host matches one of the installation's site bases, and redirects are not followed, closing an SSRF vector against internal and cloud-metadata endpoints.
 - **Never returns scheduler task arguments**: `typo3-scheduler` picks the fields it reports by name, so a task's arguments and the backend module's summary of them (`getAdditionalInformation()`), where API keys and passwords for scheduled commands end up, never reach the output. The description and failure message it does report go through `Support\Redactor`. It reads through the core's task listing and avoids the repository and scheduler calls that disable broken tasks or clear stale running markers.

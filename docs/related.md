@@ -7,7 +7,7 @@ Several projects connect AI assistants to TYPO3, and they answer different quest
 
 | Project | Answers | Writes | Intended for |
 | --- | --- | --- | --- |
-| **`konradmichalik/typo3-ai-mate`** (this one) | The resolved runtime state of *your* installation: merged TCA, resolved TypoScript, PSR-15 order, logs, request profiles | No, except a time-boxed profiler toggle | Development context only, dev dependency |
+| **`konradmichalik/typo3-ai-mate`** (this one) | The resolved runtime state of *your* installation: merged TCA, resolved TypoScript, PSR-15 order, logs, request profiles | No, except a time-boxed profiler toggle | Refused in Production, dev dependency |
 | [`TYPO3/dev-companion`](https://github.com/TYPO3/dev-companion) | Curated, version-bound TYPO3 knowledge for 12.4, 13.4, 14.3 and main, task workflows as Agent Skills, and lookups into the installation it starts in (configuration, DI services, TCA-derived schema, records, icons, labels, FlexForms, backend modules, what an extension registers) | No, nothing is written into the installation | Coding agents implementing and reviewing TYPO3 work |
 | [`froemken/changelog-mcp`](https://github.com/froemken/changelog-mcp) | The TYPO3 core changelogs, imported into the database and served as Markdown | No | Local LLMs and air-gapped setups without TYPO3 training data |
 | [`hauptsacheNet/typo3-mcp-server`](https://github.com/hauptsacheNet/typo3-mcp-server) | Content operations: create, edit and translate | Yes, gated behind workspaces for review before publish | Editorial work with a human in the loop |

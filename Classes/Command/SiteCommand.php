@@ -22,6 +22,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Routing\RequestContext;
 use Throwable;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
+use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 use TYPO3\CMS\Core\Site\Entity\{Site, SiteLanguage};
 use TYPO3\CMS\Core\Site\SiteFinder;
 
@@ -117,8 +118,9 @@ final class SiteCommand extends AbstractJsonCommand
     {
         try {
             $sites = $this->siteFinder->getAllSites();
-        } catch (Throwable) {
-            return $this->emit($output, ['error' => 'Could not load site configuration.'], Command::FAILURE);
+        } catch (Throwable $exception) {
+            // Class only: the YAML loader quotes the offending line, which may hold a credential.
+            return $this->emit($output, ['error' => sprintf('Could not load site configuration (%s).', $exception::class)], Command::FAILURE);
         }
 
         return $this->emit($output, ['sites' => array_map($this->describeSite(...), array_values($sites))]);
@@ -128,8 +130,10 @@ final class SiteCommand extends AbstractJsonCommand
     {
         try {
             $site = $this->siteFinder->getSiteByIdentifier($identifier);
-        } catch (Throwable) {
+        } catch (SiteNotFoundException) {
             return $this->emit($output, ['error' => sprintf('Unknown site identifier "%s".', $identifier)], Command::FAILURE);
+        } catch (Throwable $exception) {
+            return $this->emit($output, ['error' => sprintf('Could not load site "%s" (%s).', $identifier, $exception::class)], Command::FAILURE);
         }
 
         return $this->emit($output, ['site' => $this->describeSite($site)]);

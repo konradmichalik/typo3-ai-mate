@@ -91,9 +91,7 @@ final readonly class Typo3CliRunner
         $process = new Process(
             $this->buildCommandLine($command, $arguments, $options),
             $this->rootDir,
-            // XDEBUG_MODE=off spares each spawned TYPO3 boot the Xdebug overhead
-            // (a 3-10x slowdown on debug-enabled dev machines).
-            ['TYPO3_CONTEXT' => 'Development', 'XDEBUG_MODE' => 'off'],
+            self::buildEnvironment(getenv('TYPO3_CONTEXT')),
         );
         $process->setTimeout(self::TIMEOUT_SECONDS);
         $process->run();
@@ -103,6 +101,24 @@ final readonly class Typo3CliRunner
         }
 
         return $process->getOutput();
+    }
+
+    /**
+     * A context set only in a boot-time .env file is invisible to this process and
+     * gets shadowed by the fallback, so export TYPO3_CONTEXT for the Mate process.
+     *
+     * @internal public for unit testing only
+     *
+     * @return array<string, string>
+     */
+    public static function buildEnvironment(string|false $parentContext): array
+    {
+        return [
+            'TYPO3_CONTEXT' => $parentContext ?: 'Development',
+            // XDEBUG_MODE=off spares each spawned TYPO3 boot the Xdebug overhead
+            // (a 3-10x slowdown on debug-enabled dev machines).
+            'XDEBUG_MODE' => 'off',
+        ];
     }
 
     /**

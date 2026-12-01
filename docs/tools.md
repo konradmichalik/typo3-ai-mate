@@ -30,6 +30,7 @@ The examples below omit `--format=toon` for readability. An assistant should pas
 | Backend modules | [`typo3-backend-modules`](#typo3-backend-modules) |
 | Middlewares | [`typo3-middlewares`](#typo3-middlewares) |
 | Events | [`typo3-events`](#typo3-events) |
+| Ordering | [`typo3-ordering-lint`](#typo3-ordering-lint) |
 | Sites | [`typo3-site`](#typo3-site) |
 | Routing | [`typo3-route`](#typo3-route) |
 | Console | [`typo3-commands`](#typo3-commands) |
@@ -127,7 +128,7 @@ vendor/bin/mate tools:call typo3-page --pageId=42
 vendor/bin/mate tools:call typo3-page --url=/products/widget
 ```
 
-`user_int_plugins` is the field to read first on a slow page: those render uncached on every request. A `url` resolves through the site router, the same way as [`typo3-route`](#typo3-route), so it reaches the page the URL actually hits.
+`user_int_plugins` is the field to read first on a slow page: those render uncached on every request. It is `null` with a `user_int_plugins_error` when the page TypoScript could not be resolved. A `url` resolves through the site router, the same way as [`typo3-route`](#typo3-route), so it reaches the page the URL actually hits.
 </details>
 
 ## `typo3-records`
@@ -149,7 +150,7 @@ No restrictions apply by default, so hidden and deleted rows are visible with a 
 
 ## `typo3-logs-search` / `-tail` / `-by-level`
 
-Search, tail or filter the TYPO3 logs. Returns a compact summary (distinct messages with occurrence counts and `lastSeen`, no stack traces) by default; pass `mode=full` for individual entries with truncated traces, and `since` (e.g. `1h`, `2d`) to scope to recent entries. Emails, IPv4 addresses and secrets embedded in messages/traces are redacted before output.
+Search, tail or filter the TYPO3 logs. Returns a compact summary (distinct messages with occurrence counts and `lastSeen`, no stack traces) by default; pass `mode=full` for individual entries with truncated traces, and `since` (e.g. `1h`, `2d`) to scope to recent entries. Emails, IPv4 addresses and secrets embedded in messages/traces are redacted before output. Only the last megabyte of each log file is read, so a huge dev log stays cheap; `_truncated: true` says that a file was larger and older lines were not read.
 
 <details>
 <summary>Find an exception and tie it to its request</summary>
@@ -403,6 +404,23 @@ vendor/bin/mate tools:call typo3-events --pattern=ModifyRecordListRecordActions
 ```
 
 Reads the PSR-14 registry only. It says nothing about legacy `SC_OPTIONS` hook arrays.
+
+</details>
+
+## `typo3-ordering-lint`
+
+Find `before`/`after` identifiers of middlewares and event listeners that match nothing.
+
+<details>
+<summary>Catch an ordering constraint that TYPO3 silently dropped</summary>
+
+```bash
+vendor/bin/mate tools:call typo3-ordering-lint
+```
+
+TYPO3 ignores a `before` or `after` identifier that matches no registered entry, so the constraint vanishes without a message, for example when a core middleware identifier is removed in a newer version. Each finding names the `kind` (`middleware` or `listener`), the `scope` (the stack or the event class), the declaring `identifier`, the `relation` and the missing `reference`. References are matched per stack and per event, as TYPO3 orders them. A listener without an explicit `identifier` is known by its service id. Disabled middlewares still count as present.
+
+Listener ordering is resolved while the container is built, so the attributes are read from the recorded tag map (see [`typo3-service`](#typo3-service)) and matched against the listener registry. Listeners added at runtime through `ListenerProvider::addListener()` carry no ordering and are not checked. Outside the Mate tool, `vendor/bin/typo3 typo3-ai-mate:ordering:lint --strict` exits non-zero when a finding exists, for CI.
 
 </details>
 
@@ -687,7 +705,7 @@ The scanner finds *that* an API breaks; this finds *how* to migrate it.
 
 ## `typo3-deprecations`
 
-Report runtime deprecation notices, deduplicated and counted. Each one carries `origins` — the likely caller in own code. With deprecation logging enabled, a dev-only log processor records the caller's backtrace at log time for a high-confidence file:line; otherwise it falls back to a class-aware static reverse search across own PHP/Fluid files.
+Report runtime deprecation notices, deduplicated and counted, most frequent first. `limit` (default 30) caps the list; `totalDistinct` is the real count and `_truncated: true` says that distinct deprecations were left out or that a log file was larger than the last megabyte that is read. Each one carries `origins` — the likely caller in own code. With deprecation logging enabled, a dev-only log processor records the caller's backtrace at log time for a high-confidence file:line; otherwise it falls back to a class-aware static reverse search across own PHP/Fluid files.
 
 <details>
 <summary>See what actually fired, not what might</summary>
@@ -703,7 +721,7 @@ Render first, so runtime notices fire. Check `loggingEnabled`: when it is `false
 
 ## `typo3-render-page`
 
-Render a frontend page via an internal HTTP request (no external curl/Playwright) so runtime notices fire, and report the HTTP status plus the log entries written during that request. Requires a running webserver (e.g. DDEV). An explicit `--url` is only allowed for the installation's configured site hosts (SSRF guard) and the request is capped at 60s.
+Render a frontend page via an internal HTTP request (no external curl/Playwright) so runtime notices fire, and report the HTTP status plus the log entries written during that request. Requires a running webserver (e.g. DDEV). An explicit `--url` is only allowed for the installation's configured site hosts (SSRF guard) and the request is capped at 60s. Only entries written since the request started are read, and `logs._truncated: true` says that a log file was larger than its last megabyte.
 
 <details>
 <summary>Make runtime notices fire</summary>

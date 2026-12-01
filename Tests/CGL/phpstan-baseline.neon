@@ -15,8 +15,14 @@ parameters:
 		-
 			message: '#^Error suppression via "@" should not be used\.$#'
 			identifier: ergebnis.noErrorSuppression
-			count: 2
+			count: 1
 			path: ../../Classes/Command/LogsCommand.php
+
+		-
+			message: '#^Error suppression via "@" should not be used\.$#'
+			identifier: ergebnis.noErrorSuppression
+			count: 1
+			path: ../../Classes/Command/Support/LogFileReader.php
 
 		-
 			message: '#^Error suppression via "@" should not be used\.$#'

@@ -61,8 +61,8 @@ final class ConfigRedactorTest extends TestCase
             'DB' => [
                 'Connections' => [
                     'Default' => [
-                        // The key ("dsn") is not itself sensitive - the secret is embedded in the value.
-                        'dsn' => 'mysql:host=localhost;dbname=typo3;user=root;password=hunter2',
+                        // The key ("connection") is not itself sensitive - the secret is embedded in the value.
+                        'connection' => 'mysql:host=localhost;dbname=typo3;user=root;password=hunter2',
                     ],
                 ],
             ],
@@ -75,7 +75,7 @@ final class ConfigRedactorTest extends TestCase
         self::assertIsArray($connections);
         $default = $connections['Default'];
         self::assertIsArray($default);
-        $dsn = $default['dsn'];
+        $dsn = $default['connection'];
         self::assertIsString($dsn);
 
         self::assertStringNotContainsString('hunter2', $dsn);
@@ -118,6 +118,22 @@ final class ConfigRedactorTest extends TestCase
         self::assertSame('[redacted]', $redacted['api_key']);
         self::assertSame('[redacted]', $redacted['api-key']);
         self::assertSame('[redacted]', $redacted['auth_code']);
+    }
+
+    #[Test]
+    public function masksThirdPartyApiKeysAndDsnKeys(): void
+    {
+        $redacted = $this->redactArray([
+            'deeplApiKey' => 'a',
+            'googleMapsApiKey' => 'b',
+            'licenseKey' => 'c',
+            'dsn' => 'redis://redis:6379/0',
+        ]);
+
+        self::assertSame('[redacted]', $redacted['deeplApiKey']);
+        self::assertSame('[redacted]', $redacted['googleMapsApiKey']);
+        self::assertSame('[redacted]', $redacted['licenseKey']);
+        self::assertSame('[redacted]', $redacted['dsn']);
     }
 
     #[Test]

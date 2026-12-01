@@ -24,6 +24,7 @@ TESTS=(
   "typo3-be-permissions|--user=1 --table=tt_content --pageId=1"
   "typo3-middlewares|--stack=frontend"
   "typo3-events|"
+  "typo3-ordering-lint|"
   "typo3-logs-search|--query=intentional"
   "typo3-logs-tail|--limit=5"
   "typo3-logs-by-level|--minLevel=error"
@@ -121,6 +122,16 @@ check_ssrf_guard() {
 }
 assert_behavior "typo3-render-page (SSRF guard)" "expected the cloud-metadata host to be rejected" check_ssrf_guard
 
+# A profile's detail sits behind its resource_uri, read through resources:read.
+check_resource_read() {
+  local out
+  out="$(ddev exec bash -c "cd ${INSTANCE} && ./vendor/bin/mate resources:read typo3-profiler://profile/${TOKEN}/timing --format=json" 2>&1)" || return 1
+  grep -q 'timing' <<<"${out}" && ! grep -q 'not present\|not found' <<<"${out}"
+}
+if [ -n "${TOKEN}" ]; then
+  assert_behavior "resources:read (profile section)" "expected the timing section of the profile" check_resource_read
+fi
+
 # Profile token validation: a path-traversal-shaped token must be rejected before
 # any file-based lookup, and must never leak filesystem content.
 check_token_validation() {
@@ -136,6 +147,14 @@ check_pii_redaction() {
     | grep -q '\*\*\*'
 }
 assert_behavior "typo3-records (PII/secret redaction)" "expected email/realName/password to be redacted" check_pii_redaction
+
+# Third-party extension settings named *ApiKey must be masked by key (fixture: sitepackage/ext_localconf.php).
+check_extension_api_key_redaction() {
+  local result
+  result="$(call_tool typo3-config "--section=extension --path=sitepackage")"
+  grep -q 'deeplApiKey' <<<"${result}" && ! grep -q 'smoke-test-not-a-real-key' <<<"${result}"
+}
+assert_behavior "typo3-config (extension *ApiKey redaction)" "expected the deeplApiKey value to be masked" check_extension_api_key_redaction
 
 # The envelope is part of the contract: application-derived output must arrive
 # flagged as untrusted data, so a regression that drops the wrapper is caught
