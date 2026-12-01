@@ -16,6 +16,7 @@ namespace KonradMichalik\Typo3AiMate\Tests\Unit\Command;
 use KonradMichalik\Ttt\Attribute\{FreezeTime, WithEnvironment};
 use KonradMichalik\Ttt\Fixture\LogFixtures;
 use KonradMichalik\Typo3AiMate\Command\LogsCommand;
+use KonradMichalik\Typo3AiMate\Command\Support\LogFileReader;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -47,7 +48,7 @@ final class LogsCommandTest extends TestCase
     {
         $line = 'Mon, 15 Jun 2026 16:16:25 +0200 [CRITICAL] request="8fb82b2090caa" component="TYPO3.CMS.Core.Error.DebugExceptionHandler": Core: Exception handler: boom';
 
-        $entry = $this->command->parseHeaderLine($line);
+        $entry = (new LogFileReader())->parseHeaderLine($line);
 
         self::assertNotNull($entry);
         self::assertSame('Mon, 15 Jun 2026 16:16:25 +0200', $entry['time']);
@@ -76,8 +77,8 @@ final class LogsCommandTest extends TestCase
     #[Test]
     public function parseHeaderLineReturnsNullForNonHeaderLines(): void
     {
-        self::assertNull($this->command->parseHeaderLine('#0 /some/stack/trace/line.php(42): Foo->bar()'));
-        self::assertNull($this->command->parseHeaderLine(''));
+        self::assertNull((new LogFileReader())->parseHeaderLine('#0 /some/stack/trace/line.php(42): Foo->bar()'));
+        self::assertNull((new LogFileReader())->parseHeaderLine(''));
     }
 
     #[Test]
@@ -92,7 +93,7 @@ final class LogsCommandTest extends TestCase
             '',
         ]));
 
-        $entries = $this->command->parseFile($file);
+        $entries = (new LogFileReader())->read($file)['entries'];
         @unlink($file);
 
         self::assertCount(2, $entries);
@@ -106,9 +107,9 @@ final class LogsCommandTest extends TestCase
     }
 
     #[Test]
-    public function parseFileReturnsEmptyForUnreadableFile(): void
+    public function readFileReturnsEmptyForUnreadableFile(): void
     {
-        self::assertSame([], $this->command->parseFile('/does/not/exist.log'));
+        self::assertSame([], (new LogFileReader())->read('/does/not/exist.log')['entries']);
     }
 
     #[Test]
@@ -121,7 +122,7 @@ final class LogsCommandTest extends TestCase
         }
         file_put_contents($file, implode("\n", [...$lines, '']));
 
-        $entries = $this->command->parseFile($file);
+        $entries = (new LogFileReader())->read($file)['entries'];
         @unlink($file);
 
         $trace = $entries[0]['trace'] ?? null;
@@ -330,11 +331,10 @@ final class LogsCommandTest extends TestCase
             'Mon, 15 Jun 2026 16:16:26 +0200 [ERROR] request="b" component="TYPO3.CMS.Core": Two',
         ]);
 
-        $result = $this->command->readFile($file);
+        $result = (new LogFileReader())->read($file);
 
         self::assertFalse($result['truncated']);
         self::assertSame(['One', 'Two'], array_column($result['entries'], 'message'));
-        self::assertSame($result['entries'], $this->command->parseFile($file));
     }
 
     #[Test]
@@ -343,7 +343,7 @@ final class LogsCommandTest extends TestCase
         $file = Environment::getVarPath().'/log/typo3_big.log';
         LogFixtures::write($file, $this->oversizedLogLines());
 
-        $result = $this->command->readFile($file);
+        $result = (new LogFileReader())->read($file);
 
         self::assertTrue($result['truncated']);
         $messages = array_column($result['entries'], 'message');

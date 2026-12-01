@@ -100,7 +100,8 @@ final class RenderPageCommand extends AbstractJsonCommand
         $request = $this->performRequest($url);
         $durationMs = (int) round((microtime(true) - $started) * 1000);
 
-        $matched = $this->newEntriesSince($this->logSearch->allEntries($boundary), $boundary);
+        $read = $this->logSearch->readEntries($boundary);
+        $matched = $this->newEntriesSince($read['entries'], $boundary);
         $summary = $this->logSearch->aggregate($matched);
 
         $payload = [
@@ -115,6 +116,9 @@ final class RenderPageCommand extends AbstractJsonCommand
                 'entries' => $summary,
             ],
         ];
+        if ($read['truncated']) {
+            $payload['logs']['_truncated'] = true;
+        }
         if (null !== $request['error']) {
             $payload['requestError'] = $request['error'];
         }
