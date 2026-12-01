@@ -95,3 +95,10 @@ parameters:
 			identifier: ergebnis.noErrorSuppression
 			count: 2
 			path: ../Unit/Mcp/ProfilerControlToolTest.php
+
+		# Mate runs outside the TYPO3 request, so there is no Context and no date aspect
+		-
+			message: '#^Calling time\(\) is forbidden, Read the date aspect instead\: \$context\-\>getPropertyFromAspect\(''date'', ''timestamp''\)\.$#'
+			identifier: disallowed.function
+			count: 1
+			path: ../../Classes/Mate/ProfilerStateProvider.php

@@ -38,7 +38,7 @@ final class McpToolWrappersTest extends TestCase
     protected function setUp(): void
     {
         $this->rootDir = sys_get_temp_dir().'/typo3-ai-mate-mcp-'.bin2hex(random_bytes(8));
-        mkdir($this->rootDir.'/vendor/bin', 0777, true);
+        mkdir($this->rootDir.'/vendor/bin', 0o777, true);
         file_put_contents(
             $this->rootDir.'/vendor/bin/typo3',
             "<?php echo json_encode(['command' => \$argv[1] ?? null, 'args' => array_slice(\$argv, 2)]);",
@@ -657,7 +657,7 @@ final class McpToolWrappersTest extends TestCase
     public function migratedToolsReportAnUnsupportedResultWhenTheConsoleIsUnreachable(): void
     {
         $rootDir = sys_get_temp_dir().'/typo3-ai-mate-mcp-failing-'.bin2hex(random_bytes(8));
-        mkdir($rootDir.'/vendor/bin', 0777, true);
+        mkdir($rootDir.'/vendor/bin', 0o777, true);
         file_put_contents($rootDir.'/vendor/bin/typo3', "<?php fwrite(STDERR, 'boom'); exit(1);");
         $runner = new Typo3CliRunner($rootDir);
 

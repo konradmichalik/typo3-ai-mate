@@ -45,7 +45,7 @@ final class InMemoryContainer implements ContainerInterface
     public function get(string $id): object
     {
         if (!$this->has($id)) {
-            throw new class extends RuntimeException implements NotFoundExceptionInterface {};
+            throw new class('Service not found', 1764600006) extends RuntimeException implements NotFoundExceptionInterface {};
         }
 
         if ($this->shared) {

@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Tests\Unit\Command;
 
-use KonradMichalik\Ttt\Attribute\WithEnvironment;
+use KonradMichalik\Ttt\Attribute\{FreezeTime, WithEnvironment};
 use KonradMichalik\Ttt\Fixture\LogFixtures;
 use KonradMichalik\Typo3AiMate\Command\RenderPageCommand;
 use KonradMichalik\Typo3AiMate\Service\SiteUrlResolver;
@@ -35,6 +35,7 @@ use TYPO3\CMS\Core\Site\SiteFinder;
  * @license GPL-2.0-or-later
  */
 #[WithEnvironment]
+#[FreezeTime('now')]
 final class RenderPageCommandTest extends TestCase
 {
     #[Test]

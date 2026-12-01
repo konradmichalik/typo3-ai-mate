@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Mate;
 
+use JsonException;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
@@ -111,9 +112,18 @@ final readonly class Typo3CliRunner
      * stream and surface as an opaque MCP error. Our commands emit a single JSON
      * document last, so we retry from its first `{`/`[` if the raw decode fails.
      */
+    private function tryDecode(string $json): mixed
+    {
+        try {
+            return json_decode($json, true, 512, \JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return null;
+        }
+    }
+
     private function decodeJson(string $output): mixed
     {
-        $decoded = json_decode($output, true);
+        $decoded = $this->tryDecode($output);
         if (is_array($decoded)) {
             return $decoded;
         }
@@ -124,7 +134,7 @@ final readonly class Typo3CliRunner
             static fn (int|false $offset): bool => false !== $offset,
         );
 
-        return [] === $offsets ? null : json_decode(substr($output, min($offsets)), true);
+        return [] === $offsets ? null : $this->tryDecode(substr($output, min($offsets)));
     }
 
     /**
