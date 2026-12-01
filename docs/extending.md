@@ -1,6 +1,6 @@
 # Adding your own tool
 
-[ai-mate](https://symfony.com/doc/current/ai/components/mate.html) provides two native ways, both able to reuse the public `Typo3CliRunner` service (same error handling, `TYPO3_CONTEXT=Development`, JSON parsing):
+[ai-mate](https://symfony.com/doc/current/ai/components/mate.html) provides two native ways, both able to reuse the public `Typo3CliRunner` service (same error handling, `TYPO3_CONTEXT` pass-through, JSON parsing):
 
 - **A) Project-local** — a `#[MateTool]` class in `mate/src` (`App\Mate\`) + `composer dump-autoload`.
 - **B) Reusable** — a Composer package with `extra.ai-mate` + `mate discover`.

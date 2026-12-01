@@ -1,6 +1,6 @@
 # How it works
 
-The `typo3-*` tools run in the **Mate process** (its own Symfony DI container, `Configuration/Mate.php`), invoked per call by `vendor/bin/mate tools:call`. They boot no TYPO3; they reach it by shelling out to `vendor/bin/typo3 <command>` (`TYPO3_CONTEXT=Development`, stdout→JSON) via the `Typo3CliRunner` service, or by reading profile artifacts directly. The console commands run in the **TYPO3 process** (TYPO3 DI, `Configuration/Services.yaml`) and emit raw JSON.
+The `typo3-*` tools run in the **Mate process** (its own Symfony DI container, `Configuration/Mate.php`), invoked per call by `vendor/bin/mate tools:call`. They boot no TYPO3; they reach it by shelling out to `vendor/bin/typo3 <command>` (stdout→JSON, see [application context](#application-context)) via the `Typo3CliRunner` service, or by reading profile artifacts directly. The console commands run in the **TYPO3 process** (TYPO3 DI, `Configuration/Services.yaml`) and emit raw JSON.
 
 ```mermaid
 flowchart LR
@@ -8,6 +8,12 @@ flowchart LR
     B -->|shell out| C["TYPO3 process (vendor/bin/typo3)"]
     C -->|JSON| B
 ```
+
+## Application context
+
+`Typo3CliRunner` passes the `TYPO3_CONTEXT` of the Mate process through to the console, so a `Development/DDEV` installation is inspected as `Development/DDEV` and `typo3-info` reports the full context string. Only an unset or empty variable falls back to `Development`. A `Production` context reaches the command gate and is refused with an error, `Testing` is allowed.
+
+A project that sets the context only in a `.env` file loaded at boot has no variable in the Mate process, so the fallback applies and shadows it. Export `TYPO3_CONTEXT` for the Mate process instead, for example `TYPO3_CONTEXT=Development/Local vendor/bin/mate tools:call typo3-info`.
 
 ## Tool descriptions are static
 

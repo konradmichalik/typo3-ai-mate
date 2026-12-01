@@ -27,12 +27,12 @@ abstract class AbstractJsonCommand extends Command
 {
     /**
      * Hard gate: every typo3_ai_mate command exposes resolved runtime state and
-     * must never run in a Production context. The Mate process already forces
-     * TYPO3_CONTEXT=Development when shelling out, but a command invoked directly
-     * (deploy user, CI, a package accidentally shipped to production) would
-     * otherwise bypass that. Enforcing it here covers all subclasses. Testing
-     * (the CI/functional-test context) stays permitted so the suite exercises the
-     * real command path.
+     * must never run in a Production context. The Mate process passes its own
+     * TYPO3_CONTEXT through when shelling out (Development only as the fallback
+     * for an unset one), so a Production context is refused here on both paths:
+     * through Mate and for a command invoked directly (deploy user, CI, a package
+     * accidentally shipped to production). Testing (the CI/functional-test
+     * context) stays permitted so the suite exercises the real command path.
      */
     final public function run(InputInterface $input, OutputInterface $output): int
     {

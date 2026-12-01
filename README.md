@@ -22,7 +22,7 @@ This _dev-only_ extension hands the assistant that already-resolved state instea
 > This package is in early development stage and may change significantly in the future. I am working steadily to release a stable version as soon as possible.
 
 > [!IMPORTANT]
-> This package is **active only in a Development context** (`Environment::getContext()->isDevelopment()`).
+> This package is **disabled in the Production application context** (`Environment::getContext()->isProduction()`). Development, including sub-contexts like `Development/DDEV`, and Testing are allowed.
 
 ## ✨ Features
 
