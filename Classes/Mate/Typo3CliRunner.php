@@ -104,12 +104,8 @@ final readonly class Typo3CliRunner
     }
 
     /**
-     * The application context of the Mate process is passed through, so a
-     * Development/DDEV installation is inspected as exactly that and a
-     * Production context still reaches AbstractJsonCommand's gate. Only an unset
-     * or empty context falls back to Development. A context that a project sets
-     * solely in a .env file loaded at boot is invisible here and gets shadowed by
-     * the fallback; export TYPO3_CONTEXT for the Mate process in that case.
+     * A context set only in a boot-time .env file is invisible to this process and
+     * gets shadowed by the fallback, so export TYPO3_CONTEXT for the Mate process.
      *
      * @internal public for unit testing only
      *
@@ -118,7 +114,7 @@ final readonly class Typo3CliRunner
     public static function buildEnvironment(string|false $parentContext): array
     {
         return [
-            'TYPO3_CONTEXT' => false === $parentContext || '' === $parentContext ? 'Development' : $parentContext,
+            'TYPO3_CONTEXT' => $parentContext ?: 'Development',
             // XDEBUG_MODE=off spares each spawned TYPO3 boot the Xdebug overhead
             // (a 3-10x slowdown on debug-enabled dev machines).
             'XDEBUG_MODE' => 'off',

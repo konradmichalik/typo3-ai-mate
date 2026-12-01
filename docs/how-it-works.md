@@ -13,7 +13,7 @@ flowchart LR
 
 `Typo3CliRunner` passes the `TYPO3_CONTEXT` of the Mate process through to the console, so a `Development/DDEV` installation is inspected as `Development/DDEV` and `typo3-info` reports the full context string. Only an unset or empty variable falls back to `Development`. A `Production` context reaches the command gate and is refused with an error, `Testing` is allowed.
 
-A project that sets the context only in a `.env` file loaded at boot has no variable in the Mate process, so the fallback applies and shadows it. Export `TYPO3_CONTEXT` for the Mate process instead, for example `TYPO3_CONTEXT=Development/Local vendor/bin/mate serve`.
+A project that sets the context only in a `.env` file loaded at boot has no variable in the Mate process, so the fallback applies and shadows it. Export `TYPO3_CONTEXT` for the Mate process instead, for example `TYPO3_CONTEXT=Development/Local vendor/bin/mate tools:call typo3-info`.
 
 ## Tool descriptions are static
 
