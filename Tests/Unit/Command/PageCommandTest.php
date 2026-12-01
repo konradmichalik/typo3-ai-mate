@@ -90,7 +90,17 @@ final class PageCommandTest extends TestCase
         );
         $command = new PageCommand(self::createStub(ConnectionPool::class), (new ReflectionClass(RouteResolver::class))->newInstanceWithoutConstructor(), $resolver);
 
-        $result = $command->userIntPlugins(5, []);
+        // TYPO3 13 builds its Context from this global, which is unset without a booted application.
+        $hadExecTime = isset($GLOBALS['EXEC_TIME']);
+        $GLOBALS['EXEC_TIME'] ??= time();
+
+        try {
+            $result = $command->userIntPlugins(5, []);
+        } finally {
+            if (!$hadExecTime) {
+                unset($GLOBALS['EXEC_TIME']);
+            }
+        }
 
         self::assertSame(['user_int_plugins', 'user_int_plugins_error'], array_keys($result));
         self::assertStringContainsString('Could not build rootline for page 5', $result['user_int_plugins_error'] ?? '');
