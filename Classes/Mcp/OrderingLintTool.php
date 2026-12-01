@@ -29,7 +29,7 @@ final readonly class OrderingLintTool
     #[MateTool(
         name: 'typo3-ordering-lint',
         title: 'TYPO3 Ordering Lint',
-        description: 'Dangling before/after identifiers of PSR-15 middlewares (per stack) and PSR-14 event listeners (per event): references that match nothing, which TYPO3 ignores silently so the ordering constraint is lost, e.g. after a core identifier was removed. Each finding names kind, scope (stack or event class), the declaring identifier, the relation and the missing reference. Listeners without an explicit identifier are known by their service id.',
+        description: 'Dangling before/after identifiers of PSR-15 middlewares (per stack) and PSR-14 event listeners (per event): references that match nothing, which TYPO3 ignores silently so the ordering constraint is lost, e.g. after a core identifier was removed. Also middleware before/after given as a string instead of a list, which TYPO3 drops entirely. Each finding names kind, scope (stack or event class), the declaring identifier, the relation, the reference and the reason: no-match (the reference matches nothing) or not-a-list (the whole string value, ignored). Listeners without an explicit identifier are known by their service id.',
     )]
     public function lint(): string
     {

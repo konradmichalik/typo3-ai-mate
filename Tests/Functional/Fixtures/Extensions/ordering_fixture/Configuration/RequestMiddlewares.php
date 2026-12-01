@@ -21,5 +21,9 @@ return [
             'after' => ['ordering-fixture/gone-after'],
             'before' => ['ordering-fixture/known', 'ordering-fixture/gone-before'],
         ],
+        'ordering-fixture/string' => [
+            'target' => ArrayObject::class,
+            'after' => 'ordering-fixture/known',
+        ],
     ],
 ];
