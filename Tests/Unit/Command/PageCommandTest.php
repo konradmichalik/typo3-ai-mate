@@ -14,8 +14,14 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3AiMate\Tests\Unit\Command;
 
 use KonradMichalik\Typo3AiMate\Command\PageCommand;
+use KonradMichalik\Typo3AiMate\Service\{RouteResolver, TypoScriptResolver};
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use TYPO3\CMS\Core\Cache\CacheManager;
+use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Site\SiteFinder;
+use TYPO3\CMS\Core\TypoScript\{FrontendTypoScriptFactory, IncludeTree\SysTemplateRepository};
 
 /**
  * PageCommandTest.
@@ -70,5 +76,23 @@ final class PageCommandTest extends TestCase
     public function matchUserIntPluginsToleratesAbsentTypoScriptStructures(): void
     {
         self::assertSame([], PageCommand::matchUserIntPlugins([], [['CType' => 'text', 'plugin' => null]]));
+    }
+
+    #[Test]
+    public function userIntPluginsReportsTheTypoScriptFailureInsteadOfSilentNull(): void
+    {
+        // Unbooted, the real resolver fails building the rootline before it touches these collaborators.
+        $resolver = new TypoScriptResolver(
+            (new ReflectionClass(FrontendTypoScriptFactory::class))->newInstanceWithoutConstructor(),
+            (new ReflectionClass(SysTemplateRepository::class))->newInstanceWithoutConstructor(),
+            (new ReflectionClass(SiteFinder::class))->newInstanceWithoutConstructor(),
+            (new ReflectionClass(CacheManager::class))->newInstanceWithoutConstructor(),
+        );
+        $command = new PageCommand(self::createStub(ConnectionPool::class), (new ReflectionClass(RouteResolver::class))->newInstanceWithoutConstructor(), $resolver);
+
+        $result = $command->userIntPlugins(5, []);
+
+        self::assertSame(['user_int_plugins', 'user_int_plugins_error'], array_keys($result));
+        self::assertStringContainsString('Could not build rootline for page 5', $result['user_int_plugins_error'] ?? '');
     }
 }
