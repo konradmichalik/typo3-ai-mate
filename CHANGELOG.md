@@ -4,6 +4,35 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). While the version is below 1.0.0 a minor bump may contain breaking changes, and this file marks them explicitly.
 
+## [Unreleased]
+
+### Added
+
+- New tool `typo3-last-error`: the newest log entry at level error, critical, alert or emergency, across all log files, in one call. The newest entry is decided by the entry's own timestamp. It returns level, time, component, `request_id`, the redacted message, the exception (class, code, file, line) and the first five stack frames, and `full=true` returns the whole message and every frame. When a request profile exists for the `request_id`, the answer carries its `token` and `resource_uri`. Both the TYPO3 14 file writer format and the older `thrown in file ... in line ...` format are read.
+- New tool `typo3-ordering-lint`: `before` and `after` references of middlewares and event listeners that point to an identifier that does not exist, which TYPO3 ignores without a message. Middlewares are checked per stack, listeners per event. The console command `typo3-ai-mate:ordering:lint` takes `--strict` to exit non-zero when it finds something. Listeners added at runtime through `ListenerProvider::addListener()` have no ordering and are not checked.
+- `typo3-deprecations` takes `limit` (default 30, most frequent first) and returns `totalDistinct` and `_truncated`.
+- The extension ships two on-demand skills through `extra.ai-mate.skills`: `typo3-coding-conventions` and `typo3-major-upgrade`.
+- PHP 8.6 is supported and part of the CI matrix.
+
+### Changed
+
+- **Breaking:** `Typo3CliRunner` passes the `TYPO3_CONTEXT` of the Mate process through to the spawned TYPO3 console and uses `Development` only when the variable is unset or empty. Before, the console always ran as `Development`, so the production check never applied to `mate tools:call`. A `Production` context is now refused, a context such as `Development/DDEV` is reported as it is. A context set only in a boot-time `.env` file is invisible to the Mate process, so export `TYPO3_CONTEXT` for it.
+- The log tools read only the last 1 MiB of each log file, so a large `var/log` no longer slows every call down. `typo3-logs-search` adds `_truncated: true` when a file was cut, and `typo3-render-page` reports it as `logs._truncated` and skips files that were last modified before the render. Output for small logs is unchanged. The count `totalDistinct` of `typo3-deprecations` is a lower bound when a file was cut.
+- `INSTRUCTIONS.md` is cut from about 14.9 to 6.4 kB, so assistants load fewer tokens up front. The upgrade walkthrough and the coding conventions moved into the two skills. It gains a note that tool answers follow TYPO3's caches (flush with `vendor/bin/typo3 cache:flush` after editing TCA, `Services.yaml`, `ext_localconf.php` or site configuration) and a pointer on how to read a profiler `resource_uri` with `vendor/bin/mate resources:read`. A unit test keeps the file under 6,500 bytes.
+- `typo3-page` returns `user_int_plugins: null` together with `user_int_plugins_error` when the TypoScript cannot be resolved, instead of a bare `null`.
+
+### Fixed
+
+- `typo3-site` with an identifier reported every failure as an unknown site identifier, and the site listing gave no cause at all. An unknown identifier is now told apart from a failed load, and both failures name the exception class, as in `Could not load site configuration (<ExceptionClass>)`. Only the class is shown, because the YAML loader quotes the offending line, which can hold a credential.
+- `typo3-extension-scanner` reported any package error as an unknown extension. Only a missing package does now, other failures carry a redacted message.
+- `typo3-labels` no longer lets the core XLIFF parser raise a PHP warning for a malformed label file. The file is still reported on its own reference.
+
+### Security
+
+- One shared policy decides which names hold a secret for `typo3-config`, `typo3-records` and `typo3-typoscript`. It replaces three lists that disagreed. Names containing `pass`, `pwd`, `authorization`, `secret`, `token`, `credential`, `encryption`, `private`, `apikey` or `authcode`, and names ending in `key` or `dsn`, are masked. The policy is broad on purpose and can mask harmless names that merely contain one of these, such as `passthrough`.
+- Free text is masked for `Bearer` and `Basic` credentials and for the user and password in `scheme://user:pass@host` URLs. A bare `Basic <base64>` without a digit or padding is not recognised, because it cannot be told apart from prose.
+- `typo3-records` returns `***` for the columns that `typo3-syslog` and `typo3-scheduler` already withhold: `userid`, `IP`, `workspace`, `log_data` and `data` of `sys_log`, `serialized_task_object`, `serialized_executions` and `parameters` of `tx_scheduler_task`, `mfa` and `uc` of backend and frontend users, and `felogin_forgotHash` of `fe_users`. A `_hint` names the withheld columns that were selected. `where` and `order-by` can still filter and sort on a masked column.
+
 ## [0.8.0] - 2026-11-12
 
 ### Added
