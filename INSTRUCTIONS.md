@@ -103,7 +103,7 @@ instead of finding out via a wasted call.
 - **`resource_uri`** (`typo3-profiler://profile/<token>`) points at the detail a
   summary leaves out. Read one section, not the whole profile:
   `vendor/bin/mate resources:read typo3-profiler://profile/<token>/duplicate_queries --format=toon`.
-  Sections: `queries`, `duplicate_queries`, `slow_queries`, `timing`, `cache`,
+  Sections, when recorded: `queries`, `duplicate_queries`, `slow_queries`, `timing`, `cache`,
   `events`, `log`, `page`, `memory`, `php`.
 - **Truncation is stated.** A capped result carries `_truncated: true` plus the
   real total (`statistics.matchCount`, `eventCount`, `tableCount`). Treat it as a
