@@ -32,7 +32,7 @@ final readonly class LastErrorTool
     #[MateTool(
         name: 'typo3-last-error',
         title: 'TYPO3 Last Error',
-        description: 'The most recent error-level TYPO3 log entry (error, critical, alert, emergency) in one call, no arguments needed: exception class, code, file and line when the entry is an exception, the message, the first stack frames, the request_id and, when a profile was recorded for that request, its token and resource_uri for typo3-profiler-get. found: false means no error entry in the log. Use this first for "something just failed"; use typo3-logs-search or typo3-logs-by-level to search or browse several entries. full=true returns the complete message and every frame. Only the last megabyte of each log file is read; _truncated: true means older lines were not.',
+        description: 'The most recent error-level TYPO3 log entry (error, critical, alert, emergency) in one call, no arguments needed: exception class, code (an int, or a string for an SQLSTATE), file and line when the entry is an exception, the message, the first stack frames, the request_id and, when a profile was recorded for that request, its token and resource_uri for typo3-profiler-get. found: false means no error entry in the log. Use this first for "something just failed"; use typo3-logs-search or typo3-logs-by-level to search or browse several entries. full=true returns the complete message and every frame. Only the last megabyte of each log file is read; _truncated: true means older lines were not.',
     )]
     public function lastError(bool $full = false): string
     {
