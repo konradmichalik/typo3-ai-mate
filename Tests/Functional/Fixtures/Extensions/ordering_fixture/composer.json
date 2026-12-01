@@ -1,0 +1,18 @@
+{
+    "name": "konradmichalik/ordering-fixture",
+    "type": "typo3-cms-extension",
+    "description": "Fixture extension for the ordering lint functional test.",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "typo3/cms-core": "^13.4 || ^14.0"
+    },
+    "extra": {
+        "typo3/cms": {
+            "Package": {
+                "providesPackages": {}
+            },
+            "extension-key": "ordering_fixture",
+            "version": "1.0.0"
+        }
+    }
+}

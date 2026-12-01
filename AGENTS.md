@@ -26,7 +26,7 @@ Classes/
 Configuration/    Services.yaml, Services.php (compiler passes), Mate.php
 Tests/
   Unit/           Unit tests (phpunit.xml)
-  Functional/     Functional tests (FunctionalTests.xml)
+  Functional/     Functional tests (phpunit.functional.xml)
   Acceptance/     Fixtures for the DDEV test instances
   CGL/            Separate composer project for code style, static analysis and rector
 INSTRUCTIONS.md   Tool instructions shipped to assistants via extra.ai-mate.instructions
@@ -70,7 +70,7 @@ composer test                       # unit and functional
 ddev composer test:coverage         # merged coverage in .Build/coverage (pcov)
 ```
 
-- Unit tests use `phpunit.xml`, functional tests use `FunctionalTests.xml` (database defaults inside, CI overrides them).
+- Unit tests use `phpunit.xml`, functional tests use `phpunit.functional.xml` (database defaults inside, CI overrides them).
 - CI runs the tests through a reusable workflow on PHP 8.2 to 8.5, TYPO3 13.4 and 14.3, with highest and lowest dependencies.
 - Add tests for every change and keep the suite green.
 

@@ -222,7 +222,14 @@ final class LabelsCommand extends AbstractJsonCommand
      */
     private function labels(string $file, string $locale): array
     {
-        $parsed = $this->localizationFactory->getParsedData($file, $locale);
+        // The core parser raises a PHP warning for malformed XLIFF before it throws; keep it out of the tool output.
+        $previous = libxml_use_internal_errors(true);
+        try {
+            $parsed = $this->localizationFactory->getParsedData($file, $locale);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
 
         return $this->usesTranslationDomains()
             ? LabelLookup::flatten($parsed)

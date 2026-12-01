@@ -24,6 +24,8 @@ TESTS=(
   "typo3-be-permissions|--user=1 --table=tt_content --pageId=1"
   "typo3-middlewares|--stack=frontend"
   "typo3-events|"
+  "typo3-last-error|"
+  "typo3-ordering-lint|"
   "typo3-logs-search|--query=intentional"
   "typo3-logs-tail|--limit=5"
   "typo3-logs-by-level|--minLevel=error"

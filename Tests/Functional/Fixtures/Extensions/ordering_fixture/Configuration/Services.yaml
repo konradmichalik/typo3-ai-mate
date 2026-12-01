@@ -1,0 +1,12 @@
+services:
+  ordering_fixture.first:
+    class: ArrayObject
+    public: true
+    tags:
+      - { name: event.listener, identifier: ordering-fixture/first, event: TYPO3\CMS\Core\Cache\Event\CacheWarmupEvent }
+
+  ordering_fixture.second:
+    class: ArrayObject
+    public: true
+    tags:
+      - { name: event.listener, identifier: ordering-fixture/second, event: TYPO3\CMS\Core\Cache\Event\CacheWarmupEvent, after: 'ordering-fixture/first,ordering-fixture/gone' }

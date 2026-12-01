@@ -15,7 +15,7 @@ namespace KonradMichalik\Typo3AiMate\Tests\Unit\Mcp;
 
 use KonradMichalik\Ttt\Assertion\JsonAssertions;
 use KonradMichalik\Typo3AiMate\Mate\Typo3CliRunner;
-use KonradMichalik\Typo3AiMate\Mcp\{BackendModulesTool, BePermissionsTool, ChangelogSearchTool, CommandsTool, ConfigTool, DbSchemaTool, DeprecationsTool, EventsTool, ExtensionScannerTool, FlexFormTool, FluidNamespacesTool, FluidResolveTool, IconsTool, InfoTool, LabelsTool, LogsTool, MiddlewaresTool, OverridesTool, PageTool, RecordsTool, RenderPageTool, RouteTool, SchedulerTool, ServiceDetailTool, SiteTool, SysLogTool, TcaTool, TsConfigTool, TypoScriptTool, UpgradeCompatibilityTool, UpgradeWizardsTool, ViewHelpersTool};
+use KonradMichalik\Typo3AiMate\Mcp\{BackendModulesTool, BePermissionsTool, ChangelogSearchTool, CommandsTool, ConfigTool, DbSchemaTool, DeprecationsTool, EventsTool, ExtensionScannerTool, FlexFormTool, FluidNamespacesTool, FluidResolveTool, IconsTool, InfoTool, LabelsTool, LogsTool, MiddlewaresTool, OrderingLintTool, OverridesTool, PageTool, RecordsTool, RenderPageTool, RouteTool, SchedulerTool, ServiceDetailTool, SiteTool, SysLogTool, TcaTool, TsConfigTool, TypoScriptTool, UpgradeCompatibilityTool, UpgradeWizardsTool, ViewHelpersTool};
 use KonradMichalik\Typo3AiMate\Mcp\Enum\{ChangelogType, ConfigSection, LogLevel, MiddlewareStack, OutputMode, SysLogType, TsConfigType, TypoScriptType};
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -216,6 +216,15 @@ final class McpToolWrappersTest extends TestCase
 
         self::assertJsonPath($result, 'command', 'typo3-ai-mate:events:list');
         self::assertJsonPath($result, 'args', ['--event=SomeEvent']);
+    }
+
+    #[Test]
+    public function orderingLintToolCallsTheLintCommand(): void
+    {
+        $result = $this->decode((new OrderingLintTool($this->runner))->lint());
+
+        self::assertJsonPath($result, 'command', 'typo3-ai-mate:ordering:lint');
+        self::assertJsonPath($result, 'args', []);
     }
 
     #[Test]

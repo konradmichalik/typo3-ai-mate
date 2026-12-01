@@ -14,6 +14,7 @@ The examples below omit `--format=toon` for readability. An assistant should pas
 | Profiling control | [`typo3-profiler-start` / `-stop` / `-status`](#typo3-profiler-start---stop---status) |
 | Page | [`typo3-page`](#typo3-page) |
 | Records | [`typo3-records`](#typo3-records) |
+| Last error | [`typo3-last-error`](#typo3-last-error) |
 | Logs | [`typo3-logs-search` / `-tail` / `-by-level`](#typo3-logs-search---tail---by-level) |
 | System log | [`typo3-syslog`](#typo3-syslog) |
 | TCA | [`typo3-tca`](#typo3-tca) |
@@ -30,6 +31,7 @@ The examples below omit `--format=toon` for readability. An assistant should pas
 | Backend modules | [`typo3-backend-modules`](#typo3-backend-modules) |
 | Middlewares | [`typo3-middlewares`](#typo3-middlewares) |
 | Events | [`typo3-events`](#typo3-events) |
+| Ordering | [`typo3-ordering-lint`](#typo3-ordering-lint) |
 | Sites | [`typo3-site`](#typo3-site) |
 | Routing | [`typo3-route`](#typo3-route) |
 | Console | [`typo3-commands`](#typo3-commands) |
@@ -144,6 +146,22 @@ vendor/bin/mate tools:call typo3-records --table=tt_content --filter=CType=text,
 ```
 
 No restrictions apply by default, so hidden and deleted rows are visible with a `_flags` list explaining why. Pass `--respectEnableFields=true` for the frontend view instead.
+
+</details>
+
+## `typo3-last-error`
+
+The most recent error-level log entry (error, critical, alert, emergency) across all TYPO3 log files, without arguments. An exception entry carries `exception` (class, code, file, line), every entry the redacted `message`, the first five stack `frames`, the `request_id` and, when a profile was recorded for that request, `profile` with its `token` and `resource_uri`. No error entry answers `found: false`. Pass `full=true` for the complete message and every frame. Like the other log tools it reads only the last megabyte of each file (`_truncated: true`), redacts emails, IPv4 addresses and secrets, and returns no user ids or IP address fields, only the entry's own message and frames.
+
+<details>
+<summary>"Something just failed"</summary>
+
+```bash
+vendor/bin/mate tools:call typo3-last-error
+vendor/bin/mate tools:call typo3-last-error --full=true
+```
+
+`profile.token` feeds straight into `typo3-profiler-get --token=…`, or read one section with `resources:read` on the `resource_uri`. Use `typo3-logs-search` or `typo3-logs-by-level` to search or browse more than the newest entry.
 
 </details>
 
@@ -403,6 +421,23 @@ vendor/bin/mate tools:call typo3-events --pattern=ModifyRecordListRecordActions
 ```
 
 Reads the PSR-14 registry only. It says nothing about legacy `SC_OPTIONS` hook arrays.
+
+</details>
+
+## `typo3-ordering-lint`
+
+Find `before`/`after` identifiers of middlewares and event listeners that match nothing.
+
+<details>
+<summary>Catch an ordering constraint that TYPO3 silently dropped</summary>
+
+```bash
+vendor/bin/mate tools:call typo3-ordering-lint
+```
+
+TYPO3 ignores a `before` or `after` identifier that matches no registered entry, so the constraint vanishes without a message, for example when a core middleware identifier is removed in a newer version. Each finding names the `kind` (`middleware` or `listener`), the `scope` (the stack or the event class), the declaring `identifier`, the `relation` and the missing `reference`. References are matched per stack and per event, as TYPO3 orders them. A listener without an explicit `identifier` is known by its service id. Disabled middlewares still count as present.
+
+Listener ordering is resolved while the container is built, so the attributes are read from the recorded tag map (see [`typo3-service`](#typo3-service)) and matched against the listener registry. Listeners added at runtime through `ListenerProvider::addListener()` carry no ordering and are not checked. Outside the Mate tool, `vendor/bin/typo3 typo3-ai-mate:ordering:lint --strict` exits non-zero when a finding exists, for CI.
 
 </details>
 
