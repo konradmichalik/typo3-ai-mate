@@ -14,13 +14,14 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3AiMate\Command;
 
 use KonradMichalik\Typo3AiMate\Command\Support\{PhpFileScanner, ScanResultFormatter};
-use KonradMichalik\Typo3AiMate\Support\{Cast, OwnPackages};
+use KonradMichalik\Typo3AiMate\Support\{Cast, OwnPackages, Redactor};
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\{InputArgument, InputInterface, InputOption};
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Finder\Finder;
 use Throwable;
+use TYPO3\CMS\Core\Package\Exception\UnknownPackageException;
 use TYPO3\CMS\Core\Package\PackageManager;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Install\ExtensionScanner\CodeScannerInterface;
@@ -86,6 +87,62 @@ final class ExtensionScannerCommand extends AbstractJsonCommand
         return $configurations;
     }
 
+    /**
+     * @param list<array{class: class-string, configurationArray: array<mixed>}> $matcherConfigurations
+     *
+     * @return array<string, mixed>
+     */
+    public function scanExtension(string $extension, array $matcherConfigurations): array
+    {
+        try {
+            $basePath = $this->packageManager->getPackage($extension)->getPackagePath();
+        } catch (UnknownPackageException) {
+            return ['extension' => $extension, 'error' => sprintf('Unknown or inactive extension "%s".', $extension)];
+        } catch (Throwable $exception) {
+            return ['extension' => $extension, 'error' => sprintf('Could not load extension "%s": %s', $extension, Redactor::redact($exception->getMessage()))];
+        }
+        if (!is_dir($basePath)) {
+            return ['extension' => $extension, 'error' => sprintf('Extension path "%s" is not a directory.', $basePath)];
+        }
+
+        $matches = [];
+        $effectiveCodeLines = 0;
+        $ignoredLines = 0;
+        $filesScanned = 0;
+        $filesSkipped = 0;
+
+        foreach ($this->phpFiles($basePath) as $relativeName => $absolutePath) {
+            $result = $this->fileScanner->scan($absolutePath, $relativeName, $matcherConfigurations);
+            if (null === $result) {
+                ++$filesSkipped;
+                continue;
+            }
+            ++$filesScanned;
+            $effectiveCodeLines += $result['effectiveCodeLines'];
+            $ignoredLines += $result['ignoredLines'];
+            foreach ($result['matches'] as $match) {
+                $matches[] = $match;
+            }
+        }
+
+        $strong = count(array_filter($matches, static fn (array $m): bool => 'strong' === ($m['indicator'] ?? '')));
+
+        return [
+            'extension' => $extension,
+            'origin' => OwnPackages::origin($basePath),
+            'statistics' => [
+                'effectiveCodeLines' => $effectiveCodeLines,
+                'ignoredLines' => $ignoredLines,
+                'filesScanned' => $filesScanned,
+                'filesSkipped' => $filesSkipped,
+                'matchCount' => count($matches),
+                'strong' => $strong,
+                'weak' => count($matches) - $strong,
+            ],
+            'matches' => $matches,
+        ];
+    }
+
     protected function configure(): void
     {
         $this
@@ -142,60 +199,6 @@ final class ExtensionScannerCommand extends AbstractJsonCommand
             'mode' => 'summary',
             'totals' => $this->formatter->rollup($results),
             'extensions' => array_map($this->formatter->summary(...), $withMatches),
-        ];
-    }
-
-    /**
-     * @param list<array{class: class-string, configurationArray: array<mixed>}> $matcherConfigurations
-     *
-     * @return array<string, mixed>
-     */
-    private function scanExtension(string $extension, array $matcherConfigurations): array
-    {
-        try {
-            $basePath = $this->packageManager->getPackage($extension)->getPackagePath();
-        } catch (Throwable) {
-            return ['extension' => $extension, 'error' => sprintf('Unknown or inactive extension "%s".', $extension)];
-        }
-        if (!is_dir($basePath)) {
-            return ['extension' => $extension, 'error' => sprintf('Extension path "%s" is not a directory.', $basePath)];
-        }
-
-        $matches = [];
-        $effectiveCodeLines = 0;
-        $ignoredLines = 0;
-        $filesScanned = 0;
-        $filesSkipped = 0;
-
-        foreach ($this->phpFiles($basePath) as $relativeName => $absolutePath) {
-            $result = $this->fileScanner->scan($absolutePath, $relativeName, $matcherConfigurations);
-            if (null === $result) {
-                ++$filesSkipped;
-                continue;
-            }
-            ++$filesScanned;
-            $effectiveCodeLines += $result['effectiveCodeLines'];
-            $ignoredLines += $result['ignoredLines'];
-            foreach ($result['matches'] as $match) {
-                $matches[] = $match;
-            }
-        }
-
-        $strong = count(array_filter($matches, static fn (array $m): bool => 'strong' === ($m['indicator'] ?? '')));
-
-        return [
-            'extension' => $extension,
-            'origin' => OwnPackages::origin($basePath),
-            'statistics' => [
-                'effectiveCodeLines' => $effectiveCodeLines,
-                'ignoredLines' => $ignoredLines,
-                'filesScanned' => $filesScanned,
-                'filesSkipped' => $filesSkipped,
-                'matchCount' => count($matches),
-                'strong' => $strong,
-                'weak' => count($matches) - $strong,
-            ],
-            'matches' => $matches,
         ];
     }
 
