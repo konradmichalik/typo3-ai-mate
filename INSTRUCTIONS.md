@@ -65,7 +65,8 @@ Exact tool names, so you can select one directly instead of searching for it.
 | Does this `LLL:` label key exist? Is it translated? | `typo3-labels` |
 | Which backend modules exist, and what do they inherit? | `typo3-backend-modules` |
 | What is this page composed of, and what is uncached? | `typo3-page` |
-| What errored? What is in the log? | `typo3-logs-search`, `typo3-logs-tail`, `typo3-logs-by-level` |
+| What errored? | `typo3-last-error` |
+| What is in the log? | `typo3-logs-search`, `typo3-logs-tail`, `typo3-logs-by-level` |
 | Why did a backend save, file operation or workspace action fail? | `typo3-syslog` |
 | Why is this page slow? | `typo3-profiler-start` → exercise the page → `typo3-profiler-latest` → read its `resource_uri` → `typo3-page` |
 | Which recent request should I look at? | `typo3-profiler-triage` |
