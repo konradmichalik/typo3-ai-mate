@@ -65,15 +65,34 @@ final class LogsCommand extends AbstractJsonCommand
     private const TRACE_ACCUMULATION_LIMIT = 65536;
 
     /**
+     * Only the last megabyte of each log file is read. Dev logs grow to hundreds
+     * of MB, and the newest entries, which every log tool is after, sit at the end.
+     */
+    private const TAIL_WINDOW_BYTES = 1048576;
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function parseFile(string $file): array
     {
+        return $this->readFile($file)['entries'];
+    }
+
+    /**
+     * Parse the tail window of one log file. When the file is larger than the
+     * window, reading starts at the first complete entry inside it and
+     * "truncated" is true.
+     *
+     * @return array{entries: list<array<string, mixed>>, truncated: bool}
+     */
+    public function readFile(string $file): array
+    {
         $handle = @fopen($file, 'r');
         if (false === $handle) {
-            return [];
+            return ['entries' => [], 'truncated' => false];
         }
 
+        $truncated = $this->seekToWindow($handle);
         $entries = [];
         $current = null;
         while (($line = fgets($handle)) !== false) {
@@ -93,7 +112,7 @@ final class LogsCommand extends AbstractJsonCommand
         }
         fclose($handle);
 
-        return $entries;
+        return ['entries' => $entries, 'truncated' => $truncated];
     }
 
     /**
@@ -189,9 +208,29 @@ final class LogsCommand extends AbstractJsonCommand
      *
      * @return list<array<string, mixed>>
      */
-    public function allEntries(): array
+    public function allEntries(?int $since = null): array
     {
-        return $this->parseFiles($this->logFiles());
+        return $this->readEntries($since)['entries'];
+    }
+
+    /**
+     * Like allEntries(), and says whether any file was cut to its tail window.
+     *
+     * @return array{entries: list<array<string, mixed>>, truncated: bool}
+     */
+    public function readEntries(?int $since = null): array
+    {
+        $entries = [];
+        $truncated = false;
+        foreach ($this->logFiles($since) as $file) {
+            $result = $this->readFile($file);
+            $truncated = $truncated || $result['truncated'];
+            foreach ($result['entries'] as $entry) {
+                $entries[] = $entry;
+            }
+        }
+
+        return ['entries' => $entries, 'truncated' => $truncated];
     }
 
     protected function configure(): void
@@ -218,13 +257,17 @@ final class LogsCommand extends AbstractJsonCommand
             'since' => $since,
         ];
         $limit = max(1, Cast::int($input->getOption('limit')));
-        $entries = $this->matchingEntries($this->logFiles($since), $filters);
+        $read = $this->readEntries($since);
+        $entries = $this->matchingEntries($read['entries'], $filters);
         $aggregator = new LogAggregator(self::MESSAGE_LIMIT);
 
         $isFull = 'full' === strtolower(trim(Cast::string($input->getOption('format'))));
         $payload = $isFull
             ? $aggregator->recent($entries, $limit, max(0, Cast::int($input->getOption('trace-limit'))))
             : $aggregator->summary($entries, $limit);
+        if ($read['truncated']) {
+            $payload['_truncated'] = true;
+        }
 
         return $this->emit($output, $payload);
     }
@@ -248,29 +291,14 @@ final class LogsCommand extends AbstractJsonCommand
     }
 
     /**
-     * Yield every entry across the given files that passes all filters. Files are
-     * read one at a time so only a single file's entries are held at once.
-     *
-     * @param list<string>                                                                                                      $files
+     * @param list<array<string, mixed>>                                                                                        $entries
      * @param array{minSeverity: int|null, component: string|null, query: string|null, requestId: string|null, since: int|null} $filters
      *
      * @return iterable<array<string, mixed>>
      */
-    private function matchingEntries(array $files, array $filters): iterable
+    private function matchingEntries(array $entries, array $filters): iterable
     {
-        foreach ($files as $file) {
-            yield from $this->matchingEntriesInFile($file, $filters);
-        }
-    }
-
-    /**
-     * @param array{minSeverity: int|null, component: string|null, query: string|null, requestId: string|null, since: int|null} $filters
-     *
-     * @return iterable<array<string, mixed>>
-     */
-    private function matchingEntriesInFile(string $file, array $filters): iterable
-    {
-        foreach ($this->parseFile($file) as $entry) {
+        foreach ($entries as $entry) {
             if ($this->entryPasses($entry, $filters)) {
                 yield $entry;
             }
@@ -305,20 +333,23 @@ final class LogsCommand extends AbstractJsonCommand
     }
 
     /**
-     * @param list<string> $files
+     * Position the handle at the start of the tail window. The cut usually lands
+     * mid-line, so the partial line is skipped and parsing begins at the next
+     * header (lines before the first header are dropped by the parser).
      *
-     * @return list<array<string, mixed>>
+     * @param resource $handle
      */
-    private function parseFiles(array $files): array
+    private function seekToWindow($handle): bool
     {
-        $entries = [];
-        foreach ($files as $file) {
-            foreach ($this->parseFile($file) as $entry) {
-                $entries[] = $entry;
-            }
+        $size = fstat($handle)['size'] ?? 0;
+        if ($size <= self::TAIL_WINDOW_BYTES) {
+            return false;
         }
+        // One byte early so a cut exactly on a line start keeps that line.
+        fseek($handle, $size - self::TAIL_WINDOW_BYTES - 1);
+        fgets($handle);
 
-        return $entries;
+        return true;
     }
 
     private function stringOption(mixed $value): ?string

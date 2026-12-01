@@ -100,7 +100,7 @@ final class RenderPageCommand extends AbstractJsonCommand
         $request = $this->performRequest($url);
         $durationMs = (int) round((microtime(true) - $started) * 1000);
 
-        $matched = $this->newEntriesSince($this->logSearch->allEntries(), $boundary);
+        $matched = $this->newEntriesSince($this->logSearch->allEntries($boundary), $boundary);
         $summary = $this->logSearch->aggregate($matched);
 
         $payload = [

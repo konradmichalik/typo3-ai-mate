@@ -89,6 +89,38 @@ final class RenderPageCommandTest extends TestCase
     }
 
     #[Test]
+    public function executeIgnoresLogFilesOlderThanTheBoundary(): void
+    {
+        // The far-future entry would pass the timestamp filter, so only the
+        // file mtime check keeps a stale file from being read at all.
+        $stale = Environment::getVarPath().'/log/typo3_stale.log';
+        LogFixtures::write($stale, [
+            'Sun, 17 Jun 2035 10:00:00 +0200 [WARNING] request="r1" component="TYPO3.CMS.Core": From a stale file',
+        ]);
+        touch($stale, time() - 100000);
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_fresh.log', [
+            'Sun, 17 Jun 2035 10:00:00 +0200 [WARNING] request="r2" component="TYPO3.CMS.Core": From a fresh file',
+        ]);
+
+        $tester = new CommandTester(new RenderPageCommand(
+            $this->siteUrlResolverReturning('https://example.test/the-page'),
+            $this->requestFactoryReturning(200, 1),
+        ));
+        $tester->execute(['pageId' => 5]);
+
+        $result = json_decode($tester->getDisplay(), true);
+        self::assertIsArray($result);
+        $logs = $result['logs'];
+        self::assertIsArray($logs);
+        self::assertSame(1, $logs['totalMatched']);
+        $entries = $logs['entries'];
+        self::assertIsArray($entries);
+        $first = $entries[0];
+        self::assertIsArray($first);
+        self::assertSame('From a fresh file', $first['message']);
+    }
+
+    #[Test]
     public function executeResolvesARelativeUrlAgainstTheSiteBase(): void
     {
         $tester = new CommandTester(new RenderPageCommand(
