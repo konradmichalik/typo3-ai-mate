@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3AiMate\Command;
 
 use KonradMichalik\Typo3AiMate\Service\{RouteResolver, TypoScriptResolver};
-use KonradMichalik\Typo3AiMate\Support\{Cast, Redactor};
+use KonradMichalik\Typo3AiMate\Support\Cast;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\{InputArgument, InputInterface, InputOption};
@@ -97,7 +97,8 @@ final class PageCommand extends AbstractJsonCommand
         try {
             $setup = $this->typoScriptResolver->resolveSetup($pageId);
         } catch (Throwable $exception) {
-            return ['user_int_plugins' => null, 'user_int_plugins_error' => Redactor::redact($exception->getMessage())];
+            // Class only: resolving the setup loads the site YAML, whose parser quotes the offending line.
+            return ['user_int_plugins' => null, 'user_int_plugins_error' => sprintf('Could not resolve the TypoScript of page %d (%s).', $pageId, $exception::class)];
         }
 
         return ['user_int_plugins' => self::matchUserIntPlugins($setup, $contentElements)];

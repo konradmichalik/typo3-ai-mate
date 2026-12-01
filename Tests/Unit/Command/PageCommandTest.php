@@ -103,6 +103,9 @@ final class PageCommandTest extends TestCase
         }
 
         self::assertSame(['user_int_plugins', 'user_int_plugins_error'], array_keys($result));
-        self::assertStringContainsString('Could not build rootline for page 5', $result['user_int_plugins_error'] ?? '');
+        $error = $result['user_int_plugins_error'] ?? '';
+        self::assertMatchesRegularExpression('/^Could not resolve the TypoScript of page 5 \\([\\w\\\\]+\\)\\.$/', $error);
+        // The message can quote a broken site YAML line, so only the class is reported.
+        self::assertStringNotContainsString('rootline', $error);
     }
 }
