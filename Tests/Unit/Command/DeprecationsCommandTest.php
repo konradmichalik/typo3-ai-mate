@@ -22,6 +22,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Package\{PackageInterface, PackageManager};
 
+use function sprintf;
+
 /**
  * DeprecationsCommandTest.
  *
@@ -146,6 +148,63 @@ final class DeprecationsCommandTest extends TestCase
         // Origins are attached; with no own packages registered the list is empty.
         self::assertArrayHasKey('origins', $first);
         self::assertSame([], $first['origins']);
+    }
+
+    #[Test]
+    public function executeCapsDistinctDeprecationsAtTheLimitAndReportsTheTotal(): void
+    {
+        $lines = [];
+        for ($i = 1; $i <= 5; ++$i) {
+            for ($n = 0; $n < $i; ++$n) {
+                $lines[] = sprintf('Mon, 15 Jun 2026 16:16:%02d +0200 [NOTICE] request="r%d" component="TYPO3.CMS.deprecations": Deprecated thing %d', $n + $i, $i, $i);
+            }
+        }
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_deprecations.log', $lines);
+
+        $tester = new CommandTester($this->command);
+        $tester->execute(['--limit' => '2']);
+
+        $result = json_decode($tester->getDisplay(), true);
+        self::assertIsArray($result);
+        $deprecations = $result['deprecations'];
+        self::assertIsArray($deprecations);
+        self::assertSame(['Deprecated thing 5', 'Deprecated thing 4'], array_column($deprecations, 'message'));
+        self::assertSame(5, $result['totalDistinct']);
+        self::assertTrue($result['_truncated']);
+    }
+
+    #[Test]
+    public function executeIsNotTruncatedWhenEverythingFitsTheLimit(): void
+    {
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_deprecations.log', [
+            'Mon, 15 Jun 2026 16:16:25 +0200 [NOTICE] request="r1" component="TYPO3.CMS.deprecations": Foo is deprecated',
+        ]);
+
+        $tester = new CommandTester($this->command);
+        $tester->execute([]);
+
+        $result = json_decode($tester->getDisplay(), true);
+        self::assertIsArray($result);
+        self::assertSame(1, $result['totalDistinct']);
+        self::assertFalse($result['_truncated']);
+    }
+
+    #[Test]
+    public function executeFlagsAnOversizedLogFileAsTruncated(): void
+    {
+        $lines = [];
+        for ($i = 0; $i < 12000; ++$i) {
+            $lines[] = sprintf('Mon, 15 Jun 2026 16:16:25 +0200 [NOTICE] request="r%d" component="TYPO3.CMS.deprecations": Foo is deprecated %s', $i, str_repeat('x', 60));
+        }
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_deprecations.log', $lines);
+
+        $tester = new CommandTester($this->command);
+        $tester->execute([]);
+
+        $result = json_decode($tester->getDisplay(), true);
+        self::assertIsArray($result);
+        self::assertSame(1, $result['totalDistinct']);
+        self::assertTrue($result['_truncated']);
     }
 
     #[Test]

@@ -449,7 +449,15 @@ final class McpToolWrappersTest extends TestCase
         $result = $this->decode((new DeprecationsTool($this->runner))->list());
 
         self::assertJsonPath($result, 'command', 'typo3-ai-mate:upgrade:deprecations');
-        self::assertJsonPath($result, 'args', []);
+        self::assertJsonPath($result, 'args', ['--limit=30']);
+    }
+
+    #[Test]
+    public function deprecationsToolForwardsTheLimit(): void
+    {
+        $result = $this->decode((new DeprecationsTool($this->runner))->list(5));
+
+        self::assertJsonPath($result, 'args', ['--limit=5']);
     }
 
     #[Test]

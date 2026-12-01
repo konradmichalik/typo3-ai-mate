@@ -16,11 +16,14 @@ namespace KonradMichalik\Typo3AiMate\Command;
 use KonradMichalik\Typo3AiMate\Command\Support\{DeprecationLogData, DeprecationOriginResolver};
 use KonradMichalik\Typo3AiMate\Support\{Cast, OwnPackages};
 use Symfony\Component\Console\Attribute\AsCommand;
-use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\{InputInterface, InputOption};
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Finder\Finder;
 use TYPO3\CMS\Core\Package\PackageManager;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+
+use function array_slice;
+use function count;
 
 /**
  * DeprecationsCommand.
@@ -104,21 +107,31 @@ final class DeprecationsCommand extends AbstractJsonCommand
         return false;
     }
 
+    protected function configure(): void
+    {
+        $this->addOption('limit', null, InputOption::VALUE_REQUIRED, 'Maximum number of distinct deprecations, most frequent first', '30');
+    }
+
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        $limit = max(1, Cast::int($input->getOption('limit')));
+        $read = $this->logSearch->readEntries();
         $entries = array_map(
             $this->normalizeEntry(...),
-            array_values(array_filter($this->logSearch->allEntries(), $this->isDeprecationEntry(...))),
+            array_values(array_filter($read['entries'], $this->isDeprecationEntry(...))),
         );
 
-        $deprecations = $this->aggregate($entries);
+        $all = $this->aggregate($entries);
+        $deprecations = array_slice($all, 0, $limit);
         if ([] !== $deprecations) {
             $deprecations = $this->attachOrigins($deprecations, $entries);
         }
 
         return $this->emit($output, [
             'loggingEnabled' => $this->isDeprecationLoggingEnabled($this->writerConfiguration()),
+            'totalDistinct' => count($all),
             'deprecations' => $deprecations,
+            '_truncated' => count($all) > $limit || $read['truncated'],
         ]);
     }
 
