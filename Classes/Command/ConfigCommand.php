@@ -165,6 +165,7 @@ final class ConfigCommand extends AbstractJsonCommand
             /** @var array<string, mixed>|null $settings */
             $settings = is_file($settingsFile) ? require $settingsFile : null;
         } catch (Throwable) {
+            // Intended, see the docblock: attribution is optional, the value is not.
             return null;
         }
 

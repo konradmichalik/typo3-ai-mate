@@ -86,6 +86,8 @@ final readonly class PhpFileScanner
 
             $matches = $this->collectMatches($matchers, $relativeName, explode("\n", $code));
         } catch (Throwable) {
+            // Syntax errors and matcher failures alike: the caller counts the file as skipped
+            // (filesSkipped), so one unparsable file does not abort the whole scan.
             return null;
         }
 

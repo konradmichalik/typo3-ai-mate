@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Service;
 
+use InvalidArgumentException;
 use KonradMichalik\Typo3AiMate\Support\{Cast, SiteBases};
 use Psr\Http\Message\UriInterface;
 use Throwable;
@@ -64,6 +65,7 @@ final readonly class RouteResolver
         try {
             $sites = array_values($this->siteFinder->getAllSites());
         } catch (Throwable) {
+            // Not lost: an empty list ends in the "no-match" reason, which names an unloadable site configuration.
             $sites = [];
         }
 
@@ -154,7 +156,7 @@ final readonly class RouteResolver
     {
         try {
             $uri = new Uri($url);
-        } catch (Throwable) {
+        } catch (InvalidArgumentException) {
             return [];
         }
         if ('' !== $uri->getHost()) {
@@ -189,6 +191,8 @@ final readonly class RouteResolver
         try {
             $result = $site->getRouter()->matchRequest($this->requestFor($uri), $siteRoute);
         } catch (Throwable) {
+            // The router signals "no page" through exceptions, and so do enhancers on
+            // unroutable input. Both mean this URL does not resolve to a page.
             return null;
         }
 
