@@ -52,6 +52,39 @@ final class RedactorTest extends TestCase
     }
 
     #[Test]
+    public function masksTheCredentialAfterBearerAndBasicKeepingTheScheme(): void
+    {
+        self::assertSame('Authorization: Bearer [redacted]', Redactor::redact('Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abc.def'));
+        self::assertSame('Authorization: Basic [redacted]', Redactor::redact('Authorization: Basic dXNlcjpwYXNzd29yZA=='));
+        self::assertSame('sent Bearer [redacted] to api', Redactor::redact('sent Bearer abcdef123456 to api'));
+        self::assertSame('Basic [redacted]', Redactor::redact('Basic dXNlcjpwYXNzd29yZA=='));
+    }
+
+    #[Test]
+    public function leavesProseContainingTheWordBasicUntouched(): void
+    {
+        $text = 'Basic authentication is disabled';
+
+        self::assertSame($text, Redactor::redact($text));
+    }
+
+    #[Test]
+    public function masksUserinfoOfSchemeUrls(): void
+    {
+        self::assertSame('redis://[redacted]@redis:6379/0', Redactor::redact('redis://:s3cr3t@redis:6379/0'));
+        self::assertSame('mysql://[redacted]@db:3306/db', Redactor::redact('mysql://db:dbpass@db:3306/db'));
+        self::assertSame('see https://[redacted]@example.com/x?a=1 now', Redactor::redact('see https://u:p@example.com/x?a=1 now'));
+    }
+
+    #[Test]
+    public function leavesUrlsWithoutUserinfoUntouched(): void
+    {
+        $text = 'GET https://example.com/path?a=b@c failed';
+
+        self::assertSame($text, Redactor::redact($text));
+    }
+
+    #[Test]
     public function leavesOrdinaryTextUntouched(): void
     {
         $text = 'Undefined array key "foo" in GeneralUtility.php line 42';
