@@ -3,7 +3,7 @@
 > [!WARNING]
 > All tools operate on the **local installation only** and must never be exposed over a network. [ai-mate](https://symfony.com/doc/current/ai/components/mate.html) redacts cookies, auth headers and secrets by default.
 
-Every command runs only in a Development context (`Environment::getContext()->isDevelopment()`). No tool executes arbitrary code, and none expose a raw SQL surface: `typo3-records` is a structured, parameterised query with equality filters only, never a `SELECT` string.
+Every command refuses to run in a Production context (`Environment::getContext()->isProduction()`) and answers with an error instead. Development, including sub-contexts such as `Development/DDEV`, and Testing stay allowed, the latter on purpose so the test suite exercises the real command path. The Mate process passes its `TYPO3_CONTEXT` through to the console, so the gate applies to tool calls as well as to direct console calls. No tool executes arbitrary code, and none expose a raw SQL surface: `typo3-records` is a structured, parameterised query with equality filters only, never a `SELECT` string.
 
 ## Read-only by default
 
