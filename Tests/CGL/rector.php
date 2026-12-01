@@ -19,6 +19,7 @@ use Rector\ValueObject\PhpVersion;
 use Ssch\TYPO3Rector\CodeQuality\General\ExtEmConfRector;
 use Ssch\TYPO3Rector\Configuration\Typo3Option;
 use Ssch\TYPO3Rector\Set\{Typo3LevelSetList, Typo3SetList};
+use Ssch\TYPO3Rector\TYPO311\v0\DateTimeAspectInsteadOfGlobalsExecTimeRector;
 
 $rootPath = dirname(__DIR__, 2);
 
@@ -52,6 +53,11 @@ return RectorConfig::configure()
         // Configuration/Mate.php targets the Symfony DI container of the Mate
         // process, not TYPO3 — keep it out of the TYPO3-oriented rector run.
         $rootPath.'/Configuration/Mate.php',
+        // The unbooted TypoScript resolver reads the global on TYPO3 13, and there is no
+        // Context to take the timestamp from in this unit test.
+        DateTimeAspectInsteadOfGlobalsExecTimeRector::class => [
+            $rootPath.'/Tests/Unit/Command/PageCommandTest.php',
+        ],
         NameImportingPostRector::class => [
             'ext_localconf.php',
             'ext_tables.php',
