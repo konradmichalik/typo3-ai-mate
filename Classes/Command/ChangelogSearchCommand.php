@@ -16,7 +16,7 @@ namespace KonradMichalik\Typo3AiMate\Command;
 use Composer\InstalledVersions;
 use KonradMichalik\Typo3AiMate\Command\Support\ChangelogText;
 use KonradMichalik\Typo3AiMate\Mcp\Enum\ChangelogType;
-use KonradMichalik\Typo3AiMate\Support\Cast;
+use KonradMichalik\Typo3AiMate\Support\{Cast, ReadableFile};
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\{InputArgument, InputInterface, InputOption};
@@ -155,7 +155,7 @@ final class ChangelogSearchCommand extends AbstractJsonCommand
             return null;
         }
 
-        $content = (string) @file_get_contents($absolutePath);
+        $content = ReadableFile::contents($absolutePath) ?? '';
         if (!ChangelogText::matchesAllWords(strtolower($filename.' '.$content), $words)) {
             return null;
         }

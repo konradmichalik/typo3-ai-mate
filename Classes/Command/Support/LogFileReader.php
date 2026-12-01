@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Command\Support;
 
-use KonradMichalik\Typo3AiMate\Support\Cast;
+use KonradMichalik\Typo3AiMate\Support\{Cast, ReadableFile};
 
 use function strlen;
 
@@ -48,8 +48,8 @@ final class LogFileReader
      */
     public function read(string $file): array
     {
-        $handle = @fopen($file, 'r');
-        if (false === $handle) {
+        $handle = ReadableFile::open($file);
+        if (null === $handle) {
             return ['entries' => [], 'truncated' => false];
         }
 

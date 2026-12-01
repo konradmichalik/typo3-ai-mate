@@ -15,6 +15,7 @@ namespace KonradMichalik\Typo3AiMate\Mate;
 
 use InvalidArgumentException;
 use JsonException;
+use KonradMichalik\Typo3AiMate\Support\ReadableFile;
 use KonradMichalik\Typo3RequestProfiler\Activation\Duration;
 use RuntimeException;
 use Throwable;
@@ -152,8 +153,8 @@ final readonly class ProfilerStateProvider
      */
     private function readExpiry(): ?int
     {
-        $contents = @file_get_contents($this->rootDir.self::STATE_FILE);
-        if (false === $contents) {
+        $contents = ReadableFile::contents($this->rootDir.self::STATE_FILE);
+        if (null === $contents) {
             return null;
         }
 
