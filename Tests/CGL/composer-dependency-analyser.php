@@ -39,6 +39,8 @@ $configuration
     // EXT:scheduler is optional: SchedulerCommand gets its repository injected as
     // null when the extension is not installed, so it is suggested, not required.
     ->ignoreErrorsOnPackage('typo3/cms-scheduler', [ComposerDependencyAnalyser\Config\ErrorType::DEV_DEPENDENCY_IN_PROD])
+    // libxml is guaranteed by typo3/cms-core, which requires ext-libxml itself.
+    ->ignoreErrorsOnExtension('ext-libxml', [ComposerDependencyAnalyser\Config\ErrorType::SHADOW_DEPENDENCY])
     // posix stays undeclared on purpose: its call site skips the test when the
     // extension is missing, so requiring it would turn an optional check into a
     // hard dependency of the test suite.
