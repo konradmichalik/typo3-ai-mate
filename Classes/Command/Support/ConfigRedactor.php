@@ -13,13 +13,10 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Command\Support;
 
-use KonradMichalik\Typo3AiMate\Support\Redactor;
+use KonradMichalik\Typo3AiMate\Support\{KeyPolicy, Redactor};
 
-use function in_array;
 use function is_array;
 use function is_string;
-use function preg_match;
-use function strtolower;
 
 /**
  * ConfigRedactor.
@@ -36,42 +33,17 @@ use function strtolower;
  */
 final class ConfigRedactor
 {
-    /**
-     * Substring match against the lowercased key. Deliberately broad — this
-     * output lands in assistant conversation logs, so a false-positive mask
-     * is a rounding error and a leaked secret is not.
-     */
-    private const SENSITIVE_KEY_PATTERN = '/pass|secret|token|credential|encryption|private/i';
-
-    /**
-     * Exact keys that name a secret without containing any of the substrings
-     * above (e.g. "apiKey" has no "secret"/"token"/… fragment).
-     */
-    private const SENSITIVE_KEYS = ['key', 'apikey', 'authcode'];
-
     public static function redact(mixed $value): mixed
     {
         if (is_array($value)) {
             $redacted = [];
             foreach ($value as $key => $item) {
-                $redacted[$key] = self::isSensitiveKey((string) $key) ? '[redacted]' : self::redact($item);
+                $redacted[$key] = KeyPolicy::isSensitive((string) $key) ? '[redacted]' : self::redact($item);
             }
 
             return $redacted;
         }
 
         return is_string($value) ? Redactor::redact($value) : $value;
-    }
-
-    private static function isSensitiveKey(string $key): bool
-    {
-        $normalized = strtolower($key);
-
-        // "api_key"/"api-key" must mask the same as "apikey"; the substring
-        // pattern below already ignores separators (it matches anywhere in
-        // the string), only the exact-match list needs this normalization.
-        $collapsed = str_replace(['_', '-'], '', $normalized);
-
-        return in_array($collapsed, self::SENSITIVE_KEYS, true) || 1 === preg_match(self::SENSITIVE_KEY_PATTERN, $normalized);
     }
 }

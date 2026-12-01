@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3AiMate\Command\Support;
 
 use InvalidArgumentException;
-use KonradMichalik\Typo3AiMate\Support\Cast;
+use KonradMichalik\Typo3AiMate\Support\{Cast, KeyPolicy};
 
 use function array_slice;
 use function in_array;
@@ -29,14 +29,6 @@ use function sprintf;
  */
 final class RecordSchema
 {
-    /**
-     * Substrings (matched case-insensitively against the underscore-stripped
-     * column name) that mark a value as secret independent of TCA — a safety net
-     * for credential columns that do not carry a `password` TCA type (e.g.
-     * api_key, access_token, client_secret, private_key).
-     */
-    private const SECRET_NAME_PATTERNS = ['password', 'passwd', 'secret', 'token', 'apikey', 'credential', 'privatekey'];
-
     /**
      * User tables whose personal-data columns are masked by default, so GDPR-
      * relevant fields never reach the AI client.
@@ -255,14 +247,7 @@ final class RecordSchema
 
     private static function isSecretName(string $column): bool
     {
-        $normalized = str_replace('_', '', strtolower($column));
-        foreach (self::SECRET_NAME_PATTERNS as $pattern) {
-            if (str_contains($normalized, $pattern)) {
-                return true;
-            }
-        }
-
-        return false;
+        return KeyPolicy::isSensitive($column);
     }
 
     /**

@@ -22,7 +22,6 @@ use function is_scalar;
 use function mb_strlen;
 use function mb_substr;
 use function sprintf;
-use function str_contains;
 
 /**
  * TypoScriptTree.
@@ -39,13 +38,6 @@ final class TypoScriptTree
      * dump the branch it did not ask for.
      */
     private const SIBLING_LIMIT = 40;
-
-    /**
-     * Substrings (matched against the delimiter-stripped, lowercased key) that
-     * mark a resolved value as a secret. TypoScript constants/setup routinely
-     * carry SMTP, API and payment credentials.
-     */
-    private const SECRET_KEY_PATTERNS = ['password', 'passwd', 'secret', 'apikey', 'token', 'credential', 'privatekey'];
 
     /**
      * A shallow, top-level overview of a resolved tree: each key mapped to a
@@ -251,13 +243,6 @@ final class TypoScriptTree
 
     private static function isSecretKey(string $key): bool
     {
-        $normalized = str_replace([' ', '_', '.'], '', strtolower($key));
-        foreach (self::SECRET_KEY_PATTERNS as $pattern) {
-            if (str_contains($normalized, $pattern)) {
-                return true;
-            }
-        }
-
-        return false;
+        return KeyPolicy::isSensitive($key);
     }
 }
