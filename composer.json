@@ -84,6 +84,9 @@
 			"instructions": "INSTRUCTIONS.md",
 			"scan-dirs": [
 				"Classes/Mcp"
+			],
+			"skills": [
+				"skills"
 			]
 		},
 		"konradmichalik/php-cs-fixer-preset": {
