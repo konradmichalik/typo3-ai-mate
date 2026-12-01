@@ -88,7 +88,7 @@ final class OrderingLint
         $findings = [];
         $identifier = Cast::string($attributes['identifier'] ?? '') ?: $serviceId;
         $declaredEvent = $attributes['event'] ?? null;
-        foreach (self::listenersOf($registry, $identifier, $serviceId) as $event => $listeners) {
+        foreach (self::listenersOf($registry, $identifier, $serviceId, $attributes['method'] ?? null) as $event => $listeners) {
             if (is_string($declaredEvent) && '' !== $declaredEvent && $declaredEvent !== (string) $event) {
                 continue;
             }
@@ -101,19 +101,23 @@ final class OrderingLint
     }
 
     /**
-     * The events in which the service is registered under this identifier.
+     * The events in which this tag entry is registered. One service may register several methods
+     * under the same identifier, one per event, so the method has to match as well. TYPO3 stores
+     * the tag's method as is, null when the tag has none.
      *
      * @param array<array-key, mixed> $registry
      *
      * @return array<array-key, array<array-key, mixed>>
      */
-    private static function listenersOf(array $registry, string $identifier, string $serviceId): array
+    private static function listenersOf(array $registry, string $identifier, string $serviceId, mixed $method): array
     {
         $events = [];
         foreach ($registry as $event => $listeners) {
             $listeners = Cast::array($listeners);
             $definition = $listeners[$identifier] ?? null;
-            if (is_array($definition) && Cast::string($definition['service'] ?? '') === $serviceId) {
+            if (is_array($definition)
+                && Cast::string($definition['service'] ?? '') === $serviceId
+                && ($definition['method'] ?? null) === $method) {
                 $events[$event] = $listeners;
             }
         }

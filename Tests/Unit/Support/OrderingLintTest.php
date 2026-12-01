@@ -135,6 +135,35 @@ final class OrderingLintTest extends TestCase
     }
 
     #[Test]
+    public function aTagEntryIsOnlyCheckedForTheEventsItsMethodIsRegisteredFor(): void
+    {
+        $registry = [
+            'Event\\A' => ['svc.other' => ['service' => 'svc.other', 'method' => null], 'svc.b' => ['service' => 'svc.b', 'method' => 'onA']],
+            'Event\\B' => ['svc.b' => ['service' => 'svc.b', 'method' => 'onB']],
+        ];
+        $tagged = [[
+            'id' => 'svc.b',
+            'class' => 'Some\\Class',
+            'public' => true,
+            'attributes' => [['method' => 'onA', 'before' => 'svc.other'], ['method' => 'onB']],
+        ]];
+
+        self::assertSame([], OrderingLint::listeners($registry, $tagged));
+    }
+
+    #[Test]
+    public function aTagEntryWithoutMethodMatchesARegistryEntryWithoutMethod(): void
+    {
+        $registry = [
+            'Event\\A' => ['svc.b' => ['service' => 'svc.b', 'method' => null]],
+            'Event\\B' => ['svc.b' => ['service' => 'svc.b', 'method' => 'onB']],
+        ];
+        $tagged = [$this->tagged('svc.b', ['after' => 'gone'])];
+
+        self::assertSame(['Event\\A'], array_column(OrderingLint::listeners($registry, $tagged), 'scope'));
+    }
+
+    #[Test]
     public function aTaggedServiceThatIsNotInTheRegistryIsSkipped(): void
     {
         self::assertSame([], OrderingLint::listeners([], [$this->tagged('svc.x', ['after' => 'gone'])]));
