@@ -72,6 +72,7 @@ Exact tool names, so you can select one directly instead of searching for it.
 | Which recent request should I look at? | `typo3-profiler-triage` |
 | Did my change make this request faster? | `typo3-profiler-compare` with the tokens before and after |
 | What runs in the PSR-15 / PSR-14 chain? | `typo3-middlewares`, `typo3-events` |
+| Is a `before`/`after` of a middleware or listener silently ignored? | `typo3-ordering-lint` |
 | Which console commands exist? | `typo3-commands` |
 | Why did this scheduler task not run? Is the scheduler running at all? | `typo3-scheduler` |
 | What is in `TYPO3_CONF_VARS` or an extension's configuration? | `typo3-config` |
@@ -97,6 +98,9 @@ instead of finding out via a wasted call.
 
 ## What the tool surface does consistently
 
+- **Caches**: every tool reads the same caches the site does. After editing TCA, `Services.yaml`,
+  `ext_localconf.php` or site configuration, run `vendor/bin/typo3 cache:flush` before asking a tool
+  about the result, or it describes the state from before the edit.
 - **`request_id`** (= profile `token` = TYPO3 `Core\RequestId`, logged as
   `request="…"`) links the request-scoped tools: `typo3-profiler-*`, `typo3-page`,
   `typo3-logs-*` and `typo3-syslog` all accept or report it, so one failing

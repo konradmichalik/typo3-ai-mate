@@ -7,7 +7,7 @@ Every command refuses to run in a Production context (`Environment::getContext()
 
 ## Read-only by default
 
-Only 3 of the 46 tools mutate anything:
+Only 3 of the 47 tools mutate anything:
 
 - `typo3-profiler-start` / `-stop` change profiler control state, and only as a time-boxed dev switch. They touch no records.
 - `typo3-render-page` issues a real internal HTTP request, so it has side effects in caches and logs.

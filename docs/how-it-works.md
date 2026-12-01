@@ -15,6 +15,12 @@ flowchart LR
 
 A project that sets the context only in a `.env` file loaded at boot has no variable in the Mate process, so the fallback applies and shadows it. Export `TYPO3_CONTEXT` for the Mate process instead, for example `TYPO3_CONTEXT=Development/Local vendor/bin/mate tools:call typo3-info`.
 
+## Caches
+
+Every tool call boots a fresh console process, but that process reads the same caches the site does. TYPO3 core keeps the TCA schemata (`Schema/TcaSchemaFactory.php`) and the site configuration (`Configuration/SiteConfiguration.php`) in the `core` cache, and the compiled DI container in its own cache. After an edit to TCA, a `Services.yaml`, `ext_localconf.php` or site configuration, a tool can therefore describe the state from before the edit, which reads as "the change did not work". Run `vendor/bin/typo3 cache:flush` first, then call the tool again.
+
+There is deliberately no flush tool, because the tools stay read-only, and no staleness detection from file modification times. The assistant instructions carry one line about it instead.
+
 ## Tool descriptions are static
 
 A `#[MateTool(description: …)]` argument must be a PHP compile-time constant, and unlike mcp/sdk's old `#[McpTool]`, ai-mate v0.13's discovery classes (`ReflectionDiscoverer`, `CapabilityRegistry`) are `final` with no interface — there is no seam left to decorate discovery and splice runtime state into a description or hide a tool from the list, the way `Mate\DescriptionAwareDiscoverer` (removed) used to for the profiler/logs clusters.
