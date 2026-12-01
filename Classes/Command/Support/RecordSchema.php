@@ -42,6 +42,28 @@ final class RecordSchema
     private const PII_COLUMNS = ['email', 'name', 'first_name', 'middle_name', 'last_name', 'realname', 'address', 'city', 'zip', 'country', 'telephone', 'fax', 'title', 'company', 'www', 'image'];
 
     /**
+     * Columns withheld per table because a dedicated tool already keeps them
+     * out of its output, so `typo3-records` must not hand them out instead:
+     * `typo3-syslog` never returns user ids, IP addresses or log data and
+     * `typo3-scheduler` never returns task payloads. `mfa` and `uc` hold the
+     * stored MFA configuration and the user's serialized settings. Table and
+     * column names are matched case-insensitively.
+     */
+    private const WITHHELD_COLUMNS = [
+        'sys_log' => ['userid', 'ip', 'log_data', 'data'],
+        'tx_scheduler_task' => ['serialized_task_object', 'serialized_executions', 'parameters'],
+        'be_users' => ['mfa', 'uc'],
+        'fe_users' => ['mfa', 'uc', 'felogin_forgothash'],
+    ];
+
+    private const WITHHELD_HINTS = [
+        'sys_log' => 'userid, IP, log_data and data are withheld here; typo3-syslog reports log entries without them.',
+        'tx_scheduler_task' => 'The task payload columns are withheld here; typo3-scheduler reports tasks without their arguments.',
+        'be_users' => 'mfa and uc are withheld here, next to personal data and credentials.',
+        'fe_users' => 'mfa and uc are withheld here, next to personal data and credentials.',
+    ];
+
+    /**
      * Tables never exposed regardless of column selection: raw session rows hold
      * live session identifiers (be_sessions.ses_id is a valid backend session),
      * so returning them would enable session hijacking if the value reaches an
@@ -94,6 +116,25 @@ final class RecordSchema
     }
 
     /**
+     * Columns of a table that a dedicated tool withholds (empty for other tables).
+     *
+     * @param list<string> $columns
+     *
+     * @return list<string>
+     */
+    public static function withheldColumns(string $table, array $columns): array
+    {
+        $withheld = self::WITHHELD_COLUMNS[strtolower($table)] ?? [];
+
+        return array_values(array_filter($columns, static fn (string $column): bool => in_array(strtolower($column), $withheld, true)));
+    }
+
+    public static function withheldHint(string $table): ?string
+    {
+        return self::WITHHELD_HINTS[strtolower($table)] ?? null;
+    }
+
+    /**
      * Columns whose value must be redacted: any column whose name matches a
      * secret pattern plus any column declared as a `password` TCA type.
      *
@@ -132,6 +173,7 @@ final class RecordSchema
         $redact = array_values(array_unique([
             ...self::sensitiveColumns($tcaColumns, $columns),
             ...self::piiColumns($table, $columns),
+            ...self::withheldColumns($table, $columns),
         ]));
         $blobs = array_filter($columns, static fn (string $column): bool => in_array(strtolower($column), self::BOOKKEEPING_COLUMNS, true));
 
