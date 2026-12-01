@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
+use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
 
@@ -103,7 +104,23 @@ final class SiteCommandTest extends TestCase
         self::assertSame(1, $exitCode);
         $result = json_decode($tester->getDisplay(), true);
         self::assertIsArray($result);
-        self::assertSame('Could not load site configuration.', $result['error']);
+        self::assertSame('Could not load site configuration: sites unavailable', $result['error']);
+    }
+
+    #[Test]
+    public function executeRedactsSecretsInTheSiteConfigurationLoadError(): void
+    {
+        $siteFinder = self::createStub(SiteFinder::class);
+        $siteFinder->method('getAllSites')->willThrowException(new RuntimeException('bad yaml, token=abc123 for admin@example.test'));
+
+        $tester = new CommandTester($this->command($siteFinder));
+        $tester->execute([]);
+
+        $result = json_decode($tester->getDisplay(), true);
+        self::assertIsArray($result);
+        self::assertIsString($result['error']);
+        self::assertStringNotContainsString('abc123', $result['error']);
+        self::assertStringNotContainsString('admin@example.test', $result['error']);
     }
 
     #[Test]
@@ -128,7 +145,7 @@ final class SiteCommandTest extends TestCase
     public function executeFailsForAnUnknownSiteIdentifier(): void
     {
         $siteFinder = self::createStub(SiteFinder::class);
-        $siteFinder->method('getSiteByIdentifier')->willThrowException(new RuntimeException('unknown'));
+        $siteFinder->method('getSiteByIdentifier')->willThrowException(new SiteNotFoundException('unknown'));
 
         $tester = new CommandTester($this->command($siteFinder));
         $exitCode = $tester->execute(['--identifier' => 'ghost']);
@@ -137,6 +154,21 @@ final class SiteCommandTest extends TestCase
         $result = json_decode($tester->getDisplay(), true);
         self::assertIsArray($result);
         self::assertSame('Unknown site identifier "ghost".', $result['error']);
+    }
+
+    #[Test]
+    public function executeSurfacesUnexpectedFailuresWhenLoadingOneSite(): void
+    {
+        $siteFinder = self::createStub(SiteFinder::class);
+        $siteFinder->method('getSiteByIdentifier')->willThrowException(new RuntimeException('invalid yaml'));
+
+        $tester = new CommandTester($this->command($siteFinder));
+        $exitCode = $tester->execute(['--identifier' => 'main']);
+
+        self::assertSame(1, $exitCode);
+        $result = json_decode($tester->getDisplay(), true);
+        self::assertIsArray($result);
+        self::assertSame('Could not load site "main": invalid yaml', $result['error']);
     }
 
     #[Test]
