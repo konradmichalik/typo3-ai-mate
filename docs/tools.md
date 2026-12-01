@@ -127,7 +127,7 @@ vendor/bin/mate tools:call typo3-page --pageId=42
 vendor/bin/mate tools:call typo3-page --url=/products/widget
 ```
 
-`user_int_plugins` is the field to read first on a slow page: those render uncached on every request. A `url` resolves through the site router, the same way as [`typo3-route`](#typo3-route), so it reaches the page the URL actually hits.
+`user_int_plugins` is the field to read first on a slow page: those render uncached on every request. It is `null` with a `user_int_plugins_error` when the page TypoScript could not be resolved. A `url` resolves through the site router, the same way as [`typo3-route`](#typo3-route), so it reaches the page the URL actually hits.
 </details>
 
 ## `typo3-records`

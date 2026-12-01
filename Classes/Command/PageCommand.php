@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3AiMate\Command;
 
 use KonradMichalik\Typo3AiMate\Service\{RouteResolver, TypoScriptResolver};
-use KonradMichalik\Typo3AiMate\Support\Cast;
+use KonradMichalik\Typo3AiMate\Support\{Cast, Redactor};
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\{InputArgument, InputInterface, InputOption};
@@ -83,6 +83,26 @@ final class PageCommand extends AbstractJsonCommand
         return array_keys($userInt);
     }
 
+    /**
+     * Determine which of the page's plugins render as USER_INT (uncached) — the
+     * most common cause of slow pages. Resolved from the page TypoScript
+     * (tt_content.list.20.<signature> / tt_content.<CType> = USER_INT).
+     *
+     * @param list<array<string, mixed>> $contentElements
+     *
+     * @return array{user_int_plugins: list<string>|null, user_int_plugins_error?: string} the list is null, with the reason alongside, when TypoScript resolution failed
+     */
+    public function userIntPlugins(int $pageId, array $contentElements): array
+    {
+        try {
+            $setup = $this->typoScriptResolver->resolveSetup($pageId);
+        } catch (Throwable $exception) {
+            return ['user_int_plugins' => null, 'user_int_plugins_error' => Redactor::redact($exception->getMessage())];
+        }
+
+        return ['user_int_plugins' => self::matchUserIntPlugins($setup, $contentElements)];
+    }
+
     protected function configure(): void
     {
         $this
@@ -115,7 +135,7 @@ final class PageCommand extends AbstractJsonCommand
                 'cache_timeout' => Cast::int($pageRow['cache_timeout'] ?? 0),
             ],
             'content_elements' => $contentElements,
-            'user_int_plugins' => $this->detectUserIntPlugins($pageId, $contentElements),
+            ...$this->userIntPlugins($pageId, $contentElements),
         ]);
     }
 
@@ -192,25 +212,5 @@ final class PageCommand extends AbstractJsonCommand
                 'hidden' => (bool) ($row['hidden'] ?? false),
             ];
         }, $rows);
-    }
-
-    /**
-     * Determine which of the page's plugins render as USER_INT (uncached) — the
-     * most common cause of slow pages. Resolved from the page TypoScript
-     * (tt_content.list.20.<signature> / tt_content.<CType> = USER_INT).
-     *
-     * @param list<array<string, mixed>> $contentElements
-     *
-     * @return list<string>|null null when TypoScript resolution is unavailable
-     */
-    private function detectUserIntPlugins(int $pageId, array $contentElements): ?array
-    {
-        try {
-            $setup = $this->typoScriptResolver->resolveSetup($pageId);
-        } catch (Throwable) {
-            return null;
-        }
-
-        return self::matchUserIntPlugins($setup, $contentElements);
     }
 }

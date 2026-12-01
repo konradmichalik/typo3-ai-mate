@@ -16,6 +16,8 @@ namespace KonradMichalik\Typo3AiMate\Tests\Unit\Command;
 use KonradMichalik\Typo3AiMate\Command\ExtensionScannerCommand;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use TYPO3\CMS\Core\Package\Exception\UnknownPackageException;
 use TYPO3\CMS\Core\Package\PackageManager;
 
 /**
@@ -68,5 +70,27 @@ final class ExtensionScannerCommandTest extends TestCase
             'TYPO3\\CMS\\Install\\ExtensionScanner\\Php\\Matcher\\ClassNameMatcher',
             $configs[0]['class'],
         );
+    }
+
+    #[Test]
+    public function executeReportsAnUnknownExtension(): void
+    {
+        $packageManager = self::createStub(PackageManager::class);
+        $packageManager->method('getPackage')->willThrowException(new UnknownPackageException('nope'));
+
+        $result = (new ExtensionScannerCommand($packageManager))->scanExtension('ghost', []);
+
+        self::assertSame('Unknown or inactive extension "ghost".', $result['error']);
+    }
+
+    #[Test]
+    public function executeSurfacesUnexpectedPackageFailures(): void
+    {
+        $packageManager = self::createStub(PackageManager::class);
+        $packageManager->method('getPackage')->willThrowException(new RuntimeException('broken composer.json'));
+
+        $result = (new ExtensionScannerCommand($packageManager))->scanExtension('ghost', []);
+
+        self::assertSame('Could not load extension "ghost": broken composer.json', $result['error']);
     }
 }

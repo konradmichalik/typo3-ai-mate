@@ -91,6 +91,7 @@ final readonly class SiteUrlResolver
                 }
             }
         } catch (Throwable) {
+            // No usable base is the safe answer for callers that build outbound requests from it.
             return null;
         }
 
@@ -125,6 +126,7 @@ final readonly class SiteUrlResolver
                 }
             }
         } catch (Throwable) {
+            // Fail closed: with no known origins the SSRF allowlist admits nothing.
             return [];
         }
 
