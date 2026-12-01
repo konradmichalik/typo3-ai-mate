@@ -36,8 +36,8 @@ final class OrderingLintTest extends TestCase
         ]);
 
         self::assertSame([
-            ['kind' => 'middleware', 'scope' => 'frontend', 'identifier' => 'ext/b', 'relation' => 'before', 'reference' => 'core/gone'],
-            ['kind' => 'middleware', 'scope' => 'frontend', 'identifier' => 'ext/b', 'relation' => 'after', 'reference' => 'core/missing'],
+            ['kind' => 'middleware', 'scope' => 'frontend', 'identifier' => 'ext/b', 'relation' => 'before', 'reference' => 'core/gone', 'reason' => 'no-match'],
+            ['kind' => 'middleware', 'scope' => 'frontend', 'identifier' => 'ext/b', 'relation' => 'after', 'reference' => 'core/missing', 'reason' => 'no-match'],
         ], $findings);
     }
 
@@ -68,13 +68,29 @@ final class OrderingLintTest extends TestCase
     }
 
     #[Test]
+    public function reportsAMiddlewareReferenceGivenAsStringBecauseTypo3DropsIt(): void
+    {
+        $findings = OrderingLint::middlewares([
+            'frontend' => [
+                'core/a' => ['target' => 'A'],
+                'ext/b' => ['target' => 'B', 'before' => 'core/a', 'after' => ' core/a, core/gone '],
+            ],
+        ]);
+
+        self::assertSame([
+            ['kind' => 'middleware', 'scope' => 'frontend', 'identifier' => 'ext/b', 'relation' => 'before', 'reference' => 'core/a', 'reason' => 'not-a-list'],
+            ['kind' => 'middleware', 'scope' => 'frontend', 'identifier' => 'ext/b', 'relation' => 'after', 'reference' => 'core/a, core/gone', 'reason' => 'not-a-list'],
+        ], $findings);
+    }
+
+    #[Test]
     public function ignoresMalformedMiddlewareEntries(): void
     {
         $findings = OrderingLint::middlewares([
-            'frontend' => ['a' => 'not-an-array', 'b' => ['before' => 'core/x', 'after' => [1, null]]],
+            'frontend' => ['a' => 'not-an-array', 'b' => ['before' => ' ', 'after' => [1, null]]],
         ]);
 
-        self::assertSame(['core/x'], array_column($findings, 'reference'));
+        self::assertSame([], $findings);
     }
 
     #[Test]
@@ -89,8 +105,8 @@ final class OrderingLintTest extends TestCase
         ];
 
         self::assertSame([
-            ['kind' => 'listener', 'scope' => 'Event\\One', 'identifier' => 'listener-b', 'relation' => 'before', 'reference' => 'listener-c'],
-            ['kind' => 'listener', 'scope' => 'Event\\One', 'identifier' => 'listener-b', 'relation' => 'after', 'reference' => 'gone-one'],
+            ['kind' => 'listener', 'scope' => 'Event\\One', 'identifier' => 'listener-b', 'relation' => 'before', 'reference' => 'listener-c', 'reason' => 'no-match'],
+            ['kind' => 'listener', 'scope' => 'Event\\One', 'identifier' => 'listener-b', 'relation' => 'after', 'reference' => 'gone-one', 'reason' => 'no-match'],
         ], OrderingLint::listeners($registry, $tagged));
     }
 

@@ -36,15 +36,16 @@ final class OrderingLintCommandTest extends FunctionalTestCase
     ];
 
     #[Test]
-    public function reportsTheDanglingMiddlewareAndListenerReferencesOfTheFixture(): void
+    public function reportsTheDanglingAndIgnoredReferencesOfTheFixture(): void
     {
         [$exitCode, $result] = $this->runCommand([]);
 
         self::assertSame(0, $exitCode);
         self::assertSame([
-            ['kind' => 'middleware', 'scope' => 'frontend', 'identifier' => 'ordering-fixture/dangling', 'relation' => 'before', 'reference' => 'ordering-fixture/gone-before'],
-            ['kind' => 'middleware', 'scope' => 'frontend', 'identifier' => 'ordering-fixture/dangling', 'relation' => 'after', 'reference' => 'ordering-fixture/gone-after'],
-            ['kind' => 'listener', 'scope' => 'TYPO3\CMS\Core\Cache\Event\CacheWarmupEvent', 'identifier' => 'ordering-fixture/second', 'relation' => 'after', 'reference' => 'ordering-fixture/gone'],
+            ['kind' => 'middleware', 'scope' => 'frontend', 'identifier' => 'ordering-fixture/dangling', 'relation' => 'before', 'reference' => 'ordering-fixture/gone-before', 'reason' => 'no-match'],
+            ['kind' => 'middleware', 'scope' => 'frontend', 'identifier' => 'ordering-fixture/dangling', 'relation' => 'after', 'reference' => 'ordering-fixture/gone-after', 'reason' => 'no-match'],
+            ['kind' => 'middleware', 'scope' => 'frontend', 'identifier' => 'ordering-fixture/string', 'relation' => 'after', 'reference' => 'ordering-fixture/known', 'reason' => 'not-a-list'],
+            ['kind' => 'listener', 'scope' => 'TYPO3\CMS\Core\Cache\Event\CacheWarmupEvent', 'identifier' => 'ordering-fixture/second', 'relation' => 'after', 'reference' => 'ordering-fixture/gone', 'reason' => 'no-match'],
         ], $this->fixtureFindings($result));
     }
 
@@ -54,7 +55,7 @@ final class OrderingLintCommandTest extends FunctionalTestCase
         [$exitCode, $result] = $this->runCommand(['--strict' => true]);
 
         self::assertSame(1, $exitCode);
-        self::assertCount(3, $this->fixtureFindings($result));
+        self::assertCount(4, $this->fixtureFindings($result));
     }
 
     /**

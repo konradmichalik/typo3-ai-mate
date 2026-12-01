@@ -28,8 +28,10 @@ use function trim;
  * TYPO3 silently drops a before/after identifier that matches nothing, so the ordering
  * constraint vanishes. This finds those references. Middlewares are ordered per stack and
  * listeners per event, hence a reference only counts when it matches inside the same group.
+ * A middleware before/after given as string instead of a list is dropped entirely by
+ * DependencyOrderingService, so it is reported as a whole.
  *
- * @phpstan-type Finding array{kind: string, scope: string, identifier: string, relation: string, reference: string}
+ * @phpstan-type Finding array{kind: string, scope: string, identifier: string, relation: string, reference: string, reason: string}
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  * @license GPL-2.0-or-later
@@ -37,6 +39,10 @@ use function trim;
 final class OrderingLint
 {
     private const RELATIONS = ['before', 'after'];
+
+    private const NO_MATCH = 'no-match';
+
+    private const NOT_A_LIST = 'not-a-list';
 
     /**
      * @param array<array-key, mixed> $stacks stack => middleware identifier => raw configuration
@@ -49,9 +55,7 @@ final class OrderingLint
         foreach ($stacks as $stack => $middlewares) {
             $middlewares = Cast::array($middlewares);
             foreach ($middlewares as $identifier => $configuration) {
-                foreach (self::dangling($middlewares, $configuration) as [$relation, $reference]) {
-                    $findings[] = self::finding('middleware', Cast::string($stack), Cast::string($identifier), $relation, $reference);
-                }
+                $findings = [...$findings, ...self::middlewareFindings($middlewares, Cast::string($stack), Cast::string($identifier), Cast::array($configuration))];
             }
         }
 
@@ -78,6 +82,29 @@ final class OrderingLint
     }
 
     /**
+     * @param array<array-key, mixed> $middlewares
+     * @param array<array-key, mixed> $configuration
+     *
+     * @return list<Finding>
+     */
+    private static function middlewareFindings(array $middlewares, string $stack, string $identifier, array $configuration): array
+    {
+        $findings = [];
+        foreach (self::RELATIONS as $relation) {
+            $value = $configuration[$relation] ?? null;
+            if (is_string($value) && '' !== trim($value)) {
+                $findings[] = self::finding('middleware', $stack, $identifier, $relation, trim($value), self::NOT_A_LIST);
+            }
+        }
+        // DependencyOrderingService::prepareDependencies() replaces a non-array before/after with [].
+        foreach (self::dangling($middlewares, array_filter($configuration, is_array(...))) as [$relation, $reference]) {
+            $findings[] = self::finding('middleware', $stack, $identifier, $relation, $reference, self::NO_MATCH);
+        }
+
+        return $findings;
+    }
+
+    /**
      * @param array<array-key, mixed> $registry
      * @param array<array-key, mixed> $attributes
      *
@@ -93,7 +120,7 @@ final class OrderingLint
                 continue;
             }
             foreach (self::dangling($listeners, $attributes) as [$relation, $reference]) {
-                $findings[] = self::finding('listener', (string) $event, $identifier, $relation, $reference);
+                $findings[] = self::finding('listener', (string) $event, $identifier, $relation, $reference, self::NO_MATCH);
             }
         }
 
@@ -166,8 +193,8 @@ final class OrderingLint
     /**
      * @return Finding
      */
-    private static function finding(string $kind, string $scope, string $identifier, string $relation, string $reference): array
+    private static function finding(string $kind, string $scope, string $identifier, string $relation, string $reference, string $reason): array
     {
-        return ['kind' => $kind, 'scope' => $scope, 'identifier' => $identifier, 'relation' => $relation, 'reference' => $reference];
+        return ['kind' => $kind, 'scope' => $scope, 'identifier' => $identifier, 'relation' => $relation, 'reference' => $reference, 'reason' => $reason];
     }
 }

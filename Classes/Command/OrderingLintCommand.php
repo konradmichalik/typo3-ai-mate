@@ -39,7 +39,7 @@ use function count;
  */
 #[AsCommand(
     name: 'typo3-ai-mate:ordering:lint',
-    description: 'Reports before/after identifiers of middlewares and event listeners that match nothing, as JSON.',
+    description: 'Reports before/after identifiers of middlewares and event listeners that match nothing or that TYPO3 ignores, as JSON.',
 )]
 final class OrderingLintCommand extends AbstractJsonCommand
 {
@@ -55,7 +55,7 @@ final class OrderingLintCommand extends AbstractJsonCommand
 
     protected function configure(): void
     {
-        $this->addOption('strict', null, InputOption::VALUE_NONE, 'Exit with a failure code when a dangling reference is found');
+        $this->addOption('strict', null, InputOption::VALUE_NONE, 'Exit with a failure code when a finding exists');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
