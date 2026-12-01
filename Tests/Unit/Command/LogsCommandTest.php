@@ -16,11 +16,14 @@ namespace KonradMichalik\Typo3AiMate\Tests\Unit\Command;
 use KonradMichalik\Ttt\Attribute\{FreezeTime, WithEnvironment};
 use KonradMichalik\Ttt\Fixture\LogFixtures;
 use KonradMichalik\Typo3AiMate\Command\LogsCommand;
+use KonradMichalik\Typo3AiMate\Command\Support\LogFileReader;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use TYPO3\CMS\Core\Core\Environment;
 
+use function count;
+use function sprintf;
 use function strlen;
 
 /**
@@ -45,7 +48,7 @@ final class LogsCommandTest extends TestCase
     {
         $line = 'Mon, 15 Jun 2026 16:16:25 +0200 [CRITICAL] request="8fb82b2090caa" component="TYPO3.CMS.Core.Error.DebugExceptionHandler": Core: Exception handler: boom';
 
-        $entry = $this->command->parseHeaderLine($line);
+        $entry = (new LogFileReader())->parseHeaderLine($line);
 
         self::assertNotNull($entry);
         self::assertSame('Mon, 15 Jun 2026 16:16:25 +0200', $entry['time']);
@@ -74,8 +77,8 @@ final class LogsCommandTest extends TestCase
     #[Test]
     public function parseHeaderLineReturnsNullForNonHeaderLines(): void
     {
-        self::assertNull($this->command->parseHeaderLine('#0 /some/stack/trace/line.php(42): Foo->bar()'));
-        self::assertNull($this->command->parseHeaderLine(''));
+        self::assertNull((new LogFileReader())->parseHeaderLine('#0 /some/stack/trace/line.php(42): Foo->bar()'));
+        self::assertNull((new LogFileReader())->parseHeaderLine(''));
     }
 
     #[Test]
@@ -90,7 +93,7 @@ final class LogsCommandTest extends TestCase
             '',
         ]));
 
-        $entries = $this->command->parseFile($file);
+        $entries = (new LogFileReader())->read($file)['entries'];
         @unlink($file);
 
         self::assertCount(2, $entries);
@@ -104,9 +107,9 @@ final class LogsCommandTest extends TestCase
     }
 
     #[Test]
-    public function parseFileReturnsEmptyForUnreadableFile(): void
+    public function readFileReturnsEmptyForUnreadableFile(): void
     {
-        self::assertSame([], $this->command->parseFile('/does/not/exist.log'));
+        self::assertSame([], (new LogFileReader())->read('/does/not/exist.log')['entries']);
     }
 
     #[Test]
@@ -119,7 +122,7 @@ final class LogsCommandTest extends TestCase
         }
         file_put_contents($file, implode("\n", [...$lines, '']));
 
-        $entries = $this->command->parseFile($file);
+        $entries = (new LogFileReader())->read($file)['entries'];
         @unlink($file);
 
         $trace = $entries[0]['trace'] ?? null;
@@ -317,5 +320,107 @@ final class LogsCommandTest extends TestCase
         self::assertIsString($trace);
         self::assertStringEndsWith('…[truncated]', $trace);
         self::assertLessThan(mb_strlen($longTrace), mb_strlen($trace));
+    }
+
+    #[Test]
+    public function readFileReturnsTheWholeSmallFileUnflagged(): void
+    {
+        $file = Environment::getVarPath().'/log/typo3_small.log';
+        LogFixtures::write($file, [
+            'Mon, 15 Jun 2026 16:16:25 +0200 [ERROR] request="a" component="TYPO3.CMS.Core": One',
+            'Mon, 15 Jun 2026 16:16:26 +0200 [ERROR] request="b" component="TYPO3.CMS.Core": Two',
+        ]);
+
+        $result = (new LogFileReader())->read($file);
+
+        self::assertFalse($result['truncated']);
+        self::assertSame(['One', 'Two'], array_column($result['entries'], 'message'));
+    }
+
+    #[Test]
+    public function readFileStartsAtTheFirstCompleteEntryOfTheTailWindowAndFlagsIt(): void
+    {
+        $file = Environment::getVarPath().'/log/typo3_big.log';
+        LogFixtures::write($file, $this->oversizedLogLines());
+
+        $result = (new LogFileReader())->read($file);
+
+        self::assertTrue($result['truncated']);
+        $messages = array_column($result['entries'], 'message');
+        self::assertNotContains('Oldest entry outside the window', $messages);
+        self::assertSame('Newest entry inside the window', end($messages));
+        // The cut may land mid-line: the partial first line must not become an entry.
+        foreach ($result['entries'] as $entry) {
+            self::assertIsString($entry['message']);
+            self::assertMatchesRegularExpression('/^(Filler entry \d+ x+|Newest entry inside the window)$/', $entry['message']);
+        }
+        self::assertLessThan(12000, count($messages));
+    }
+
+    #[Test]
+    public function executeFlagsATruncatedWindowAndOmitsTheFlagForSmallLogs(): void
+    {
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_small.log', [
+            'Mon, 15 Jun 2026 16:16:25 +0200 [ERROR] request="a" component="TYPO3.CMS.Core": One',
+        ]);
+        $small = new CommandTester($this->command);
+        $small->execute([]);
+        $smallResult = json_decode($small->getDisplay(), true);
+        self::assertIsArray($smallResult);
+        self::assertArrayNotHasKey('_truncated', $smallResult);
+
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_big.log', $this->oversizedLogLines());
+        $big = new CommandTester(new LogsCommand());
+        $big->execute(['--query' => 'entry']);
+        $bigResult = json_decode($big->getDisplay(), true);
+        self::assertIsArray($bigResult);
+        self::assertTrue($bigResult['_truncated']);
+    }
+
+    #[Test]
+    public function allEntriesSkipsFilesOlderThanTheSinceBound(): void
+    {
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_stale.log', [
+            'Mon, 15 Jun 2026 16:16:25 +0200 [ERROR] request="a" component="TYPO3.CMS.Core": Stale',
+        ]);
+        touch(Environment::getVarPath().'/log/typo3_stale.log', time() - 100000);
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_fresh.log', [
+            'Mon, 15 Jun 2026 16:16:26 +0200 [ERROR] request="b" component="TYPO3.CMS.Core": Fresh',
+        ]);
+
+        $messages = array_column($this->command->allEntries(time() - 3600), 'message');
+
+        self::assertSame(['Fresh'], $messages);
+        $everything = array_column($this->command->allEntries(), 'message');
+        sort($everything);
+        self::assertSame(['Fresh', 'Stale'], $everything);
+    }
+
+    #[Test]
+    public function readEntriesReportsWhetherAnyFileWasCut(): void
+    {
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_small.log', [
+            'Mon, 15 Jun 2026 16:16:25 +0200 [ERROR] request="a" component="TYPO3.CMS.Core": One',
+        ]);
+        self::assertFalse($this->command->readEntries()['truncated']);
+
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_big.log', $this->oversizedLogLines());
+        self::assertTrue($this->command->readEntries()['truncated']);
+    }
+
+    /**
+     * Roughly 1.3 MB: an oldest entry, filler, and a newest entry.
+     *
+     * @return list<string>
+     */
+    private function oversizedLogLines(): array
+    {
+        $lines = ['Mon, 15 Jun 2026 10:00:00 +0200 [ERROR] request="old" component="TYPO3.CMS.Core": Oldest entry outside the window'];
+        for ($i = 0; $i < 12000; ++$i) {
+            $lines[] = sprintf('Mon, 15 Jun 2026 11:00:00 +0200 [ERROR] request="f%d" component="TYPO3.CMS.Core": Filler entry %d %s', $i, $i, str_repeat('x', 40));
+        }
+        $lines[] = 'Mon, 15 Jun 2026 12:00:00 +0200 [ERROR] request="new" component="TYPO3.CMS.Core": Newest entry inside the window';
+
+        return $lines;
     }
 }

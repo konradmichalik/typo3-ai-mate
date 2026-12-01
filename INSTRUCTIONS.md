@@ -106,7 +106,9 @@ instead of finding out via a wasted call.
   Sections, when recorded: `queries`, `duplicate_queries`, `slow_queries`, `timing`, `cache`,
   `events`, `log`, `page`, `memory`, `php`.
 - **Truncation is stated.** A capped result carries `_truncated: true` plus the
-  real total (`statistics.matchCount`, `eventCount`, `tableCount`). Treat it as a
+  real total (`statistics.matchCount`, `eventCount`, `tableCount`, `totalDistinct`).
+  The log tools read only the last megabyte of each file: there `_truncated`
+  means older lines were not read, not that a count was capped. Treat it as a
   sample and re-query with a narrower filter, never as the whole picture.
 - **An empty result is not always an answer.** `typo3-deprecations` reports
   `loggingEnabled`; when it is `false` the `deprecations` log channel is off (the
