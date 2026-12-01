@@ -110,11 +110,11 @@
 		],
 		"test:coverage": [
 			"@php -dpcov.enabled=1 vendor/bin/phpunit -c phpunit.xml --coverage-php=.Build/coverage/cov/unit.cov",
-			"@php -dpcov.enabled=1 vendor/bin/phpunit -c FunctionalTests.xml --coverage-php=.Build/coverage/cov/functional.cov",
+			"@php -dpcov.enabled=1 vendor/bin/phpunit -c phpunit.functional.xml --coverage-php=.Build/coverage/cov/functional.cov",
 			"@php vendor/bin/phpcov merge --clover=.Build/coverage/clover.xml --html=.Build/coverage/html --text=php://stdout .Build/coverage/cov"
 		],
 		"test:coverage:unit": "@php -dpcov.enabled=1 vendor/bin/phpunit -c phpunit.xml",
-		"test:functional": "phpunit -c FunctionalTests.xml",
+		"test:functional": "phpunit -c phpunit.functional.xml",
 		"test:unit": "phpunit -c phpunit.xml --no-coverage"
 	}
 }

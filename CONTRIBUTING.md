@@ -94,7 +94,7 @@ has been recorded (see above).
 composer test
 
 # Functional tests (need a database; run inside DDEV).
-# The typo3Database* defaults live in FunctionalTests.xml; CI overrides them.
+# The typo3Database* defaults live in phpunit.functional.xml; CI overrides them.
 ddev composer test:functional
 
 # Unit + functional tests with merged coverage (clover + HTML in .Build/coverage)
