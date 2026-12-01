@@ -79,6 +79,12 @@ final class LastErrorSelectorTest extends TestCase
             self::entry('ERROR', 'not a date', 'second'),
         ]);
 
+        $mixed = LastErrorSelector::select([
+            self::entry('ERROR', 'Mon, 15 Jun 2026 16:00:00 +0200', 'dated'),
+            self::entry('ERROR', 'not a date', 'undated'),
+        ]);
+
+        self::assertSame('dated', $mixed['message'] ?? null);
         self::assertSame('second', $same['message'] ?? null);
         self::assertSame('second', $garbled['message'] ?? null);
     }

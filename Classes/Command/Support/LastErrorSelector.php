@@ -30,8 +30,8 @@ final class LastErrorSelector
     /**
      * The newest entry at level error or above. Entries may come from several
      * files in any file order, so recency is the entry's own timestamp. On equal
-     * or unparseable timestamps the later entry wins, since log files are
-     * chronological.
+     * timestamps the later entry wins, since log files are chronological, and
+     * an entry without a parseable timestamp never displaces one that has it.
      *
      * @param iterable<array<string, mixed>> $entries
      *
@@ -46,7 +46,7 @@ final class LastErrorSelector
                 continue;
             }
             $time = strtotime(Cast::string($entry['time'] ?? ''));
-            if (null === $best || false === $time || false === $bestTime || $time >= $bestTime) {
+            if (null === $best || false === $bestTime || (false !== $time && $time >= $bestTime)) {
                 $best = $entry;
                 $bestTime = $time;
             }

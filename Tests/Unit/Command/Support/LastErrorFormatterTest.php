@@ -45,6 +45,47 @@ final class LastErrorFormatterTest extends TestCase
     }
 
     #[Test]
+    public function redactsPersonalDataInTheExceptionFilePath(): void
+    {
+        $result = LastErrorFormatter::format(self::entry('Boom | RuntimeException thrown in file /srv/jane@example.org/x.php in line 3.'), false);
+
+        self::assertStringNotContainsString('jane@example.org', $result['exception']['file'] ?? '');
+    }
+
+    #[Test]
+    public function parsesTheTypo3FourteenFileWriterFormatWithTheStackTraceFromTheJsonContext(): void
+    {
+        $context = json_encode([
+            'mode' => 'WEB',
+            'exception' => "RuntimeException: Something broke in /var/www/Classes/Foo.php:42\nStack trace:\n#0 /var/www/Classes/Bar.php(7): Foo->run()\n#1 {main}",
+        ], \JSON_UNESCAPED_SLASHES);
+        $message = 'Core: Exception handler (WEB: FE): RuntimeException, code #1476107295, file /var/www/Classes/Foo.php, line 42: Something broke'
+            .'- RuntimeException: Something broke, in file /var/www/Classes/Foo.php:42 - '.$context;
+
+        $result = LastErrorFormatter::format(self::entry($message), false);
+
+        $exception = $result['exception'] ?? null;
+        self::assertNotNull($exception);
+        self::assertSame('RuntimeException', $exception['class']);
+        self::assertSame(1476107295, $exception['code']);
+        self::assertSame('/var/www/Classes/Foo.php', $exception['file']);
+        self::assertSame(42, $exception['line']);
+        self::assertSame(['#0 /var/www/Classes/Bar.php(7): Foo->run()', '#1 {main}'], $result['frames']);
+        self::assertStringNotContainsString('Stack trace', $result['message']);
+    }
+
+    #[Test]
+    public function fullKeepsTheCompleteMessageIncludingTheJsonContext(): void
+    {
+        $message = 'Boom- RuntimeException: Boom, in file /a.php:1 - {"exception":"x\n#0 /a.php(1): f()"}';
+
+        $result = LastErrorFormatter::format(self::entry($message), true);
+
+        self::assertSame($message, $result['message']);
+        self::assertSame(['#0 /a.php(1): f()'], $result['frames']);
+    }
+
+    #[Test]
     public function omitsTheExceptionBlockForAPlainErrorMessage(): void
     {
         $result = LastErrorFormatter::format(self::entry('Could not connect to the thing'), false);

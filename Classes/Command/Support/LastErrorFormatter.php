@@ -13,10 +13,14 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Command\Support;
 
-use KonradMichalik\Typo3AiMate\Support\Cast;
+use JsonException;
+use KonradMichalik\Typo3AiMate\Support\{Cast, Redactor};
 
+use function array_filter;
+use function array_map;
 use function array_slice;
-use function count;
+use function array_values;
+use function is_array;
 
 use const PHP_INT_MAX;
 
@@ -44,41 +48,69 @@ final class LastErrorFormatter
     public static function format(array $entry, bool $full): array
     {
         $rawMessage = Cast::string($entry['message'] ?? '');
+        [$head, $context] = self::splitContext($rawMessage);
         $payload = [
             'found' => true,
             'level' => Cast::string($entry['level'] ?? ''),
             'time' => Cast::string($entry['time'] ?? ''),
             'component' => Cast::string($entry['component'] ?? ''),
             'request_id' => Cast::string($entry['request_id'] ?? ''),
-            'message' => LogTrimmer::message($rawMessage, $full ? PHP_INT_MAX : self::MESSAGE_LIMIT),
+            'message' => LogTrimmer::message($full ? $rawMessage : $head, $full ? PHP_INT_MAX : self::MESSAGE_LIMIT),
         ];
-        $exception = self::exception($rawMessage);
+        $exception = self::exception($head);
         if (null !== $exception) {
             $payload['exception'] = $exception;
         }
-        $payload['frames'] = self::frames(Cast::string($entry['trace'] ?? ''), $full);
+        $trace = Cast::string($entry['trace'] ?? '');
+        $payload['frames'] = self::frames('' !== $trace ? $trace : Cast::string($context['exception'] ?? ''), $full);
 
         return $payload;
     }
 
     /**
-     * TYPO3's exception handler logs "... [#<code>: ]<message> | <Class> thrown
-     * in file <file> in line <line>.", so class, file and line sit in the message.
+     * TYPO3's FileWriter appends the log context as " - {json}". For an exception
+     * it carries the serialized exception with its stack trace and the request
+     * URL. The head is the message without it.
+     *
+     * @return array{0: string, 1: array<mixed>}
+     */
+    private static function splitContext(string $message): array
+    {
+        $position = strpos($message, ' - {');
+        if (false === $position) {
+            return [$message, []];
+        }
+        try {
+            $context = json_decode(substr($message, $position + 3), true, 512, \JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return [$message, []];
+        }
+
+        return is_array($context) ? [substr($message, 0, $position), $context] : [$message, []];
+    }
+
+    /**
+     * TYPO3 14 logs "<Class>, code #<code>, file <file>, line <line>: <message>".
+     * The legacy format "[#<code>: ]<message> | <Class> thrown in file <file> in
+     * line <line>" is what TYPO3 13 writes.
      *
      * @return array{class: string, code: int|null, file: string, line: int}|null
      */
     private static function exception(string $message): ?array
     {
-        if (1 !== preg_match('/(?<class>[\w\\\\]+) thrown in file (?<file>.+?) in line (?<line>\d+)\b/', $message, $thrown)) {
+        if (1 === preg_match('/(?<class>[\w\\\\]+), code #(?<code>-?\d+), file (?<file>.+?), line (?<line>\d+): /', $message, $found)) {
+            $code = (int) $found['code'];
+        } elseif (1 === preg_match('/(?<class>[\w\\\\]+) thrown in file (?<file>.+?) in line (?<line>\d+)\b/', $message, $found)) {
+            $code = 1 === preg_match('/: #(?<code>\d+): /', $message, $matches) ? (int) $matches['code'] : null;
+        } else {
             return null;
         }
-        $code = 1 === preg_match('/: #(?<code>\d+): /', $message, $matches) ? (int) $matches['code'] : null;
 
         return [
-            'class' => $thrown['class'],
+            'class' => $found['class'],
             'code' => $code,
-            'file' => $thrown['file'],
-            'line' => (int) $thrown['line'],
+            'file' => Redactor::redact($found['file']),
+            'line' => (int) $found['line'],
         ];
     }
 
@@ -87,13 +119,11 @@ final class LastErrorFormatter
      */
     private static function frames(string $trace, bool $full): array
     {
-        $frames = [];
-        foreach (preg_split('/\R/', $trace) ?: [] as $line) {
-            if (1 === preg_match('/^#\d+ /', $line)) {
-                $frames[] = LogTrimmer::message($line, $full ? PHP_INT_MAX : self::FRAME_LIMIT);
-            }
+        $frames = array_values(array_filter(preg_split('/\R/', $trace) ?: [], static fn (string $line): bool => 1 === preg_match('/^#\d+ /', $line)));
+        if (!$full) {
+            $frames = array_slice($frames, 0, self::FRAME_COUNT);
         }
 
-        return $full || count($frames) <= self::FRAME_COUNT ? $frames : array_slice($frames, 0, self::FRAME_COUNT);
+        return array_map(static fn (string $line): string => LogTrimmer::message($line, $full ? PHP_INT_MAX : self::FRAME_LIMIT), $frames);
     }
 }
