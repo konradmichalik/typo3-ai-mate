@@ -29,7 +29,6 @@ return [
         'CODE_OF_CONDUCT.md',
         'CODEOWNERS',
         'composer.lock',
-        'composer-require-checker.json',
         'CONTRIBUTING.md',
         '.editorconfig',
         'editorconfig',

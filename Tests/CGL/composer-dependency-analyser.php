@@ -31,7 +31,7 @@ $configuration
     ])
     // helgesverre/toon is used at runtime by ai-mate's ResponseEncoder to encode tool
     // responses as TOON, but this package never references its symbols directly — so the
-    // analyser cannot detect the link. It is required on purpose (see composer-unused.php).
+    // analyser cannot detect the link. It is required on purpose.
     ->ignoreErrorsOnPackage('helgesverre/toon', [ComposerDependencyAnalyser\Config\ErrorType::UNUSED_DEPENDENCY])
     // EXT:redirects is optional: typo3-route only reports redirects when it is
     // installed, and its service is injected as an optional reference.
