@@ -117,20 +117,6 @@ final class RecordSchema
     }
 
     /**
-     * Columns of a table that a dedicated tool withholds (empty for other tables).
-     *
-     * @param list<string> $columns
-     *
-     * @return list<string>
-     */
-    public static function withheldColumns(string $table, array $columns): array
-    {
-        $withheld = self::WITHHELD_COLUMNS[strtolower($table)] ?? [];
-
-        return array_values(array_filter($columns, static fn (string $column): bool => in_array(strtolower($column), $withheld, true)));
-    }
-
-    /**
      * Names the selected columns that come back as `***`, and the tool that
      * reports the table without them. Null when none of them was selected.
      *
@@ -284,6 +270,20 @@ final class RecordSchema
         $delete = Cast::string($ctrl['delete'] ?? '');
 
         return '' !== $delete && in_array($delete, $columns, true) ? $delete : null;
+    }
+
+    /**
+     * Columns of a table that a dedicated tool withholds (empty for other tables).
+     *
+     * @param list<string> $columns
+     *
+     * @return list<string>
+     */
+    private static function withheldColumns(string $table, array $columns): array
+    {
+        $withheld = self::WITHHELD_COLUMNS[strtolower($table)] ?? [];
+
+        return array_values(array_filter($columns, static fn (string $column): bool => in_array(strtolower($column), $withheld, true)));
     }
 
     /**

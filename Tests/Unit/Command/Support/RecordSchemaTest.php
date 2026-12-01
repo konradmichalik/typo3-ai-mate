@@ -215,13 +215,13 @@ final class RecordSchemaTest extends TestCase
     #[Test]
     public function withheldColumnsMatchTableAndColumnCaseInsensitively(): void
     {
-        self::assertSame(['IP', 'USERID'], RecordSchema::withheldColumns('SYS_LOG', ['uid', 'IP', 'USERID']));
+        self::assertSame(['IP', 'USERID'], RecordSchema::redactColumns([], 'SYS_LOG', ['uid', 'IP', 'USERID']));
     }
 
     #[Test]
     public function withheldColumnsAreEmptyForOtherTables(): void
     {
-        self::assertSame([], RecordSchema::withheldColumns('tt_content', ['uid', 'userid', 'IP', 'parameters', 'uc']));
+        self::assertSame([], RecordSchema::redactColumns([], 'tt_content', ['uid', 'userid', 'IP', 'parameters', 'uc']));
     }
 
     #[Test]
