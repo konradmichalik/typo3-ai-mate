@@ -81,6 +81,8 @@ ddev composer test:coverage         # merged coverage in .Build/coverage (pcov)
 - Rector (`Tests/CGL/rector.php`) and `composer-dependency-analyser`.
 - `.editorconfig` is enforced via `ec`. `composer.json` is normalized with `ergebnis/composer-normalize`.
 - CI runs CGL, the security workflow and the tests through reusable workflows.
+- Read the current time with `Command\Support\Clock::now()`, which uses the TYPO3 date aspect. `time()`, `date()` without a timestamp and `new DateTimeImmutable()` without an argument are disallowed in `Classes/` by `konradmichalik/phpstan-typo3-preset`, tests are exempt. `Classes/Mate/ProfilerStateProvider.php` is the only baselined `time()`, because Mate runs outside the TYPO3 request and has no `Context`. Tests that reach this code need `#[FreezeTime('now')]` from `konradmichalik/ttt`, otherwise TYPO3 reports `Undefined global variable $EXEC_TIME`
+- Exception codes are checked by `konradmichalik/phpstan-exception-codes`: every `throw` needs a code between `1000000000` and `2147483647`, and a code is thrown in one place only
 
 ## Git workflow
 
