@@ -149,7 +149,7 @@ No restrictions apply by default, so hidden and deleted rows are visible with a 
 
 ## `typo3-logs-search` / `-tail` / `-by-level`
 
-Search, tail or filter the TYPO3 logs. Returns a compact summary (distinct messages with occurrence counts and `lastSeen`, no stack traces) by default; pass `mode=full` for individual entries with truncated traces, and `since` (e.g. `1h`, `2d`) to scope to recent entries. Emails, IPv4 addresses and secrets embedded in messages/traces are redacted before output.
+Search, tail or filter the TYPO3 logs. Returns a compact summary (distinct messages with occurrence counts and `lastSeen`, no stack traces) by default; pass `mode=full` for individual entries with truncated traces, and `since` (e.g. `1h`, `2d`) to scope to recent entries. Emails, IPv4 addresses and secrets embedded in messages/traces are redacted before output. Only the last megabyte of each log file is read, so a huge dev log stays cheap; `_truncated: true` says that a file was larger and older lines were not read.
 
 <details>
 <summary>Find an exception and tie it to its request</summary>
@@ -687,7 +687,7 @@ The scanner finds *that* an API breaks; this finds *how* to migrate it.
 
 ## `typo3-deprecations`
 
-Report runtime deprecation notices, deduplicated and counted. Each one carries `origins` — the likely caller in own code. With deprecation logging enabled, a dev-only log processor records the caller's backtrace at log time for a high-confidence file:line; otherwise it falls back to a class-aware static reverse search across own PHP/Fluid files.
+Report runtime deprecation notices, deduplicated and counted, most frequent first. `limit` (default 30) caps the list; `totalDistinct` is the real count and `_truncated: true` says that distinct deprecations were left out or that a log file was larger than the last megabyte that is read. Each one carries `origins` — the likely caller in own code. With deprecation logging enabled, a dev-only log processor records the caller's backtrace at log time for a high-confidence file:line; otherwise it falls back to a class-aware static reverse search across own PHP/Fluid files.
 
 <details>
 <summary>See what actually fired, not what might</summary>
