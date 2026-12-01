@@ -104,23 +104,19 @@ final class SiteCommandTest extends TestCase
         self::assertSame(1, $exitCode);
         $result = json_decode($tester->getDisplay(), true);
         self::assertIsArray($result);
-        self::assertSame('Could not load site configuration: sites unavailable', $result['error']);
+        self::assertSame('Could not load site configuration (RuntimeException).', $result['error']);
     }
 
     #[Test]
-    public function executeRedactsSecretsInTheSiteConfigurationLoadError(): void
+    public function executeDoesNotEchoTheExceptionMessageOfASiteConfigurationLoadError(): void
     {
         $siteFinder = self::createStub(SiteFinder::class);
-        $siteFinder->method('getAllSites')->willThrowException(new RuntimeException('bad yaml, token=abc123 for admin@example.test'));
+        $siteFinder->method('getAllSites')->willThrowException(new RuntimeException('bad yaml near authorization: "Bearer abc123" x'));
 
         $tester = new CommandTester($this->command($siteFinder));
         $tester->execute([]);
 
-        $result = json_decode($tester->getDisplay(), true);
-        self::assertIsArray($result);
-        self::assertIsString($result['error']);
-        self::assertStringNotContainsString('abc123', $result['error']);
-        self::assertStringNotContainsString('admin@example.test', $result['error']);
+        self::assertStringNotContainsString('abc123', $tester->getDisplay());
     }
 
     #[Test]
@@ -168,7 +164,7 @@ final class SiteCommandTest extends TestCase
         self::assertSame(1, $exitCode);
         $result = json_decode($tester->getDisplay(), true);
         self::assertIsArray($result);
-        self::assertSame('Could not load site "main": invalid yaml', $result['error']);
+        self::assertSame('Could not load site "main" (RuntimeException).', $result['error']);
     }
 
     #[Test]

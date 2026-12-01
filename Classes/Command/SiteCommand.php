@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3AiMate\Command;
 
 use KonradMichalik\Typo3AiMate\Service\SiteUrlResolver;
-use KonradMichalik\Typo3AiMate\Support\{Cast, Redactor};
+use KonradMichalik\Typo3AiMate\Support\Cast;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\{InputInterface, InputOption};
@@ -119,7 +119,8 @@ final class SiteCommand extends AbstractJsonCommand
         try {
             $sites = $this->siteFinder->getAllSites();
         } catch (Throwable $exception) {
-            return $this->emit($output, ['error' => 'Could not load site configuration: '.Redactor::redact($exception->getMessage())], Command::FAILURE);
+            // Class only: the YAML loader quotes the offending line, which may hold a credential.
+            return $this->emit($output, ['error' => sprintf('Could not load site configuration (%s).', $exception::class)], Command::FAILURE);
         }
 
         return $this->emit($output, ['sites' => array_map($this->describeSite(...), array_values($sites))]);
@@ -132,7 +133,7 @@ final class SiteCommand extends AbstractJsonCommand
         } catch (SiteNotFoundException) {
             return $this->emit($output, ['error' => sprintf('Unknown site identifier "%s".', $identifier)], Command::FAILURE);
         } catch (Throwable $exception) {
-            return $this->emit($output, ['error' => sprintf('Could not load site "%s": %s', $identifier, Redactor::redact($exception->getMessage()))], Command::FAILURE);
+            return $this->emit($output, ['error' => sprintf('Could not load site "%s" (%s).', $identifier, $exception::class)], Command::FAILURE);
         }
 
         return $this->emit($output, ['site' => $this->describeSite($site)]);
