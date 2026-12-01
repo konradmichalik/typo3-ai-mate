@@ -35,7 +35,7 @@ final readonly class LogsTool
      * @param OutputMode    $mode      summary (default, distinct messages grouped with counts) | full (individual entries with truncated traces)
      * @param string|null   $since     Relative time window, e.g. 1h, 2d; omit for all entries regardless of age.
      */
-    #[MateTool(name: 'typo3-logs-search', title: 'TYPO3 Log Search', description: 'Full-text search the TYPO3 logs with optional level/component/request-id filters. Returns a compact summary (distinct messages with occurrence counts and lastSeen, no stack traces) by default. Use this for a text search, or to filter by component/request-id without one; for severity-only filtering use typo3-logs-by-level.')]
+    #[MateTool(name: 'typo3-logs-search', title: 'TYPO3 Log Search', description: 'Full-text search the TYPO3 logs with optional level/component/request-id filters. Returns a compact summary (distinct messages with occurrence counts and lastSeen, no stack traces) by default. Use this for a text search, or to filter by component/request-id without one; for severity-only filtering use typo3-logs-by-level. Only the last megabyte of each log file is read; _truncated: true means older lines were not.')]
     public function search(
         ?string $query = null,
         ?LogLevel $level = null,
@@ -61,7 +61,7 @@ final readonly class LogsTool
      * @param OutputMode  $mode  summary (default, distinct messages grouped with counts) | full (individual entries with truncated traces)
      * @param string|null $since Relative time window, e.g. 1h, 2d; omit for all entries regardless of age.
      */
-    #[MateTool(name: 'typo3-logs-tail', title: 'TYPO3 Log Tail', description: 'Return the most recent TYPO3 log entries. Defaults to a compact summary (distinct messages with counts). Use this when you want the last N entries regardless of severity or text.')]
+    #[MateTool(name: 'typo3-logs-tail', title: 'TYPO3 Log Tail', description: 'Return the most recent TYPO3 log entries. Defaults to a compact summary (distinct messages with counts). Use this when you want the last N entries regardless of severity or text. Only the last megabyte of each log file is read; _truncated: true means older lines were not.')]
     public function tail(int $limit = 50, OutputMode $mode = OutputMode::Summary, ?string $since = null): string
     {
         return ToolResult::untrusted($this->typo3->jsonOrError('typo3-ai-mate:logs:search', [], [
@@ -78,7 +78,7 @@ final readonly class LogsTool
      * @param OutputMode  $mode      summary (default, distinct messages grouped with counts) | full (individual entries with truncated traces)
      * @param string|null $since     Relative time window, e.g. 1h, 2d; omit for all entries regardless of age.
      */
-    #[MateTool(name: 'typo3-logs-by-level', title: 'TYPO3 Logs by Level', description: 'Return TYPO3 log entries at or above a minimum severity (e.g. error), optionally filtered by request-id. Defaults to a compact summary (distinct messages with counts and lastSeen, no stack traces). Use this when you want every entry from a severity upwards regardless of message text.')]
+    #[MateTool(name: 'typo3-logs-by-level', title: 'TYPO3 Logs by Level', description: 'Return TYPO3 log entries at or above a minimum severity (e.g. error), optionally filtered by request-id. Defaults to a compact summary (distinct messages with counts and lastSeen, no stack traces). Use this when you want every entry from a severity upwards regardless of message text. Only the last megabyte of each log file is read; _truncated: true means older lines were not.')]
     public function byLevel(LogLevel $minLevel, ?string $requestId = null, int $limit = 50, OutputMode $mode = OutputMode::Summary, ?string $since = null): string
     {
         return ToolResult::untrusted($this->typo3->jsonOrError('typo3-ai-mate:logs:search', [], [

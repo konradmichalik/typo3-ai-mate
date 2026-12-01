@@ -703,7 +703,7 @@ Render first, so runtime notices fire. Check `loggingEnabled`: when it is `false
 
 ## `typo3-render-page`
 
-Render a frontend page via an internal HTTP request (no external curl/Playwright) so runtime notices fire, and report the HTTP status plus the log entries written during that request. Requires a running webserver (e.g. DDEV). An explicit `--url` is only allowed for the installation's configured site hosts (SSRF guard) and the request is capped at 60s.
+Render a frontend page via an internal HTTP request (no external curl/Playwright) so runtime notices fire, and report the HTTP status plus the log entries written during that request. Requires a running webserver (e.g. DDEV). An explicit `--url` is only allowed for the installation's configured site hosts (SSRF guard) and the request is capped at 60s. Only entries written since the request started are read, and `logs._truncated: true` says that a log file was larger than its last megabyte.
 
 <details>
 <summary>Make runtime notices fire</summary>
