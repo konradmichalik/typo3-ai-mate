@@ -6,6 +6,7 @@
          colors="true"
          failOnWarning="true"
          failOnRisky="true"
+         displayDetailsOnTestsThatTriggerDeprecations="true"
 >
     <php>
         <!-- Database defaults for the DDEV environment; CI overrides via real env vars. -->

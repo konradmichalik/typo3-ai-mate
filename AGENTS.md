@@ -6,7 +6,7 @@ Guidance for coding agents working in this repository.
 
 `konradmichalik/typo3-ai-mate` is a dev-only TYPO3 extension and `symfony/ai-mate` bridge. It exposes the resolved runtime state of a TYPO3 installation (TCA, pages, TypoScript, middlewares, logs, request profiles) to AI coding assistants through the `symfony/ai-mate` CLI. Extension key: `typo3_ai_mate`.
 
-- PHP: `~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0`
+- PHP: `~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0`
 - TYPO3: `^13.4 || ^14.3` (core, backend, fluid, install)
 - `symfony/ai-mate`: `^0.15`
 - License: GPL-2.0-or-later
@@ -74,7 +74,7 @@ ddev composer test:coverage         # merged coverage in .Build/coverage (pcov)
 ```
 
 - Unit tests use `phpunit.xml`, functional tests use `phpunit.functional.xml` (database defaults inside, CI overrides them).
-- CI runs the tests through a reusable workflow on PHP 8.2 to 8.5, TYPO3 13.4 and 14.3, with highest and lowest dependencies.
+- CI runs the tests through a reusable workflow on PHP 8.2 to 8.6, TYPO3 13.4 and 14.3, with highest and lowest dependencies.
 - Add tests for every change and keep the suite green.
 
 ## Code style and static analysis
