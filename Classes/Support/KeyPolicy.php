@@ -33,7 +33,7 @@ final class KeyPolicy
     /**
      * Substring match on the normalized name.
      */
-    private const FRAGMENTS = ['pass', 'secret', 'token', 'credential', 'encryption', 'private', 'apikey', 'authcode'];
+    private const FRAGMENTS = ['pass', 'pwd', 'authorization', 'secret', 'token', 'credential', 'encryption', 'private', 'apikey', 'authcode'];
 
     /**
      * Suffix match on the normalized name, so `licenseKey` and `deeplApiKey`

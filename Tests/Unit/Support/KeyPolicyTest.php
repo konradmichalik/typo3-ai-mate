@@ -34,7 +34,7 @@ final class KeyPolicyTest extends TestCase
             'password', 'passwd', 'dbPass', 'client_secret', 'secret_token', 'accessToken', 'dbCredentials',
             'encryptionKey', 'privateKeyPath', 'private_key', 'key', 'apiKey', 'api_key', 'api-key', 'authCode',
             'auth_code', 'deeplApiKey', 'googleMapsApiKey', 'licenseKey', 'license.key', 'dsn', 'sentryDsn',
-            'PASSWORD', 'ApiKey', 'api key',
+            'PASSWORD', 'ApiKey', 'api key', 'smtpPwd', 'authorization',
         ] as $name) {
             yield $name => [$name];
         }

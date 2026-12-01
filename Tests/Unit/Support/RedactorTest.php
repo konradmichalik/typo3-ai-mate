@@ -61,11 +61,11 @@ final class RedactorTest extends TestCase
     }
 
     #[Test]
-    public function leavesProseContainingTheWordBasicUntouched(): void
+    public function leavesProseContainingAuthSchemeWordsUntouched(): void
     {
-        $text = 'Basic authentication is disabled';
-
-        self::assertSame($text, Redactor::redact($text));
+        foreach (['Basic authentication is disabled', 'Bearer authentication is required'] as $text) {
+            self::assertSame($text, Redactor::redact($text));
+        }
     }
 
     #[Test]

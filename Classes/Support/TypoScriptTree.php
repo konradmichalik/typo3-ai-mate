@@ -76,7 +76,7 @@ final class TypoScriptTree
         foreach ($tree as $key => $value) {
             if (is_array($value)) {
                 $out[$key] = self::redactSecrets($value);
-            } elseif (is_scalar($value) && self::isSecretKey((string) $key)) {
+            } elseif (is_scalar($value) && KeyPolicy::isSensitive((string) $key)) {
                 $out[$key] = '***';
             } else {
                 $out[$key] = $value;
@@ -239,10 +239,5 @@ final class TypoScriptTree
         $string = is_scalar($value) ? (string) $value : '';
 
         return mb_strlen($string) > self::PREVIEW_LIMIT ? mb_substr($string, 0, self::PREVIEW_LIMIT).'…' : $string;
-    }
-
-    private static function isSecretKey(string $key): bool
-    {
-        return KeyPolicy::isSensitive($key);
     }
 }

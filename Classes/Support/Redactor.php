@@ -24,16 +24,17 @@ final class Redactor
      * Mask the value of a `key=value` / `key: value` pair whose key names a
      * secret, keeping the key so the context stays readable.
      */
-    private const SECRET_KV = '/((?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential)["\']?\s*[:=]\s*["\']?(?:(?:Bearer|Basic)\s+)?)([^\s"\'&,;]+)/i';
+    private const SECRET_KV = '/((?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential)["\']?\s*[:=]\s*["\']?(?:(?:Bearer|Basic)[ \t]+)?)([^\s"\'&,;]+)/i';
 
     /**
-     * The credential after an HTTP auth scheme, keeping the scheme. Basic is
-     * only matched when the token looks like base64 with a digit or padding,
-     * so prose such as "Basic authentication" stays readable.
+     * The credential after an HTTP auth scheme, keeping the scheme. The token
+     * must contain a digit or a token symbol, so prose such as "Basic
+     * authentication" stays readable. A purely alphabetic credential after a
+     * bare scheme is not caught, one behind `Authorization:` is.
      */
-    private const BEARER = '/\b(Bearer\s+)[A-Za-z0-9\-._~+\/]{8,}=*/i';
+    private const BEARER = '/\b(Bearer[ \t]+)(?=[A-Za-z0-9\-._~+\/]*[\d.\-_~+\/=])[A-Za-z0-9\-._~+\/]{8,}=*/i';
 
-    private const BASIC = '/\b(Basic\s+)(?=[A-Za-z0-9+\/]*[\d+\/=])[A-Za-z0-9+\/]{8,}=*/i';
+    private const BASIC = '/\b(Basic[ \t]+)(?=[A-Za-z0-9+\/]*[\d+\/=])[A-Za-z0-9+\/]{8,}=*/i';
 
     /**
      * The userinfo of a `scheme://user:pass@host` URL (DSNs, connection URLs).

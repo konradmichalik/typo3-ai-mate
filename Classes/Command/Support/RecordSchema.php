@@ -107,7 +107,7 @@ final class RecordSchema
         $sensitive = [];
         foreach ($columns as $column) {
             $config = Cast::array(Cast::array($tcaColumns[$column] ?? null)['config'] ?? null);
-            if (self::isSecretName($column) || 'password' === Cast::string($config['type'] ?? '')) {
+            if (KeyPolicy::isSensitive($column) || 'password' === Cast::string($config['type'] ?? '')) {
                 $sensitive[] = $column;
             }
         }
@@ -243,11 +243,6 @@ final class RecordSchema
         }
 
         return [$field, isset($parts[1]) && 'desc' === strtolower(trim($parts[1])) ? 'DESC' : 'ASC'];
-    }
-
-    private static function isSecretName(string $column): bool
-    {
-        return KeyPolicy::isSensitive($column);
     }
 
     /**
