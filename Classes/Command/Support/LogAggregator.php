@@ -14,9 +14,8 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3AiMate\Command\Support;
 
 use KonradMichalik\Typo3AiMate\Support\Cast;
+use SplMinHeap;
 
-use function array_map;
-use function array_shift;
 use function array_slice;
 use function array_values;
 use function count;
@@ -55,26 +54,34 @@ final readonly class LogAggregator
     }
 
     /**
+     * The newest $limit entries by their own timestamp, oldest first, since entries
+     * arrive file by file. Ties go to the later entry, as in {@see LastErrorSelector}.
+     *
      * @param iterable<array<string, mixed>> $entries
      *
      * @return array{mode: string, totalMatched: int, entries: list<array<string, mixed>>}
      */
     public function recent(iterable $entries, int $limit, int $traceLimit): array
     {
-        $window = [];
+        /** @var SplMinHeap<array{int, int, array<string, mixed>}> $newest */
+        $newest = new SplMinHeap();
         $total = 0;
         foreach ($entries as $entry) {
-            ++$total;
-            $window[] = $entry;
-            if (count($window) > $limit) {
-                array_shift($window);
+            $newest->insert([self::timestamp(Cast::string($entry['time'] ?? '')), $total++, $entry]);
+            if (count($newest) > $limit) {
+                $newest->extract();
             }
+        }
+
+        $window = [];
+        foreach ($newest as [, , $entry]) {
+            $window[] = LogTrimmer::entry($entry, $this->messageLimit, $traceLimit);
         }
 
         return [
             'mode' => 'full',
             'totalMatched' => $total,
-            'entries' => array_map(fn (array $entry): array => LogTrimmer::entry($entry, $this->messageLimit, $traceLimit), $window),
+            'entries' => $window,
         ];
     }
 
@@ -121,9 +128,22 @@ final readonly class LogAggregator
             'exampleRequestId' => Cast::string($entry['request_id'] ?? ''),
         ];
         ++$grouped[$message]['count'];
-        $grouped[$message]['lastSeen'] = Cast::string($entry['time'] ?? '');
+        $time = Cast::string($entry['time'] ?? '');
+        if (self::timestamp($time) >= self::timestamp($grouped[$message]['lastSeen'])) {
+            $grouped[$message]['lastSeen'] = $time;
+        }
 
         return $grouped;
+    }
+
+    /**
+     * An unparseable timestamp ranks below every parseable one.
+     */
+    private static function timestamp(string $time): int
+    {
+        $timestamp = strtotime($time);
+
+        return false === $timestamp ? \PHP_INT_MIN : $timestamp;
     }
 
     /**

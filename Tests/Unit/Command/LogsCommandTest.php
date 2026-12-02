@@ -352,6 +352,28 @@ final class LogsCommandTest extends TestCase
     }
 
     #[Test]
+    public function executeFullFormatKeepsTheNewestEntriesAcrossFilesByTimestamp(): void
+    {
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_abc123.log', [
+            'Mon, 15 Jun 2026 12:00:00 +0200 [ERROR] request="a" component="TYPO3.CMS.Core": Newer error',
+            'Mon, 15 Jun 2026 12:00:01 +0200 [ERROR] request="b" component="TYPO3.CMS.Core": Newest error',
+        ]);
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_deprecations_abc123.log', [
+            'Mon, 15 Jun 2026 09:00:00 +0200 [NOTICE] request="c" component="TYPO3.CMS.deprecations": Old deprecation',
+            'Mon, 15 Jun 2026 09:00:01 +0200 [NOTICE] request="d" component="TYPO3.CMS.deprecations": Older deprecation',
+        ]);
+
+        $tester = new CommandTester($this->command);
+        $tester->execute(['--format' => 'full', '--limit' => '2']);
+
+        $result = json_decode($tester->getDisplay(), true);
+        self::assertIsArray($result);
+        $entries = $result['entries'];
+        self::assertIsArray($entries);
+        self::assertSame(['Newer error', 'Newest error'], array_column($entries, 'message'));
+    }
+
+    #[Test]
     public function executeFullFormatTruncatesLongTraces(): void
     {
         $longTrace = str_repeat('#0 /very/long/stack/frame.php ', 200);

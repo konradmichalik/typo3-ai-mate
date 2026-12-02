@@ -65,6 +65,62 @@ final class LogAggregatorTest extends TestCase
     }
 
     #[Test]
+    public function recentKeepsTheNewestEntriesByTimestampAcrossFiles(): void
+    {
+        $entries = [
+            ['message' => 'New', 'level' => 'ERROR', 'component' => 'c', 'time' => 'Mon, 15 Jun 2026 12:00:00 +0200', 'request_id' => 'a'],
+            ['message' => 'Old', 'level' => 'NOTICE', 'component' => 'c', 'time' => 'Mon, 15 Jun 2026 10:00:00 +0200', 'request_id' => 'b'],
+            ['message' => 'Mid', 'level' => 'NOTICE', 'component' => 'c', 'time' => 'Mon, 15 Jun 2026 11:00:00 +0200', 'request_id' => 'c'],
+        ];
+
+        $payload = (new LogAggregator(2000))->recent($entries, 2, 2000);
+
+        self::assertSame(3, $payload['totalMatched']);
+        self::assertSame(['Mid', 'New'], array_column($payload['entries'], 'message'));
+    }
+
+    #[Test]
+    public function summaryReportsTheNewestTimestampAsLastSeenAcrossFiles(): void
+    {
+        $entries = [
+            ['message' => 'Boom', 'level' => 'ERROR', 'component' => 'c', 'time' => 'Mon, 15 Jun 2026 12:00:00 +0200', 'request_id' => 'a'],
+            ['message' => 'Boom', 'level' => 'ERROR', 'component' => 'c', 'time' => 'Mon, 15 Jun 2026 09:00:00 +0200', 'request_id' => 'b'],
+            ['message' => 'Boom', 'level' => 'ERROR', 'component' => 'c', 'time' => 'not a date', 'request_id' => 'c'],
+        ];
+
+        $payload = (new LogAggregator(2000))->summary($entries, 50);
+
+        self::assertSame('Mon, 15 Jun 2026 12:00:00 +0200', $payload['entries'][0]['lastSeen']);
+    }
+
+    #[Test]
+    public function recentPrefersTheLaterEntryOnEqualTimestamps(): void
+    {
+        $time = 'Mon, 15 Jun 2026 10:00:00 +0200';
+        $entries = [
+            ['message' => 'A', 'level' => 'INFO', 'component' => 'c', 'time' => $time, 'request_id' => 'a'],
+            ['message' => 'B', 'level' => 'INFO', 'component' => 'c', 'time' => $time, 'request_id' => 'b'],
+            ['message' => 'C', 'level' => 'INFO', 'component' => 'c', 'time' => $time, 'request_id' => 'c'],
+        ];
+
+        $payload = (new LogAggregator(2000))->recent($entries, 2, 2000);
+
+        self::assertSame(['B', 'C'], array_column($payload['entries'], 'message'));
+    }
+
+    #[Test]
+    public function recentRanksAnUnparseableTimestampBelowEveryParseableOne(): void
+    {
+        $entries = [
+            ['message' => 'Dated', 'level' => 'INFO', 'component' => 'c', 'time' => 'Mon, 15 Jun 2026 10:00:00 +0200', 'request_id' => 'a'],
+            ['message' => 'Undated', 'level' => 'INFO', 'component' => 'c', 'time' => 'not a date', 'request_id' => 'b'],
+        ];
+
+        self::assertSame(['Dated'], array_column((new LogAggregator(2000))->recent($entries, 1, 2000)['entries'], 'message'));
+        self::assertSame(['Undated', 'Dated'], array_column((new LogAggregator(2000))->recent($entries, 2, 2000)['entries'], 'message'));
+    }
+
+    #[Test]
     public function recentTruncatesLongTraces(): void
     {
         $entries = [
