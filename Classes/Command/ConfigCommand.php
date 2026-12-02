@@ -125,17 +125,7 @@ final class ConfigCommand extends AbstractJsonCommand
             return $this->emit($output, ['error' => sprintf($errorFormat, $path)], Command::FAILURE);
         }
 
-        // traverse() returns the bare value, so a sensitive *leaf* key (e.g.
-        // requesting path=SYS/encryptionKey directly) has no key left to match
-        // against by the time redact() sees it. Re-attach the requested key one
-        // last time so the same key-based check that protects a parent's
-        // children also protects the exact path asked for.
-        $segments = explode('/', $path);
-        $requestedKey = end($segments);
-        /** @var array<string, mixed> $masked */
-        $masked = ConfigRedactor::redact([$requestedKey => $value]);
-
-        $result = ['path' => $path, 'value' => $masked[$requestedKey]];
+        $result = ['path' => $path, 'value' => ConfigRedactor::redactAtPath($path, $value)];
         $attribution = $this->resolveSource($absolutePath, $confVars);
         if (null !== $attribution) {
             $result += $attribution;

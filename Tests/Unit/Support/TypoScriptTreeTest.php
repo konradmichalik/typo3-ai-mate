@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3AiMate\Tests\Unit\Support;
 
 use KonradMichalik\Typo3AiMate\Support\TypoScriptTree;
-use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\{DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 
 use function sprintf;
@@ -234,12 +234,108 @@ final class TypoScriptTreeTest extends TestCase
     }
 
     #[Test]
-    public function redactSecretsLeavesSecretNamedObjectNodesTraversable(): void
+    public function redactSecretsMasksTheWholeSubtreeBelowASecretKey(): void
     {
-        $tree = ['secret.' => ['value' => 'kept']];
+        $tree = [
+            'settings.' => [
+                'apiKeys.' => ['production' => 'sk_live_abc', 'staging' => 'sk_test_def'],
+                'endpoint' => 'https://api.example.com',
+            ],
+        ];
 
-        // A secret-named *object* node (trailing dot) is descended into, not masked.
-        self::assertSame(['secret.' => ['value' => 'kept']], TypoScriptTree::redactSecrets($tree));
+        $expected = [
+            'settings.' => [
+                'apiKeys.' => '***',
+                'endpoint' => 'https://api.example.com',
+            ],
+        ];
+
+        self::assertSame($expected, TypoScriptTree::redactSecrets($tree));
+    }
+
+    #[Test]
+    public function redactSecretsMasksAStdWrapValueBelowASecretKey(): void
+    {
+        $tree = ['password' => 'TEXT', 'password.' => ['value' => 'hunter2']];
+
+        self::assertSame(['password' => '***', 'password.' => '***'], TypoScriptTree::redactSecrets($tree));
+    }
+
+    #[Test]
+    public function aPathThroughAMaskedSubtreeDoesNotResolveToTheSecret(): void
+    {
+        $tree = TypoScriptTree::redactSecrets(['settings.' => ['apiKeys.' => ['production' => 'sk_live_abc']]]);
+
+        $miss = TypoScriptTree::scope($tree, 'settings.apiKeys.production');
+
+        self::assertIsArray($miss);
+        self::assertFalse($miss['found']);
+        self::assertSame('settings.apiKeys', $miss['resolvedUpTo']);
+        self::assertStringContainsString('masked', self::hint($miss));
+        self::assertStringNotContainsString('sk_live_abc', (string) json_encode($miss));
+    }
+
+    /**
+     * @return iterable<string, array{string, ?string, string}>
+     */
+    public static function structuralObjectKeys(): iterable
+    {
+        yield 'CASE key' => ['tt_content.', 'CASE', 'key.'];
+        yield 'stdWrap.cache.key' => ['cache.', null, 'key.'];
+        yield 'split.returnKey' => ['split.', null, 'returnKey.'];
+        yield 'IMAGE layoutKey' => ['10.', 'IMAGE', 'layoutKey.'];
+    }
+
+    #[Test]
+    #[DataProvider('structuralObjectKeys')]
+    public function redactSecretsDescendsIntoStructuralObjectKeysOfTheirCoreParent(string $parentKey, ?string $parentType, string $key): void
+    {
+        $tree = [$parentKey => [$key => ['field' => 'CType', 'password' => 'hunter2']]];
+        if (null !== $parentType) {
+            $tree[rtrim($parentKey, '.')] = $parentType;
+        }
+
+        $redacted = TypoScriptTree::redactSecrets($tree);
+
+        self::assertSame([$key => ['field' => 'CType', 'password' => '***']], $redacted[$parentKey]);
+    }
+
+    #[Test]
+    public function redactSecretsMasksAStructuralKeyNameOutsideItsCoreParent(): void
+    {
+        $tree = ['settings.' => ['stripe.' => ['key.' => ['live' => 'sk_live_abc']]]];
+
+        self::assertSame(['settings.' => ['stripe.' => ['key.' => '***']]], TypoScriptTree::redactSecrets($tree));
+    }
+
+    #[Test]
+    public function redactSecretsMasksAFlatConstantBelowASecretSegment(): void
+    {
+        $constants = [
+            'plugin.tx_foo.settings.licenseKey.production' => 'ABC-123',
+            'plugin.tx_shop.settings.stripe.key.live' => 'sk_live_abc',
+            'plugin.tx_foo.settings.endpoint' => 'https://api.example.com',
+        ];
+
+        self::assertSame([
+            'plugin.tx_foo.settings.licenseKey.production' => '***',
+            'plugin.tx_shop.settings.stripe.key.live' => '***',
+            'plugin.tx_foo.settings.endpoint' => 'https://api.example.com',
+        ], TypoScriptTree::redactSecrets($constants));
+    }
+
+    #[Test]
+    public function redactSecretsKeepsAFlatStructuralSegmentOfItsCoreParentReadable(): void
+    {
+        $constants = ['lib.menu.stdWrap.cache.key.data' => 'page:uid', 'lib.text.split.returnKey.data' => 'register:n'];
+
+        self::assertSame($constants, TypoScriptTree::redactSecrets($constants));
+    }
+
+    #[Test]
+    public function redactSecretsStillMasksTheScalarFormOfAStructuralKey(): void
+    {
+        self::assertSame(['key' => '***'], TypoScriptTree::redactSecrets(['key' => 'sk_live_abc']));
     }
 
     /**

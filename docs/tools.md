@@ -253,7 +253,7 @@ vendor/bin/mate tools:call typo3-flexform --table=tt_content --uid=7
 
 ## `typo3-typoscript`
 
-Dump the resolved frontend TypoScript of a page.
+Dump the resolved frontend TypoScript of a page. A value or object whose key names a secret is shown as `***` with everything below it, so `settings.apiKeys.production`, a stdWrap `password.value` and the constant `plugin.tx_foo.licenseKey.production` stay hidden. The core objects `key.` (in `CASE` and `stdWrap.cache`), `returnKey.` (in `split`) and `layoutKey.` (in `IMAGE`) stay readable, so `CASE` objects still show `key.field`.
 
 <details>
 <summary>Read the resolved setup, scoped</summary>
@@ -269,7 +269,7 @@ Without `--path` you get an overview. Pass `--full=true` only when you genuinely
 
 ## `typo3-tsconfig`
 
-Dump the resolved Page TSconfig (rootline-merged: `mod.*`, `TCEFORM`, `TCEMAIN`, RTE) or User TSconfig — the backend configuration layer that no single file reveals. Scope large output with a dotted path, e.g. `mod.web_layout`.
+Dump the resolved Page TSconfig (rootline-merged: `mod.*`, `TCEFORM`, `TCEMAIN`, RTE) or User TSconfig — the backend configuration layer that no single file reveals. Scope large output with a dotted path, e.g. `mod.web_layout`. Secrets are masked like in [`typo3-typoscript`](#typo3-typoscript).
 
 <details>
 <summary>Find which TCEFORM rule wins</summary>
@@ -507,7 +507,7 @@ Check `schedulerLastRun` first: if the scheduler has not run for a while, no tas
 
 ## `typo3-config`
 
-`TYPO3_CONF_VARS`, feature toggles, or one extension's configuration. Because `settings.php`, `additional.php` and environment variables only produce the effective value at runtime, this is the only reliable way to read it. Secrets are masked recursively by key and remaining strings are scanned for embedded credentials; masking cannot be disabled.
+`TYPO3_CONF_VARS`, feature toggles, or one extension's configuration. Because `settings.php`, `additional.php` and environment variables only produce the effective value at runtime, this is the only reliable way to read it. Secrets are masked recursively by key and remaining strings are scanned for embedded credentials; masking cannot be disabled. A `--path` below a secret-named key, such as `myext/apiKeys/production`, returns `[redacted]` like the full dump of its parent.
 
 <details>
 <summary>Read an effective setting rather than guessing</summary>

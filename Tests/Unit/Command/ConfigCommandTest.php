@@ -200,6 +200,33 @@ final class ConfigCommandTest extends TestCase
     }
 
     #[Test]
+    public function executeMasksAValueBelowASensitiveParentInTheExtensionSection(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS'] = ['EXTENSIONS' => ['myext' => ['apiKeys' => ['production' => 'sk_live_abc']]]];
+
+        $tester = new CommandTester(new ConfigCommand());
+        $tester->execute(['--section' => 'extension', '--path' => 'myext/apiKeys/production']);
+
+        $result = json_decode($tester->getDisplay(), true);
+        self::assertIsArray($result);
+        self::assertSame('[redacted]', $result['value']);
+        self::assertStringNotContainsString('sk_live_abc', $tester->getDisplay());
+    }
+
+    #[Test]
+    public function executeMasksASubtreeBelowASensitiveParentInTheConfvarsSection(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS'] = ['MAIL' => ['credentials' => ['smtp' => ['user' => 'mailer', 'pw' => 'hunter2']]]];
+
+        $tester = new CommandTester(new ConfigCommand());
+        $tester->execute(['--path' => 'MAIL/credentials/smtp']);
+
+        $result = json_decode($tester->getDisplay(), true);
+        self::assertIsArray($result);
+        self::assertSame('[redacted]', $result['value']);
+    }
+
+    #[Test]
     public function executeFailsForAnUnknownExtensionConfigurationPath(): void
     {
         $GLOBALS['TYPO3_CONF_VARS'] = ['EXTENSIONS' => []];
