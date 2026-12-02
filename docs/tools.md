@@ -219,53 +219,53 @@ Take the two tokens from `typo3-profiler-search --urlContains=…` before and af
   "_security_notice": "…",
   "untrusted_data": {
     "a": {
-      "token": "60a341cd9299d",
+      "token": "25dc9eae8c0a9",
       "url": "https://example.ddev.site/",
       "status": 200,
-      "resource_uri": "typo3-profiler://profile/60a341cd9299d"
+      "resource_uri": "typo3-profiler://profile/25dc9eae8c0a9"
     },
     "b": {
-      "token": "60a341cd9299d",
+      "token": "1fbd63bd931cc",
       "url": "https://example.ddev.site/",
       "status": 200,
-      "resource_uri": "typo3-profiler://profile/60a341cd9299d"
+      "resource_uri": "typo3-profiler://profile/1fbd63bd931cc"
     },
     "metrics": {
       "timing.total_ms": {
-        "a": 92.39,
-        "b": 92.39,
-        "delta": 0,
-        "change_pct": 0
+        "a": 55.4,
+        "b": 1.88,
+        "delta": -53.52,
+        "change_pct": -96.6
       },
       "memory.peak_mb": {
-        "a": 18.2,
-        "b": 18.2,
-        "delta": 0,
-        "change_pct": 0
+        "a": 20,
+        "b": 20.2,
+        "delta": 0.2,
+        "change_pct": 1
       },
       "queries.count": {
-        "a": 39,
-        "b": 39,
-        "delta": 0,
-        "change_pct": 0
+        "a": 38,
+        "b": 30,
+        "delta": -8,
+        "change_pct": -21.1
       },
       "queries.total_ms": {
-        "a": 20.83,
-        "b": 20.83,
-        "delta": 0,
-        "change_pct": 0
+        "a": 7.95,
+        "b": 1.65,
+        "delta": -6.3,
+        "change_pct": -79.2
       },
       "log.count": {
         "a": 12,
-        "b": 12,
-        "delta": 0,
-        "change_pct": 0
+        "b": 9,
+        "delta": -3,
+        "change_pct": -25
       },
       "php.included_files": {
-        "a": 860,
-        "b": 860,
-        "delta": 0,
-        "change_pct": 0
+        "a": 1013,
+        "b": 723,
+        "delta": -290,
+        "change_pct": -28.6
       },
       "duplicate_queries": {
         "a": 1,
@@ -281,7 +281,23 @@ Take the two tokens from `typo3-profiler-search --urlContains=…` before and af
       },
       "…": "…"
     },
-    "largest_differences": [],
+    "largest_differences": [
+      {
+        "metric": "timing.total_ms",
+        "a": 55.4,
+        "b": 1.88,
+        "delta": -53.52,
+        "change_pct": -96.6
+      },
+      {
+        "metric": "queries.total_ms",
+        "a": 7.95,
+        "b": 1.65,
+        "delta": -6.3,
+        "change_pct": -79.2
+      },
+      "…"
+    ],
     "cache": {
       "a": {
         "hit": true,
@@ -294,7 +310,26 @@ Take the two tokens from `typo3-profiler-search --urlContains=…` before and af
       "disabled_reasons_added": [],
       "disabled_reasons_removed": []
     },
-    "contributors": []
+    "contributors": {
+      "duplicate_queries": [
+        {
+          "sql": "SELECT title FROM pages WHERE uid = ? AND deleted = ?",
+          "origin": null,
+          "a_count": 25,
+          "b_count": 25,
+          "delta_count": 0,
+          "delta_ms": -0.06
+        }
+      ],
+      "log_components": [
+        {
+          "component": "TYPO3.CMS.Core.PageTitle.PageTitleProviderManager",
+          "a": 6,
+          "b": 3,
+          "delta": -3
+        }
+      ]
+    }
   }
 }
 ```
