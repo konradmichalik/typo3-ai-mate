@@ -246,6 +246,29 @@ final class RecordSchemaTest extends TestCase
     }
 
     #[Test]
+    public function redactColumnsKeepsCoreIdentifierColumnsNamedKeyReadable(): void
+    {
+        self::assertSame(
+            ['entry_value'],
+            RecordSchema::redactColumns([], 'sys_registry', ['uid', 'entry_namespace', 'entry_key', 'entry_value']),
+        );
+        self::assertSame([], RecordSchema::redactColumns([], 'SYS_REFINDEX', ['hash', 'tablename', 'SOFTREF_KEY', 'ref_string']));
+    }
+
+    #[Test]
+    public function redactColumnsStillMasksSecretNamesOutsideTheIdentifierExemption(): void
+    {
+        self::assertSame(
+            ['entry_key', 'softref_key'],
+            RecordSchema::redactColumns([], 'tx_myext_thing', ['uid', 'entry_key', 'softref_key']),
+        );
+        self::assertSame(
+            ['licenseKey', 'apiKey', 'encryptionKey'],
+            RecordSchema::redactColumns([], 'sys_registry', ['uid', 'entry_key', 'licenseKey', 'apiKey', 'encryptionKey']),
+        );
+    }
+
+    #[Test]
     public function withheldColumnsMatchTableAndColumnCaseInsensitively(): void
     {
         self::assertSame(['IP', 'USERID'], RecordSchema::redactColumns([], 'SYS_LOG', ['uid', 'IP', 'USERID']));

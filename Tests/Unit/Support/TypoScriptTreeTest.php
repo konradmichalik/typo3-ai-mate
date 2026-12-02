@@ -301,11 +301,43 @@ final class TypoScriptTreeTest extends TestCase
     }
 
     #[Test]
+    public function redactSecretsKeepsTheValueOfAStructuralKeyReadableBelowAConfirmedCoreParent(): void
+    {
+        $tree = [
+            'lib.' => [
+                'menu.' => ['stdWrap.' => ['cache.' => ['key' => 'menu_{page:uid}', 'lifetime' => '3600']]],
+                'type' => 'CASE',
+                'type.' => ['key' => 'default'],
+                '10' => 'IMAGE',
+                '10.' => ['layoutKey' => 'srcset'],
+            ],
+        ];
+
+        self::assertSame($tree, TypoScriptTree::redactSecrets($tree));
+    }
+
+    #[Test]
+    public function redactSecretsMasksTheValueOfAStructuralKeyBelowAParentMatchedByNameOnly(): void
+    {
+        $tree = ['settings.' => ['cache.' => ['key' => 'sk_live_abc'], 'split.' => ['returnKey' => 'sk_live_abc']]];
+
+        self::assertSame(['settings.' => ['cache.' => ['key' => '***'], 'split.' => ['returnKey' => '***']]], TypoScriptTree::redactSecrets($tree));
+    }
+
+    #[Test]
     public function redactSecretsMasksAStructuralKeyNameOutsideItsCoreParent(): void
     {
-        $tree = ['settings.' => ['stripe.' => ['key.' => ['live' => 'sk_live_abc']]]];
+        $tree = ['settings.' => ['stripe.' => ['key.' => ['live' => 'sk_live_abc'], 'key' => 'sk_live_abc', 'apiKey' => 'sk_live_abc']]];
 
-        self::assertSame(['settings.' => ['stripe.' => ['key.' => '***']]], TypoScriptTree::redactSecrets($tree));
+        self::assertSame(['settings.' => ['stripe.' => ['key.' => '***', 'key' => '***', 'apiKey' => '***']]], TypoScriptTree::redactSecrets($tree));
+    }
+
+    #[Test]
+    public function redactSecretsMasksOtherSecretNamesBelowACoreParent(): void
+    {
+        $tree = ['cache.' => ['lifetime' => '3600', 'licenseKey' => 'ABC-123', 'apiKey' => 'sk_live_abc', 'encryptionKey' => 'x']];
+
+        self::assertSame(['cache.' => ['lifetime' => '3600', 'licenseKey' => '***', 'apiKey' => '***', 'encryptionKey' => '***']], TypoScriptTree::redactSecrets($tree));
     }
 
     #[Test]

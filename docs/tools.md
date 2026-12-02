@@ -253,7 +253,7 @@ vendor/bin/mate tools:call typo3-flexform --table=tt_content --uid=7
 
 ## `typo3-typoscript`
 
-Dump the resolved frontend TypoScript of a page. A value or object whose key names a secret is shown as `***` with everything below it, so `settings.apiKeys.production`, a stdWrap `password.value` and the constant `plugin.tx_foo.licenseKey.production` stay hidden. The core objects `key.` (in `CASE` and `stdWrap.cache`), `returnKey.` (in `split`) and `layoutKey.` (in `IMAGE`) stay readable, so `CASE` objects still show `key.field`.
+Dump the resolved frontend TypoScript of a page. A value or object whose key names a secret is shown as `***` with everything below it, so `settings.apiKeys.production`, a stdWrap `password.value` and the constant `plugin.tx_foo.licenseKey.production` stay hidden. The core properties `key` (in `CASE` and `stdWrap.cache`), `returnKey` (in `split`) and `layoutKey` (in `IMAGE`) stay readable as objects, so `CASE` objects still show `key.field`. Their values stay readable where the parent is the core object (a `CASE` or `IMAGE` object, a stdWrap `cache` that also sets `lifetime` or `tags`), so a `cache.key` shows its identifier.
 
 <details>
 <summary>Read the resolved setup, scoped</summary>

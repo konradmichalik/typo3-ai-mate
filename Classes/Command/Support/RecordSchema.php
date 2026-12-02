@@ -67,6 +67,16 @@ final class RecordSchema
         'sys_registry' => ['entry_value'],
     ];
 
+    /**
+     * Core columns that {@see KeyPolicy} flags by their "key" suffix but that
+     * name a row, not a secret. Scoped to their table, so an extension column of
+     * the same name stays masked. The registry value is withheld above.
+     */
+    private const IDENTIFIER_COLUMNS = [
+        'sys_registry' => ['entry_key'],
+        'sys_refindex' => ['softref_key'],
+    ];
+
     private const DEDICATED_TOOLS = [
         'sys_log' => 'typo3-syslog',
         'tx_scheduler_task' => 'typo3-scheduler',
@@ -180,7 +190,7 @@ final class RecordSchema
     public static function redactColumns(array $tcaColumns, string $table, array $columns): array
     {
         $redact = array_values(array_unique([
-            ...self::sensitiveColumns($tcaColumns, $columns),
+            ...self::withoutIdentifiers($table, self::sensitiveColumns($tcaColumns, $columns)),
             ...self::piiColumns($table, $columns),
             ...self::withheldColumns($table, $columns),
         ]));
@@ -278,6 +288,18 @@ final class RecordSchema
         $delete = Cast::string($ctrl['delete'] ?? '');
 
         return '' !== $delete && in_array($delete, $columns, true) ? $delete : null;
+    }
+
+    /**
+     * @param list<string> $columns
+     *
+     * @return list<string>
+     */
+    private static function withoutIdentifiers(string $table, array $columns): array
+    {
+        $identifiers = self::IDENTIFIER_COLUMNS[strtolower($table)] ?? [];
+
+        return array_values(array_filter($columns, static fn (string $column): bool => !in_array(strtolower($column), $identifiers, true)));
     }
 
     /**
