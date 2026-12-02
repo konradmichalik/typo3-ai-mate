@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). While the version is below 1.0.0 a minor bump may contain breaking changes, and this file marks them explicitly.
 
+## [Unreleased]
+
+### Added
+
+- The tool reference (`docs/tools.md`) shows an abridged example output for most tools, taken from a TYPO3 v13 test instance. Tools that share a shape share one example, and tools without a representative output on a fresh instance have none.
+
+### Changed
+
+- The descriptions of `typo3-profiler-profile`, `typo3-profiler-profile-section`, `typo3-logs-search`, `typo3-logs-tail`, `typo3-logs-by-level`, `typo3-page` and `typo3-config` name the neighbouring tool for the question they do not answer, for example `typo3-syslog` for backend events and `typo3-route` for the page a URL hits. Look-alike tools can be told apart without relying on the name. `tools:list --format=toon` grows by about 0.5 kB.
+- **Breaking:** the resource templates `typo3-profile` and `typo3-profile-section` are renamed to `typo3-profiler-profile` and `typo3-profiler-profile-section`, so they share the prefix of the profiler tools. The URIs `typo3-profiler://profile/{token}` and `typo3-profiler://profile/{token}/{section}` are unchanged. Only a client that addresses a resource by its name has to switch.
+
 ## [0.9.0] - 2026-12-02
 
 ### Added
