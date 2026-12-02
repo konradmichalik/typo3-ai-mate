@@ -52,7 +52,7 @@ use function sprintf;
  */
 #[AsCommand(
     name: 'typo3-ai-mate:service:detail',
-    description: 'Class, constructor argument types, and public/shared flags of one DI service (public services only), or all services carrying a tag.',
+    description: 'Class, constructor argument types and shared flag of one DI service (public services only), or all services carrying a tag.',
 )]
 final class ServiceDetailCommand extends AbstractJsonCommand
 {

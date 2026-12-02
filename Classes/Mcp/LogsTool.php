@@ -28,7 +28,7 @@ final readonly class LogsTool
 
     /**
      * @param string|null   $query     full-text needle matched against the log message; omit to match every entry
-     * @param LogLevel|null $level     restrict to a single severity; omit for all levels
+     * @param LogLevel|null $level     minimum severity; entries at or above this level are returned (e.g. error also yields critical, alert, emergency); omit for all levels
      * @param string|null   $component Restrict to a log component/channel, dotted (e.g. TYPO3.CMS.Frontend); omit for all.
      * @param string|null   $requestId correlate with a profiler token (= request_id) to tie an error back to its request; omit for all
      * @param int           $limit     maximum number of results to return (default 50)
