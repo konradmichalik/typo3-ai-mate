@@ -15,6 +15,7 @@ namespace KonradMichalik\Typo3AiMate\Command\Support;
 
 use KonradMichalik\Typo3AiMate\Support\{KeyPolicy, Redactor};
 
+use function explode;
 use function is_array;
 use function is_string;
 
@@ -33,17 +34,34 @@ use function is_string;
  */
 final class ConfigRedactor
 {
+    private const MASK = '[redacted]';
+
     public static function redact(mixed $value): mixed
     {
         if (is_array($value)) {
             $redacted = [];
             foreach ($value as $key => $item) {
-                $redacted[$key] = KeyPolicy::isSensitive((string) $key) ? '[redacted]' : self::redact($item);
+                $redacted[$key] = KeyPolicy::isSensitive((string) $key) ? self::MASK : self::redact($item);
             }
 
             return $redacted;
         }
 
         return is_string($value) ? Redactor::redact($value) : $value;
+    }
+
+    /**
+     * The resolved value has lost its keys, so a sensitive ancestor in the path
+     * (myext/apiKeys/production) has to mask it the way a full dump would.
+     */
+    public static function redactAtPath(string $path, mixed $value): mixed
+    {
+        foreach (explode('/', $path) as $segment) {
+            if (KeyPolicy::isSensitive($segment)) {
+                return self::MASK;
+            }
+        }
+
+        return self::redact($value);
     }
 }
