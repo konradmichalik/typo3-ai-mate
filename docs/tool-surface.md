@@ -12,13 +12,13 @@ The CLI model (introduced in v0.13) changed what the number even means. Under th
 | --- | --- | --- | --- |
 | Up front, always | `mate/AGENT_INSTRUCTIONS.md` (mate's header plus this package's `INSTRUCTIONS.md`) | 7,640 (was 14,094) | 1,910 |
 | On demand | `tools:list`, default table, 45 tools of this package plus mate's two | 79,214 | 19,800 |
-| On demand | `tools:list --format=toon` | 56,061 | 14,000 |
+| On demand | `tools:list --format=toon` | 56,103 | 14,000 |
 | On demand | `tools:inspect <tool> --format=toon`, one tool (`typo3-middlewares`) | 439 | 110 |
 | On demand | Skills `typo3-coding-conventions` and `typo3-major-upgrade`, loaded by the assistant only when the task matches | 5,498 and 1,306 | 1,370 and 330 |
 
 The session floor is now around 1,900 tokens, down from 3,500: the coding conventions and the upgrade walkthrough moved out of `INSTRUCTIONS.md` into the two skills under `skills/`, declared through `extra.ai-mate.skills` and listed by `mate skills:list`. A client lists only the skill descriptions up front. `Tests/Unit/InstructionsBudgetTest.php` fails when `INSTRUCTIONS.md` grows past 6,500 bytes, so new detail has to go into a skill or a tool description. The wayfinder table alone is about 3.7 kB, which is why the 4 kB target of issue #174 is out of reach without dropping tool names.
 
-What changed earlier is the cost of *not* picking a tool by name: `tools:list` (symfony/ai#2488) embeds each tool's arguments in the same table, and that table is not the one v0.14 un-padded (see below), so its default rendering is one of the two most expensive ways to see the tool catalogue, on par with `--format=json` (79,328 B). `INSTRUCTIONS.md`'s own "Which tool for which question" table exists precisely so an agent never has to pay this: read the tool surface once, and it does not need to be paid again this session.
+What changed earlier is the cost of *not* picking a tool by name: `tools:list` (symfony/ai#2488) embeds each tool's arguments in the same table, and that table is not the one v0.14 un-padded (see below), so its default rendering is one of the two most expensive ways to see the tool catalogue, on par with `--format=json` (79,370 B). `INSTRUCTIONS.md`'s own "Which tool for which question" table exists precisely so an agent never has to pay this: read the tool surface once, and it does not need to be paid again this session.
 
 **The output format still matters, but the shape of the cost changed.** `tools:call`'s default `pretty` format no longer pads the whole answer into an ASCII table (symfony/ai#2585); large results now auto-fall back to indented JSON instead (symfony/ai#2584). Same tool, same answer:
 
