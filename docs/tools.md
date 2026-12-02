@@ -167,7 +167,7 @@ vendor/bin/mate tools:call typo3-last-error --full=true
 
 ## `typo3-logs-search` / `-tail` / `-by-level`
 
-Search, tail or filter the TYPO3 logs. Returns a compact summary (distinct messages with occurrence counts and `lastSeen`, no stack traces) by default; pass `mode=full` for individual entries with truncated traces, and `since` (e.g. `1h`, `2d`) to scope to recent entries. Emails, IPv4 addresses and secrets embedded in messages/traces are redacted before output. Only the last megabyte of each log file is read, so a huge dev log stays cheap; `_truncated: true` says that a file was larger and older lines were not read (with `since`, only when those lines may fall into the window).
+Search, tail or filter the TYPO3 logs. Returns a compact summary (distinct messages with occurrence counts and `lastSeen`, no stack traces) by default; pass `mode=full` for individual entries with truncated traces (the newest by their own timestamp across all log files, the deprecations log included), and `since` (e.g. `1h`, `2d`) to scope to recent entries. Emails, IPv4 addresses and secrets embedded in messages/traces are redacted before output. Only the last megabyte of each log file is read, so a huge dev log stays cheap; `_truncated: true` says that a file was larger and older lines were not read (with `since`, only when those lines may fall into the window).
 
 <details>
 <summary>Find an exception and tie it to its request</summary>
@@ -253,7 +253,7 @@ vendor/bin/mate tools:call typo3-flexform --table=tt_content --uid=7
 
 ## `typo3-typoscript`
 
-Dump the resolved frontend TypoScript of a page. A value or object whose key names a secret is shown as `***` with everything below it, so `settings.apiKeys.production`, a stdWrap `password.value` and the constant `plugin.tx_foo.licenseKey.production` stay hidden. The core objects `key.` (in `CASE` and `stdWrap.cache`), `returnKey.` (in `split`) and `layoutKey.` (in `IMAGE`) stay readable, so `CASE` objects still show `key.field`.
+Dump the resolved frontend TypoScript of a page. A value or object whose key names a secret is shown as `***` with everything below it, so `settings.apiKeys.production`, a stdWrap `password.value` and the constant `plugin.tx_foo.licenseKey.production` stay hidden. The core properties `key` (in `CASE` and `stdWrap.cache`), `returnKey` (in `split`) and `layoutKey` (in `IMAGE`) stay readable as objects, so `CASE` objects still show `key.field`. Their values stay readable where the parent is the core object (a `CASE` or `IMAGE` object, a stdWrap `cache` that also sets `lifetime` or `tags`), so a `cache.key` shows its identifier.
 
 <details>
 <summary>Read the resolved setup, scoped</summary>

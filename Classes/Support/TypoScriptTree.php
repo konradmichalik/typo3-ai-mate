@@ -45,10 +45,14 @@ final class TypoScriptTree
     private const MASK = '***';
 
     /**
-     * Core objects that {@see KeyPolicy} flags by their "key" suffix, mapped to the parent name or
-     * object type they belong to. Only there, and only in object form, are they descended into.
+     * Core properties that {@see KeyPolicy} flags by their "key" suffix, mapped to the parent name or
+     * object type they belong to. Below a parent matched by name only they stay readable as an object,
+     * so an extension's `settings.cache.key` value stays masked. Below a parent confirmed by its type,
+     * or a `cache` with another stdWrap cache property, their value stays readable too.
      */
     private const STRUCTURAL_OBJECTS = ['key' => ['CASE', 'cache'], 'returnKey' => ['split'], 'layoutKey' => ['IMAGE']];
+
+    private const STDWRAP_CACHE_PROPERTIES = ['lifetime', 'lifetime.', 'tags', 'tags.'];
 
     /**
      * A shallow, top-level overview of a resolved tree: each key mapped to a
@@ -136,8 +140,9 @@ final class TypoScriptTree
     private static function redactNode(array $tree, ?string $parentName, mixed $parentType): array
     {
         $out = [];
+        $stdWrapCache = 'cache' === $parentName && [] !== array_intersect_key($tree, array_flip(self::STDWRAP_CACHE_PROPERTIES));
         foreach ($tree as $key => $value) {
-            if (self::namesSecret((string) $key, $parentName, $parentType)) {
+            if (self::namesSecret((string) $key, $parentName, $parentType, $stdWrapCache)) {
                 $out[$key] = self::MASK;
             } elseif (is_array($value)) {
                 $name = rtrim((string) $key, '.');
@@ -154,18 +159,20 @@ final class TypoScriptTree
      * Checks each dot-separated segment, because flat keys such as constants
      * (`plugin.tx_foo.licenseKey.production`) carry their parents in the name.
      */
-    private static function namesSecret(string $key, ?string $parentName, mixed $parentType): bool
+    private static function namesSecret(string $key, ?string $parentName, mixed $parentType, bool $stdWrapCache): bool
     {
         $segments = explode('.', $key);
         $last = count($segments) - 1;
         foreach ($segments as $index => $segment) {
             $context = self::STRUCTURAL_OBJECTS[$segment] ?? [];
-            $structural = $index < $last && (in_array($parentName, $context, true) || in_array($parentType, $context, true));
-            if (!$structural && KeyPolicy::isSensitive($segment)) {
+            $byName = in_array($parentName, $context, true);
+            $confirmed = in_array($parentType, $context, true) || ($stdWrapCache && $byName);
+            if (!$confirmed && !($byName && $index < $last) && KeyPolicy::isSensitive($segment)) {
                 return true;
             }
             $parentName = $segment;
             $parentType = null;
+            $stdWrapCache = false;
         }
 
         return str_contains(rtrim($key, '.'), '.') && KeyPolicy::isSensitive($key);

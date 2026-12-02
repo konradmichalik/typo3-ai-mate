@@ -108,7 +108,7 @@ final class LogsCommand extends AbstractJsonCommand
 
     /**
      * Deduplicate entries by message, count occurrences and keep the most recent
-     * timestamp. Entries are expected in chronological (file) order. The full
+     * timestamp, compared by value since files are read in name order. The full
      * stack trace is intentionally dropped — this is the compact summary view.
      *
      * @param list<array<string, mixed>> $entries
@@ -130,8 +130,8 @@ final class LogsCommand extends AbstractJsonCommand
     }
 
     /**
-     * Parse the tail window of every TYPO3 log file in var/log into a flat,
-     * chronological list and say whether any file was cut to it. Files last
+     * Parse the tail window of every TYPO3 log file in var/log into a flat list,
+     * file by file in name order, and say whether any file was cut to it. Files last
      * modified well before $since are skipped. Shared with the render-page command,
      * which reuses this command as the log parser rather than re-globbing var/log.
      *

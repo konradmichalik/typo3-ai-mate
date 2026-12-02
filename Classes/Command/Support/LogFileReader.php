@@ -57,6 +57,9 @@ final class LogFileReader
         $entries = [];
         $current = null;
         while (($line = fgets($handle)) !== false) {
+            // One invalid byte would make json_encode() fail for the whole
+            // response and the /u patterns of the Redactor skip the line.
+            $line = mb_scrub($line, 'UTF-8');
             $parsed = $this->parseHeaderLine(rtrim($line, "\r\n"));
             if (null !== $parsed) {
                 if (null !== $current) {
