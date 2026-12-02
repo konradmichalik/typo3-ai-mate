@@ -43,20 +43,28 @@ final class RecordSchema
     private const PII_COLUMNS = ['email', 'name', 'first_name', 'middle_name', 'last_name', 'realname', 'address', 'city', 'zip', 'country', 'telephone', 'fax', 'title', 'company', 'www', 'image'];
 
     /**
-     * Columns withheld per table because a dedicated tool already keeps them
-     * out of its output, so `typo3-records` must not hand them out instead:
-     * `typo3-syslog` never returns user ids, IP addresses or log data and
-     * `typo3-scheduler` never returns task payloads. `mfa` and `uc` hold the
-     * stored MFA configuration and the user's serialized settings. Table and
-     * column names are matched case-insensitively.
+     * Columns withheld per table. For `sys_log` and `tx_scheduler_task` a
+     * dedicated tool already keeps them out of its output, so `typo3-records`
+     * must not hand them out instead. The others hold credentials, tokens or
+     * copies of user data, as noted per entry. Table and column names are
+     * matched case-insensitively.
      */
     private const WITHHELD_COLUMNS = [
         'sys_log' => ['userid', 'ip', 'workspace', 'log_data', 'data'],
         // v14 `execution_details` (interval, cron, start) is schedule config
         // without a payload and stays readable; unverified against core SQL.
         'tx_scheduler_task' => ['serialized_task_object', 'serialized_executions', 'parameters'],
-        'be_users' => ['mfa', 'uc'],
+        // MFA configuration and serialized settings; v14 `user_settings` is the
+        // JSON copy of the profile part of `uc`.
+        'be_users' => ['mfa', 'uc', 'user_settings'],
         'fe_users' => ['mfa', 'uc', 'felogin_forgothash'],
+        // Before and after values of every edit, `be_users` and `fe_users`
+        // included, and who made it, as `sys_log` withholds it.
+        'sys_history' => ['userid', 'originaluserid', 'history_data'],
+        // Driver FlexForm, where remote FAL drivers keep their access keys.
+        'sys_file_storage' => ['configuration'],
+        // Core keeps each backend user's form protection token here between logins.
+        'sys_registry' => ['entry_value'],
     ];
 
     private const DEDICATED_TOOLS = [
@@ -273,7 +281,7 @@ final class RecordSchema
     }
 
     /**
-     * Columns of a table that a dedicated tool withholds (empty for other tables).
+     * Withheld columns of a table (empty for tables without any).
      *
      * @param list<string> $columns
      *
