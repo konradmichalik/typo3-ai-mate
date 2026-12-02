@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Support;
 
+use function in_array;
 use function str_contains;
 use function str_ends_with;
 use function str_replace;
@@ -43,7 +44,7 @@ final class KeyPolicy
 
     public static function isSensitive(string $name): bool
     {
-        $normalized = str_replace([' ', '_', '-', '.'], '', strtolower($name));
+        $normalized = self::normalize($name);
 
         foreach (self::FRAGMENTS as $fragment) {
             if (str_contains($normalized, $fragment)) {
@@ -58,5 +59,19 @@ final class KeyPolicy
         }
 
         return false;
+    }
+
+    /**
+     * The same decision for a key in free text, where a bare suffix is too
+     * common to count ("cache key: pages_1", "array key: foo").
+     */
+    public static function isSensitiveInText(string $name): bool
+    {
+        return !in_array(self::normalize($name), self::SUFFIXES, true) && self::isSensitive($name);
+    }
+
+    private static function normalize(string $name): string
+    {
+        return str_replace([' ', '_', '-', '.'], '', strtolower($name));
     }
 }

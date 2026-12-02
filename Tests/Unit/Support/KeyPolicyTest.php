@@ -63,4 +63,15 @@ final class KeyPolicyTest extends TestCase
     {
         self::assertFalse(KeyPolicy::isSensitive($name));
     }
+
+    #[Test]
+    public function ignoresABareSuffixInText(): void
+    {
+        foreach (['key', 'KEY', 'dsn', '_key'] as $name) {
+            self::assertFalse(KeyPolicy::isSensitiveInText($name), $name);
+        }
+        foreach (['apiKey', 'sentry.dsn', 'password', 'smtp_pass'] as $name) {
+            self::assertTrue(KeyPolicy::isSensitiveInText($name), $name);
+        }
+    }
 }
