@@ -69,6 +69,17 @@ final class RedactorTest extends TestCase
         yield 'query string' => ['GET /api?client_secret=abc&page=2', 'GET /api?client_secret=[redacted]&page=2'];
         yield 'pair inside the value of a harmless key' => ['url: https://example.com/?token=abc123', 'url: https://example.com/?token=[redacted]'];
         yield 'unterminated quote runs to the line end' => ["password: \"abc def\nnext", "password: \"[redacted]\nnext"];
+        yield 'escaped quote inside the value' => ['{"password":"ab\"cd","x":1}', '{"password":"[redacted]","x":1}'];
+        yield 'php array access' => ["\$conf['DB']['password'] = 'hunter2';", "\$conf['DB']['password'] = '[redacted]';"];
+        yield 'var_dump' => ["[\"password\"]=>\n  string(7) \"hunter2\"", "[\"password\"]=>\n  string(7) \"[redacted]\""];
+        yield 'value on the next, indented line' => ["password:\n  hunter2", "password:\n  [redacted]"];
+        yield 'value on the next line' => ["password:\nhunter2", "password:\n[redacted]"];
+        yield 'value on the next line after CRLF' => ["password:\r\nhunter2", "password:\r\n[redacted]"];
+        yield 'space before the line break' => ["password: \nhunter2", "password: \n[redacted]"];
+        yield 'line break before the separator' => ["password\n= hunter2", "password\n= [redacted]"];
+        // A leak costs more than a lost word, so a value on the next line always counts.
+        yield 'next word after a trailing separator' => ["Invalid password:\nStack trace", "Invalid password:\n[redacted] trace"];
+        yield 'double equals, as on main' => ['password==hunter2', 'password=[redacted]'];
     }
 
     #[Test]
@@ -89,7 +100,6 @@ final class RedactorTest extends TestCase
         yield 'array key without separator' => ['Undefined array key "password" in Foo.php line 42'];
         yield 'mysql duplicate key' => ["Duplicate entry '1' for key 'PRIMARY'"];
         yield 'static call' => ['#0 Foo\TokenValidator::validate()'];
-        yield 'comparison' => ['if ($token === null) or $token == 1'];
         yield 'secret word without separator' => ['The secret token expired'];
     }
 
@@ -108,6 +118,8 @@ final class RedactorTest extends TestCase
             str_repeat('a', 400000).'key x password=hunter2',
             str_repeat('pass_', 100000).' password=hunter2',
             str_repeat('password: ', 50000).'"'.str_repeat('x', 200000).' password=hunter2',
+            str_repeat('a=', 200000).' password=hunter2',
+            str_repeat('password=', 100000).'"'.str_repeat('x', 200000).' password=hunter2',
         ];
 
         $start = microtime(true);

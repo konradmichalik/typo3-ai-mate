@@ -62,9 +62,8 @@ final class KeyPolicy
     }
 
     /**
-     * The same decision for a key found in free text (log message, exception).
-     * A bare suffix ("key", "dsn") is too common in prose, as in "cache key:
-     * pages_1" or "array key: foo", so only a name with a prefix counts there.
+     * The same decision for a key in free text, where a bare suffix is too
+     * common to count ("cache key: pages_1", "array key: foo").
      */
     public static function isSensitiveInText(string $name): bool
     {

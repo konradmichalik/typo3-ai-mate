@@ -23,15 +23,16 @@ use function strlen;
 final class Redactor
 {
     /**
-     * Any `key: value` pair: the key (group 1, optionally quoted or in print_r
-     * brackets), a separator `:`, `=` or `=>` (`::` and `==` are code), and in a
-     * lookahead the value (group 3) after an optional quote and auth scheme. A
-     * quoted value runs to its closing quote or the line end. Only key and
-     * separator are consumed, so a pair inside the value of a harmless key
-     * (`https://host/?token=x`) is still found. Possessive, so it stays linear.
+     * A key and its separator, any whitespace around it, so a value on the next
+     * line still counts. `::` is a static call in traces. Possessive, so linear.
      */
-    private const KEY_VALUE = '/(?<![\w.\-])([\w.\-]++)["\'\]]?[ \t]*+(?:=>|=(?!=)|:(?!:))[ \t]*+'
-        .'(?=(["\'])?(?:(?:Bearer|Basic)[ \t]+)?((?(2)(?:(?!\2)[^\r\n])++|[^\s"\'&,;]++)))/i';
+    private const KEY = '/(?<![\w.\-])([\w.\-]++)["\']?\]?\s*+(?:=>|=|:(?!:))\s*+/i';
+
+    /**
+     * The value at the given offset (group 2). A quoted one runs to its closing
+     * quote, escapes included, or to the line end.
+     */
+    private const VALUE = '/\G(?:string\(\d++\)[ \t]++)?(["\'])?(?:(?:Bearer|Basic)[ \t]+)?((?(1)(?:\\\\.|(?!\1)[^\\\\\r\n])++|[^\s"\'&,;]++))/i';
 
     /**
      * The credential after an HTTP auth scheme, keeping the scheme. The token
@@ -73,25 +74,23 @@ final class Redactor
 
     /**
      * Mask the value of every pair whose key `KeyPolicy` flags, keeping key,
-     * quotes and auth scheme so the context stays readable.
+     * quotes and auth scheme. A harmless key consumes only itself and its
+     * separator, so `url: https://host/?token=x` still reaches `token`.
      */
     private static function maskSecretValues(string $value): string
     {
-        if (false === preg_match_all(self::KEY_VALUE, $value, $matches, \PREG_SET_ORDER | \PREG_OFFSET_CAPTURE)) {
-            return $value;
-        }
-
         $masked = '';
         $cursor = 0;
-        foreach ($matches as $match) {
-            [$key, $keyOffset] = $match[1];
-            [$secret, $secretOffset] = $match[3];
-            if ($keyOffset < $cursor || !KeyPolicy::isSensitiveInText($key)) {
+        $offset = 0;
+        while (1 === preg_match(self::KEY, $value, $key, \PREG_OFFSET_CAPTURE, $offset)) {
+            $offset = $key[0][1] + strlen($key[0][0]);
+            if (!KeyPolicy::isSensitiveInText($key[1][0]) || 1 !== preg_match(self::VALUE, $value, $secret, \PREG_OFFSET_CAPTURE, $offset)) {
                 continue;
             }
 
-            $masked .= substr($value, $cursor, $secretOffset - $cursor).'[redacted]';
-            $cursor = $secretOffset + strlen($secret);
+            [$text, $start] = $secret[2];
+            $masked .= substr($value, $cursor, $start - $cursor).'[redacted]';
+            $cursor = $offset = $start + strlen($text);
         }
 
         return $masked.substr($value, $cursor);
