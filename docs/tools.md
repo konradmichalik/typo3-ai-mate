@@ -167,7 +167,7 @@ vendor/bin/mate tools:call typo3-last-error --full=true
 
 ## `typo3-logs-search` / `-tail` / `-by-level`
 
-Search, tail or filter the TYPO3 logs. Returns a compact summary (distinct messages with occurrence counts and `lastSeen`, no stack traces) by default; pass `mode=full` for individual entries with truncated traces, and `since` (e.g. `1h`, `2d`) to scope to recent entries. Emails, IPv4 addresses and secrets embedded in messages/traces are redacted before output. Only the last megabyte of each log file is read, so a huge dev log stays cheap; `_truncated: true` says that a file was larger and older lines were not read.
+Search, tail or filter the TYPO3 logs. Returns a compact summary (distinct messages with occurrence counts and `lastSeen`, no stack traces) by default; pass `mode=full` for individual entries with truncated traces, and `since` (e.g. `1h`, `2d`) to scope to recent entries. Emails, IPv4 addresses and secrets embedded in messages/traces are redacted before output. Only the last megabyte of each log file is read, so a huge dev log stays cheap; `_truncated: true` says that a file was larger and older lines were not read (with `since`, only when those lines may fall into the window).
 
 <details>
 <summary>Find an exception and tie it to its request</summary>
@@ -738,7 +738,7 @@ Render first, so runtime notices fire. Check `loggingEnabled`: when it is `false
 
 ## `typo3-render-page`
 
-Render a frontend page via an internal HTTP request (no external curl/Playwright) so runtime notices fire, and report the HTTP status plus the log entries written during that request. Requires a running webserver (e.g. DDEV). An explicit `--url` is only allowed for the installation's configured site hosts (SSRF guard) and the request is capped at 60s. Only entries written since the request started are read, and `logs._truncated: true` says that a log file was larger than its last megabyte.
+Render a frontend page via an internal HTTP request (no external curl/Playwright) so runtime notices fire, and report the HTTP status plus the log entries written during that request. Requires a running webserver (e.g. DDEV). An explicit `--url` is only allowed for the installation's configured site hosts (SSRF guard) and the request is capped at 60s. Only entries written since the request started are read, and `logs._truncated: true` says that a log file was larger than its last megabyte and the cut may have dropped entries of the request.
 
 <details>
 <summary>Make runtime notices fire</summary>

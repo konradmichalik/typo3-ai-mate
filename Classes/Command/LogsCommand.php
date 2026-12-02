@@ -56,11 +56,11 @@ final class LogsCommand extends AbstractJsonCommand
     private const MESSAGE_LIMIT = 2000;
 
     /**
-     * The bound comes from the TYPO3 clock, a file mtime from the filesystem,
-     * which can lag behind (host and container clock skew). Only files untouched
-     * for this long before the bound are skipped, the per-entry filter cuts exactly.
+     * A file mtime can lag behind the TYPO3 clock (host and container clock skew),
+     * the per-entry filter still cuts exactly at the bound.
      */
     private const MTIME_SLACK_SECONDS = 3600;
+
     private readonly LogFileReader $reader;
 
     public function __construct()
@@ -143,7 +143,7 @@ final class LogsCommand extends AbstractJsonCommand
         $truncated = false;
         foreach ($this->logFiles($since) as $file) {
             $result = $this->reader->read($file);
-            $truncated = $truncated || $result['truncated'];
+            $truncated = $truncated || $this->cutReachesSince($result, $since);
             foreach ($result['entries'] as $entry) {
                 $entries[] = $entry;
             }
@@ -206,7 +206,7 @@ final class LogsCommand extends AbstractJsonCommand
     {
         foreach ($files as $file) {
             $result = $this->reader->read($file);
-            $truncated = $truncated || $result['truncated'];
+            $truncated = $truncated || $this->cutReachesSince($result, $filters['since']);
             foreach ($result['entries'] as $entry) {
                 if ($this->entryPasses($entry, $filters)) {
                     yield $entry;
@@ -223,6 +223,22 @@ final class LogsCommand extends AbstractJsonCommand
     {
         return $this->entryMatches($entry, $filters['minSeverity'], $filters['component'], $filters['query'], $filters['requestId'])
             && $this->entryReachesSince($entry, $filters['since']);
+    }
+
+    /**
+     * Whether the tail window cut may have dropped entries at or after $since. The
+     * window is chronological, so a first entry dated before the bound means it did not.
+     *
+     * @param array{entries: list<array<string, mixed>>, truncated: bool} $result
+     */
+    private function cutReachesSince(array $result, ?int $since): bool
+    {
+        if (!$result['truncated'] || null === $since || [] === $result['entries']) {
+            return $result['truncated'];
+        }
+        $time = strtotime(Cast::string($result['entries'][0]['time'] ?? ''));
+
+        return false === $time || $time >= $since;
     }
 
     /**
