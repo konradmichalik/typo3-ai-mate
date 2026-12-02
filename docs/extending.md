@@ -16,7 +16,7 @@ final class MyCustomTool
     #[MateTool(name: 'typo3-my-thing', description: '…')]
     public function run(int $pageId): string
     {
-        return ToolResult::untrusted($this->typo3->json('myext:something', [$pageId]));
+        return ToolResult::untrusted($this->typo3->jsonOrError('myext:something', [$pageId]));
     }
 }
 ```
@@ -24,9 +24,11 @@ final class MyCustomTool
 Options are passed as an array of name and value. Each one reaches the command as `--name=value`, so a value starting with `-` stays a value. A `true` value becomes a bare `--flag`, while `false`, `null` and `''` leave the option out, so optional tool parameters can go in unfiltered:
 
 ```php
-$this->typo3->json('myext:something', [$pageId], ['path' => $path, 'full' => $full]);
+$this->typo3->jsonOrError('myext:something', [$pageId], ['path' => $path, 'full' => $full]);
 ```
 
-Recipe: (1) a TYPO3 console command that prints **raw JSON** (no `SymfonyStyle` — it decorates the output and breaks parsing), (2) a `#[MateTool]` class injecting `Typo3CliRunner`, returning its response through `ToolResult::from()`/`::untrusted()` (see [Untrusted data](security.md#untrusted-data) for which one), (3) register via A or B.
+Use `jsonOrError()` rather than `json()` in a tool: `json()` throws a `RuntimeException` when the command fails, while `jsonOrError()` returns an `{"error": "..."}` envelope that `ToolResult` reports as `unsupported` with the reason, as the built-in tools do.
+
+Recipe: (1) a TYPO3 console command that extends `Command\AbstractJsonCommand` and prints **raw JSON** through `emit()` (no `SymfonyStyle` — it decorates the output and breaks parsing), which also gives it the Production gate (see [Security](security.md)), (2) a `#[MateTool]` class injecting `Typo3CliRunner`, returning its response through `ToolResult::from()`/`::untrusted()` (see [Untrusted data](security.md#untrusted-data) for which one), (3) register via A or B.
 
 A method's parameters (plus their `@param` docblock) are reflected into the tool's input schema, so document them there — a `#[MateTool]` argument itself is a PHP compile-time constant (no `outputSchema`, `annotations` or runtime-computed text; see [Tool descriptions are static](how-it-works.md#tool-descriptions-are-static)).

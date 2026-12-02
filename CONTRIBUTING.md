@@ -91,7 +91,7 @@ has been recorded (see above).
 
 ```bash
 # Unit tests
-composer test
+composer test:unit
 
 # Functional tests (need a database; run inside DDEV).
 # The typo3Database* defaults live in phpunit.functional.xml; CI overrides them.
