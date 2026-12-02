@@ -78,9 +78,7 @@ final readonly class PhpFileScanner
 
             $matchers = (new MatcherFactory())->createAll($matcherConfigurations);
             foreach ($matchers as $matcher) {
-                if ($matcher instanceof NodeVisitor) {
-                    $traverser->addVisitor($matcher);
-                }
+                $traverser->addVisitor($matcher);
             }
             $traverser->traverse($statements);
 
