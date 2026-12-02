@@ -4,7 +4,7 @@ Demo sitepackage used to exercise `typo3-ai-mate` (and `typo3-request-profiler`)
 in the multi-version DDEV test environment.
 
 It provides two `USER_INT` content elements so the N+1 and the exception are
-attributable to a concrete `tt_content` element — which is what the MCP tools
+attributable to a concrete `tt_content` element — which is what the tools
 report:
 
 - **Page 1 "N+1 Demo"** holds a `sitepackage_nplusone` element. It is rendered

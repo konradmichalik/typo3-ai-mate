@@ -64,7 +64,7 @@ final readonly class Typo3CliRunner
 
     /**
      * Like {@see json()}, but never throws: on failure it returns a structured
-     * {"error": "..."} envelope. The MCP tools use this so a command failure
+     * {"error": "..."} envelope. The tools use this so a command failure
      * (bad bootstrap, missing argument, polluted output) surfaces to the
      * assistant as a readable cause instead of an opaque protocol-level error.
      *
@@ -125,7 +125,7 @@ final readonly class Typo3CliRunner
      * Decode the command's stdout as JSON, tolerating leading noise. The booted
      * TYPO3 may print PHP warnings, notices or deprecations (e.g. a missing
      * encryptionKey) before the JSON document — those would otherwise corrupt the
-     * stream and surface as an opaque MCP error. Our commands emit a single JSON
+     * stream and surface as an opaque error. Our commands emit a single JSON
      * document last, so we retry from its first `{`/`[` if the raw decode fails.
      */
     private function tryDecode(string $json): mixed
@@ -177,7 +177,7 @@ final readonly class Typo3CliRunner
         }
 
         // End-of-options separator before the positional arguments: a value that
-        // happens to start with "-"/"--" (e.g. a table or page id from the MCP
+        // happens to start with "-"/"--" (e.g. a table or page id from the
         // client) is then always parsed as an argument, never as a CLI option.
         if ([] !== $arguments) {
             $line[] = '--';
