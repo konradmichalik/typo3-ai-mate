@@ -32,7 +32,7 @@ final readonly class PageTool
     #[MateTool(
         name: 'typo3-page',
         title: 'TYPO3 Page Composition',
-        description: 'Page composition (content elements incl. CType/plugin, backend layout) plus cache signals and USER_INT plugins. Expand the page.id reported by the profiler tools to see what rendered on a slow page.',
+        description: 'Page composition (content elements incl. CType/plugin, backend layout) plus cache signals and USER_INT plugins. Expand the page.id reported by the profiler tools to see what rendered on a slow page. Which page a URL hits: typo3-route. Site and URL lookup: typo3-site. Rendering the page: typo3-render-page.',
     )]
     public function info(?int $pageId = null, ?string $url = null): string
     {

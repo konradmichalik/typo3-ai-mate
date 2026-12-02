@@ -32,7 +32,7 @@ final readonly class ProfileResource
     /**
      * @return array{uri: string, mimeType: string, text: string}
      */
-    #[MateResourceTemplate(uriTemplate: 'typo3-profiler://profile/{token}', name: 'typo3-profile', description: 'Full request profile by token — all sections (queries, timing, cache, events, log, page, …).', mimeType: 'text/plain')]
+    #[MateResourceTemplate(uriTemplate: 'typo3-profiler://profile/{token}', name: 'typo3-profile', description: 'Full request profile by token — all sections (queries, timing, cache, events, log, page, …). Resource behind the resource_uri of typo3-profiler-get and typo3-profiler-latest, which return the compact summary.', mimeType: 'text/plain')]
     public function profile(string $token): array
     {
         $profile = $this->profiles->rawByToken($token);
@@ -49,7 +49,7 @@ final readonly class ProfileResource
     /**
      * @return array{uri: string, mimeType: string, text: string}
      */
-    #[MateResourceTemplate(uriTemplate: 'typo3-profiler://profile/{token}/{section}', name: 'typo3-profile-section', description: 'A single section of a request profile (e.g. queries, duplicate_queries, timing, cache, events, log, page, memory, php, slow_queries).', mimeType: 'text/plain')]
+    #[MateResourceTemplate(uriTemplate: 'typo3-profiler://profile/{token}/{section}', name: 'typo3-profile-section', description: 'A single section of a request profile (e.g. queries, duplicate_queries, timing, cache, events, log, page, memory, php, slow_queries). Same profile as typo3-profile, limited to one section.', mimeType: 'text/plain')]
     public function section(string $token, string $section): array
     {
         $profile = $this->profiles->rawByToken($token);
