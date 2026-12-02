@@ -136,7 +136,7 @@ final class LogsCommandTest extends TestCase
     public function executeSkipsLogFilesModifiedBeforeTheSinceBound(): void
     {
         // A recent-looking entry that would pass the timestamp filter, but its
-        // file's mtime predates --since, so the whole file is skipped.
+        // file's mtime predates --since by more than the slack, so the file is skipped.
         $recentEntryTime = date('D, d M Y H:i:s O');
         LogFixtures::write(Environment::getVarPath().'/log/typo3_stale.log', [
             $recentEntryTime.' [ERROR] request="old" component="TYPO3.CMS.Core": From a stale file',
@@ -196,6 +196,23 @@ final class LogsCommandTest extends TestCase
         // Query is a message substring.
         self::assertTrue($this->command->entryMatches($entry, null, null, 'failed', null));
         self::assertFalse($this->command->entryMatches($entry, null, null, 'success', null));
+    }
+
+    #[Test]
+    public function readEntriesKeepsAFileWhoseMtimeLagsSlightlyBehindTheBound(): void
+    {
+        // Host and container clock skew can give a file written after the bound
+        // an mtime just before it.
+        $boundary = time();
+        $file = Environment::getVarPath().'/log/typo3_skewed.log';
+        LogFixtures::write($file, [
+            date('D, d M Y H:i:s O', $boundary + 5).' [ERROR] request="skew" component="TYPO3.CMS.Core": Written during the render',
+        ]);
+        touch($file, $boundary - 120);
+
+        $messages = array_column($this->command->readEntries($boundary)['entries'], 'message');
+
+        self::assertContains('Written during the render', $messages);
     }
 
     #[Test]
@@ -394,6 +411,28 @@ final class LogsCommandTest extends TestCase
         $everything = array_column($this->command->readEntries()['entries'], 'message');
         sort($everything);
         self::assertSame(['Fresh', 'Stale'], $everything);
+    }
+
+    #[Test]
+    public function readEntriesSkipsAFileUntouchedForLongerThanTheSlack(): void
+    {
+        $boundary = time();
+        $file = Environment::getVarPath().'/log/typo3_idle.log';
+        LogFixtures::write($file, [
+            date('D, d M Y H:i:s O', $boundary + 5).' [ERROR] request="idle" component="TYPO3.CMS.Core": Behind an old mtime',
+        ]);
+        touch($file, $boundary - 3601);
+
+        self::assertSame([], $this->command->readEntries($boundary)['entries']);
+    }
+
+    #[Test]
+    public function readEntriesIgnoresACutThatOnlyDroppedLinesOlderThanTheBound(): void
+    {
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_big.log', $this->oversizedLogLines());
+
+        self::assertFalse($this->command->readEntries(time())['truncated']);
+        self::assertTrue($this->command->readEntries(strtotime('2026-06-15 08:00:00 +0200'))['truncated']);
     }
 
     #[Test]

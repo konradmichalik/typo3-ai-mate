@@ -54,6 +54,13 @@ final class LogsCommand extends AbstractJsonCommand
      * alone does not bound. Cap the message body so summaries stay token-cheap.
      */
     private const MESSAGE_LIMIT = 2000;
+
+    /**
+     * A file mtime can lag behind the TYPO3 clock (host and container clock skew),
+     * the per-entry filter still cuts exactly at the bound.
+     */
+    private const MTIME_SLACK_SECONDS = 3600;
+
     private readonly LogFileReader $reader;
 
     public function __construct()
@@ -125,7 +132,7 @@ final class LogsCommand extends AbstractJsonCommand
     /**
      * Parse the tail window of every TYPO3 log file in var/log into a flat,
      * chronological list and say whether any file was cut to it. Files last
-     * modified before $since are skipped. Shared with the render-page command,
+     * modified well before $since are skipped. Shared with the render-page command,
      * which reuses this command as the log parser rather than re-globbing var/log.
      *
      * @return array{entries: list<array<string, mixed>>, truncated: bool}
@@ -136,7 +143,7 @@ final class LogsCommand extends AbstractJsonCommand
         $truncated = false;
         foreach ($this->logFiles($since) as $file) {
             $result = $this->reader->read($file);
-            $truncated = $truncated || $result['truncated'];
+            $truncated = $truncated || $this->cutReachesSince($result, $since);
             foreach ($result['entries'] as $entry) {
                 $entries[] = $entry;
             }
@@ -199,7 +206,7 @@ final class LogsCommand extends AbstractJsonCommand
     {
         foreach ($files as $file) {
             $result = $this->reader->read($file);
-            $truncated = $truncated || $result['truncated'];
+            $truncated = $truncated || $this->cutReachesSince($result, $filters['since']);
             foreach ($result['entries'] as $entry) {
                 if ($this->entryPasses($entry, $filters)) {
                     yield $entry;
@@ -219,8 +226,25 @@ final class LogsCommand extends AbstractJsonCommand
     }
 
     /**
+     * Whether the tail window cut may have dropped entries at or after $since. The
+     * window is chronological, so a first entry dated before the bound means it did not.
+     *
+     * @param array{entries: list<array<string, mixed>>, truncated: bool} $result
+     */
+    private function cutReachesSince(array $result, ?int $since): bool
+    {
+        if (!$result['truncated'] || null === $since || [] === $result['entries']) {
+            return $result['truncated'];
+        }
+        $time = strtotime(Cast::string($result['entries'][0]['time'] ?? ''));
+
+        return false === $time || $time >= $since;
+    }
+
+    /**
      * The log files to read. When a --since lower bound is given, files whose last
-     * modification predates it cannot contain newer entries and are skipped.
+     * modification predates it by more than the slack cannot contain newer entries
+     * and are skipped.
      *
      * @return list<string>
      */
@@ -229,7 +253,9 @@ final class LogsCommand extends AbstractJsonCommand
         $files = glob(Environment::getVarPath().'/log/typo3_*.log') ?: [];
         sort($files);
         if (null !== $since) {
-            $files = array_values(array_filter($files, static fn (string $file): bool => is_file($file) && (int) filemtime($file) >= $since));
+            clearstatcache();
+            $threshold = $since - self::MTIME_SLACK_SECONDS;
+            $files = array_values(array_filter($files, static fn (string $file): bool => is_file($file) && (int) filemtime($file) >= $threshold));
         }
 
         return $files;
