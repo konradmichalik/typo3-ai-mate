@@ -6,7 +6,7 @@ All of them are read-only except `typo3-profiler-start`, `-stop` and `typo3-rend
 
 The examples below omit `--format=toon` for readability. An assistant should pass it on every call: see [tool surface](tool-surface.md) for what the default format costs.
 
-The example outputs come from the TYPO3 v13 test instance and are abridged: long lists and strings are cut and marked with `…`, and the `_security_notice` text is shortened to `…`. Tools whose output on a fresh instance is empty have no example.
+The example outputs come from the TYPO3 v13 test instance and are abridged: long lists and strings are cut and marked with `…`, the `_security_notice` text is shortened to `…`, and the host name and the extension's commit hash are replaced with placeholders. Each example is a separate call with its own arguments, so it can differ from the commands above it and from the other examples. Where sibling tools share a shape, one example stands for them. `typo3-records`, `typo3-last-error`, `typo3-logs-search`, `typo3-syslog`, `typo3-ordering-lint`, `typo3-overrides`, `typo3-render-page`, `typo3-profiler-start` and `typo3-profiler-stop` have none: they return nothing representative on the test instance or change state.
 
 | Area | Tool |
 | --- | --- |
@@ -92,7 +92,7 @@ The second form adds the `tt_content` type catalogue, which the default response
       ]
     },
     "packages": {
-      "konradmichalik/typo3-ai-mate": "dev-cbf9cabcec2c39703d19aec7a58cf9fdf209b18e",
+      "konradmichalik/typo3-ai-mate": "dev-main",
       "konradmichalik/typo3-request-profiler": "1.0.0",
       "symfony/ai-mate": "v0.15.0"
     },
@@ -138,7 +138,7 @@ Start with `-latest` for a single complaint. `typo3-profiler-search` when you al
 </details>
 
 <details>
-<summary>Example output: `typo3-profiler-get`</summary>
+<summary>Example output: `typo3-profiler-get` (same shape from `-latest`)</summary>
 
 ```json
 {
@@ -146,7 +146,7 @@ Start with `-latest` for a single complaint. `typo3-profiler-search` when you al
   "untrusted_data": {
     "token": "60a341cd9299d",
     "time": "2026-10-05T13:34:07+02:00",
-    "url": "https://13.typo3-ai-mate.ddev.site/",
+    "url": "https://example.ddev.site/",
     "status": 200,
     "page": {
       "id": 1,
@@ -163,32 +163,7 @@ Start with `-latest` for a single complaint. `typo3-profiler-search` when you al
 </details>
 
 <details>
-<summary>Example output: `typo3-profiler-latest`</summary>
-
-```json
-{
-  "_security_notice": "…",
-  "untrusted_data": {
-    "token": "60a341cd9299d",
-    "time": "2026-10-05T13:34:07+02:00",
-    "url": "https://13.typo3-ai-mate.ddev.site/",
-    "status": 200,
-    "page": {
-      "id": 1,
-      "type": 0
-    },
-    "cache_hit": true,
-    "total_ms": 92.39,
-    "query_count": 39,
-    "…": "…"
-  }
-}
-```
-
-</details>
-
-<details>
-<summary>Example output: `typo3-profiler-list`</summary>
+<summary>Example output: `typo3-profiler-list` (same shape from `-search`)</summary>
 
 ```json
 {
@@ -198,36 +173,7 @@ Start with `-latest` for a single complaint. `typo3-profiler-search` when you al
       {
         "token": "60a341cd9299d",
         "time": "2026-10-05T13:34:07+02:00",
-        "url": "https://13.typo3-ai-mate.ddev.site/",
-        "status": 200,
-        "page": {
-          "id": 1,
-          "type": 0
-        },
-        "cache_hit": true,
-        "total_ms": 92.39,
-        "query_count": 39,
-        "…": "…"
-      }
-    ]
-  }
-}
-```
-
-</details>
-
-<details>
-<summary>Example output: `typo3-profiler-search`</summary>
-
-```json
-{
-  "_security_notice": "…",
-  "untrusted_data": {
-    "profiles": [
-      {
-        "token": "60a341cd9299d",
-        "time": "2026-10-05T13:34:07+02:00",
-        "url": "https://13.typo3-ai-mate.ddev.site/",
+        "url": "https://example.ddev.site/",
         "status": 200,
         "page": {
           "id": 1,
@@ -274,13 +220,13 @@ Take the two tokens from `typo3-profiler-search --urlContains=…` before and af
   "untrusted_data": {
     "a": {
       "token": "60a341cd9299d",
-      "url": "https://13.typo3-ai-mate.ddev.site/",
+      "url": "https://example.ddev.site/",
       "status": 200,
       "resource_uri": "typo3-profiler://profile/60a341cd9299d"
     },
     "b": {
       "token": "60a341cd9299d",
-      "url": "https://13.typo3-ai-mate.ddev.site/",
+      "url": "https://example.ddev.site/",
       "status": 200,
       "resource_uri": "typo3-profiler://profile/60a341cd9299d"
     },
@@ -367,7 +313,7 @@ Take the two tokens from `typo3-profiler-search --urlContains=…` before and af
     "profiles": [
       {
         "token": "60a341cd9299d",
-        "url": "https://13.typo3-ai-mate.ddev.site/",
+        "url": "https://example.ddev.site/",
         "status": 200,
         "total_ms": 92.39,
         "query_count": 39,
@@ -514,41 +460,7 @@ A log entry's `request_id` is the profiler `token`, so it feeds straight into `t
 </details>
 
 <details>
-<summary>Example output: `typo3-logs-by-level`</summary>
-
-```json
-{
-  "_security_notice": "…",
-  "untrusted_data": {
-    "mode": "summary",
-    "totalMatched": 2,
-    "distinct": 2,
-    "entries": [
-      {
-        "message": "There are no commands defined in the \"typo3-ai-mate:labels\" namespace.",
-        "level": "CRITICAL",
-        "component": "Helhum.Typo3Console.Error.ExceptionRenderer",
-        "count": 1,
-        "lastSeen": "Mon, 05 Oct 2026 13:22:48 +0200",
-        "exampleRequestId": "fcfd362abd954"
-      },
-      {
-        "message": "There are no commands defined in the \"typo3-ai-mate:ordering\" namespace.",
-        "level": "CRITICAL",
-        "component": "Helhum.Typo3Console.Error.ExceptionRenderer",
-        "count": 1,
-        "lastSeen": "Wed, 02 Dec 2026 13:18:03 +0100",
-        "exampleRequestId": "c1889802ee607"
-      }
-    ]
-  }
-}
-```
-
-</details>
-
-<details>
-<summary>Example output: `typo3-logs-tail`</summary>
+<summary>Example output: `typo3-logs-tail` (same shape from `-by-level`)</summary>
 
 ```json
 {
@@ -565,14 +477,6 @@ A log entry's `request_id` is the profiler `token`, so it feeds straight into `t
         "count": 213,
         "lastSeen": "Wed, 02 Dec 2026 13:18:35 +0100",
         "exampleRequestId": "d4823e27d19e6"
-      },
-      {
-        "message": "There are no commands defined in the \"typo3-ai-mate:labels\" namespace.",
-        "level": "CRITICAL",
-        "component": "Helhum.Typo3Console.Error.ExceptionRenderer",
-        "count": 1,
-        "lastSeen": "Mon, 05 Oct 2026 13:22:48 +0200",
-        "exampleRequestId": "fcfd362abd954"
       },
       "…"
     ]

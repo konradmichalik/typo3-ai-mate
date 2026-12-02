@@ -32,7 +32,7 @@ final readonly class ProfileResource
     /**
      * @return array{uri: string, mimeType: string, text: string}
      */
-    #[MateResourceTemplate(uriTemplate: 'typo3-profiler://profile/{token}', name: 'typo3-profile', description: 'Full request profile by token — all sections (queries, timing, cache, events, log, page, …). Resource behind the resource_uri of typo3-profiler-get and typo3-profiler-latest, which return the compact summary.', mimeType: 'text/plain')]
+    #[MateResourceTemplate(uriTemplate: 'typo3-profiler://profile/{token}', name: 'typo3-profile', description: 'Full request profile by token — all sections (queries, timing, cache, events, log, page, …). Resource behind the resource_uri of the typo3-profiler-* tools, which return the compact summary.', mimeType: 'text/plain')]
     public function profile(string $token): array
     {
         $profile = $this->profiles->rawByToken($token);
