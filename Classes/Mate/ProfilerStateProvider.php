@@ -79,7 +79,7 @@ final readonly class ProfilerStateProvider
                 // constraint excludes and a test cannot construct.
                 // An installation carrying a profiler older than 0.5 has no
                 // Duration class at all. Report that as a readable cause rather
-                // than letting a fatal Error surface as an opaque MCP error.
+                // than letting a fatal Error surface as an opaque error.
                 return ['error' => sprintf(
                     'Cannot validate the duration (%s). Check that konradmichalik/typo3-request-profiler ^0.5 is installed in this instance.',
                     $exception->getMessage(),

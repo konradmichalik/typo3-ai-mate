@@ -60,6 +60,7 @@ composer cgl lint          # composer normalize, editorconfig, PHP-CS-Fixer (dry
 composer cgl fix
 composer cgl sca           # PHPStan
 composer cgl migration     # Rector
+composer cgl analyze       # composer-dependency-analyser
 ```
 
 Release: `composer bump-version <version>` updates `composer.json`, `composer.lock` and `ext_emconf.php`. Edit `CHANGELOG.md` by hand (see `CONTRIBUTING.md`).
@@ -90,7 +91,6 @@ ddev composer test:coverage         # merged coverage in .Build/coverage (pcov)
 - Read the current time with `Command\Support\Clock::now()`, which uses the TYPO3 date aspect. `time()`, `date()` without a timestamp and `new DateTimeImmutable()` without an argument are disallowed in `Classes/` by `konradmichalik/phpstan-typo3-preset`, tests are exempt. `Classes/Mate/ProfilerStateProvider.php` is the only baselined `time()`, because Mate runs outside the TYPO3 request and has no `Context`. Tests that reach this code need `#[FreezeTime('now')]` from `konradmichalik/ttt`, otherwise TYPO3 reports `Undefined global variable $EXEC_TIME`
 - PHPStan policy (decided locally, upstream `typo3-extension-template#2` is still open): level stays `max`, and `Tests/CGL/phpstan.neon` sets no overrides of the preset limits (cognitive complexity and others). Refactor instead of raising a limit.
 - Baseline policy: `Tests/CGL/phpstan-baseline.neon` is only for what cannot be fixed cheaply, every entry or group of entries carries a one-line reason as a neon comment, new production code never adds an entry. Today: the `time()` in `ProfilerStateProvider` and the `@unlink`/`@rmdir` cleanup in `Tests/Unit`. Regenerating with `--generate-baseline` drops the comments, so restore them from this list afterwards. Read files that may be missing through `Support\ReadableFile` instead of `@file_get_contents`.
-- Dead code is checked by `shipmonk/dead-code-detector` with the TYPO3 and ttt rules, unused code is removed rather than baselined, what Mate calls through reflection is marked in `Tests/CGL/phpstan/MateEntrypointProvider.php`.
 - Exception codes are checked by `konradmichalik/phpstan-exception-codes`: every `throw` needs a code between `1000000000` and `2147483647`, and a code is thrown in one place only
 
 ## Git workflow

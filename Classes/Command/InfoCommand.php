@@ -171,9 +171,11 @@ final class InfoCommand extends AbstractJsonCommand
 
     /**
      * Whether the profiler/logs tool clusters have anything to report *right
-     * now*, and why. All tools stay registered regardless — calling one with
-     * nothing behind it comes back as an honest unsupported result — but this
-     * saves a wasted round trip when a model is deciding whether to bother.
+     * now*, and why. All tools stay registered regardless. Calling a profile
+     * tool with nothing behind it (latest, triage, an unknown token) comes back
+     * as an unsupported result, the list and search tools answer an empty list,
+     * and the log tools answer an empty payload. This saves a wasted round trip
+     * when a model is deciding whether to bother.
      *
      * @return array{profiler: array{available: bool, reason: string}, logs: array{available: bool, reason: string}, _hint: string}
      */

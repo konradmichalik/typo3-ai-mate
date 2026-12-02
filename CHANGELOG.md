@@ -34,6 +34,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Whi
 - `typo3-labels` no longer lets the core XLIFF parser raise a PHP warning for a malformed label file. The file is still reported on its own reference.
 - One invalid UTF-8 byte in a log line made the log tools answer with a generic JSON error until a newer entry was logged. The byte is now replaced while reading, and an email address in such a line is redacted, which it was not before.
 - `typo3-logs-tail` and `mode=full` of the log tools kept the last entries in file name order, so the deprecations log could crowd out newer errors of the main log. They now keep the newest entries by their own timestamp across all log files. `lastSeen` in the summary is the newest occurrence of a message.
+- `typo3-route` reports an unexpected exception as `unsupported` with its reason instead of "no match". Only a malformed URL still means no match.
+- The descriptions of `typo3-logs-search` (`level` is a minimum severity) and `typo3-service` (`shared`, not `public`) now match the tools.
 - The TER package dropped `docs/security.md`, which the README links, because an exclude rule for the root `SECURITY.md` matched it regardless of case.
 
 ### Security
