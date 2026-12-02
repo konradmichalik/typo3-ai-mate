@@ -6,7 +6,7 @@ All of them are read-only except `typo3-profiler-start`, `-stop` and `typo3-rend
 
 The examples below omit `--format=toon` for readability. An assistant should pass it on every call: see [tool surface](tool-surface.md) for what the default format costs.
 
-The example outputs come from the TYPO3 v13 test instance and are abridged: long lists and strings are cut and marked with `…`, the `_security_notice` text is shortened to `…`, and the host name and the extension's commit hash are replaced with placeholders. Each example is a separate call with its own arguments, so it can differ from the commands above it and from the other examples. Where sibling tools share a shape, one example stands for them. `typo3-records`, `typo3-last-error`, `typo3-logs-search`, `typo3-syslog`, `typo3-ordering-lint`, `typo3-overrides`, `typo3-render-page`, `typo3-profiler-start` and `typo3-profiler-stop` have none: they return nothing representative on the test instance or change state.
+The example outputs come from the TYPO3 v13 test instance and are abridged: long lists and strings are cut and marked with `…`, the `_security_notice` text is shortened to `…`, and the host name and the extension's commit hash are replaced with placeholders. Each example is a separate call with its own arguments, so it can differ from the commands above it and from the other examples. Where sibling tools share a shape, one example stands for them. `typo3-records`, `typo3-logs-last-error`, `typo3-logs-search`, `typo3-backend-log`, `typo3-ordering-lint`, `typo3-xclasses`, `typo3-render-page`, `typo3-profiler-start` and `typo3-profiler-stop` have none: they return nothing representative on the test instance or change state.
 
 | Area | Tool |
 | --- | --- |
@@ -16,9 +16,9 @@ The example outputs come from the TYPO3 v13 test instance and are abridged: long
 | Profiling control | [`typo3-profiler-start` / `-stop` / `-status`](#typo3-profiler-start---stop---status) |
 | Page | [`typo3-page`](#typo3-page) |
 | Records | [`typo3-records`](#typo3-records) |
-| Last error | [`typo3-last-error`](#typo3-last-error) |
+| Last error | [`typo3-logs-last-error`](#typo3-logs-last-error) |
 | Logs | [`typo3-logs-search` / `-tail` / `-by-level`](#typo3-logs-search---tail---by-level) |
-| System log | [`typo3-syslog`](#typo3-syslog) |
+| Backend log | [`typo3-backend-log`](#typo3-backend-log) |
 | TCA | [`typo3-tca`](#typo3-tca) |
 | Database | [`typo3-db-schema`](#typo3-db-schema) |
 | FlexForm | [`typo3-flexform`](#typo3-flexform) |
@@ -40,7 +40,7 @@ The example outputs come from the TYPO3 v13 test instance and are abridged: long
 | Scheduler | [`typo3-scheduler`](#typo3-scheduler) |
 | Configuration | [`typo3-config`](#typo3-config) |
 | Services | [`typo3-service`](#typo3-service) |
-| Overrides | [`typo3-overrides`](#typo3-overrides) |
+| XCLASS | [`typo3-xclasses`](#typo3-xclasses) |
 | Upgrade | [`typo3-upgrade-compatibility`](#typo3-upgrade-compatibility) |
 | Upgrade | [`typo3-upgrade-wizards`](#typo3-upgrade-wizards) |
 | Upgrade | [`typo3-extension-scanner`](#typo3-extension-scanner) |
@@ -434,7 +434,7 @@ vendor/bin/mate tools:call typo3-page --url=/products/widget
 
 ## `typo3-records`
 
-Read-only record query for any table (structured, parameterised — equality filters via `uid`/`pid`/`filter`, never raw SQL). Returns compact rows (uid, pid, label/type, enable columns, timestamps; long text truncated) each with a `_flags` list (hidden/deleted/timed/fe_group). No restrictions by default so hidden/deleted rows are visible — the answer to "why is this record not showing?". Pass `fields` for specific columns, `mode=full` for all columns, `respectEnableFields=true` for the frontend view. Sensitive columns (passwords and `password`-type TCA fields) are always redacted, as are the personal-data columns, `mfa` and `uc` of `be_users`/`fe_users` (plus the v14 `be_users.user_settings`), `sys_history.history_data`, `userid` and `originaluserid`, `sys_file_storage.configuration`, `sys_registry.entry_value`, and, matching what `typo3-syslog` and `typo3-scheduler` withhold, the `sys_log` columns `userid`, `IP`, `workspace`, `log_data` and `data` and the payload columns of `tx_scheduler_task`. Other values are returned as stored: only the columns above are masked, text values are not scanned for emails or secrets. A masked column answers `***` and the `_hint` names it. `limit` defaults to 25 and is capped at 100 (`limited: true` says more rows matched), `orderBy` takes `field` or `field:desc`, and `mode=full` leaves out the `t3ver_*` and `l18n_diffsource` bookkeeping columns. Columns with an empty, zero or null value are omitted unless named in `fields`. The `felogin_forgothash` of `fe_users` is masked too, and `be_sessions`, `fe_sessions` and any table ending in `_sessions` are refused.
+Read-only record query for any table (structured, parameterised — equality filters via `uid`/`pid`/`filter`, never raw SQL). Returns compact rows (uid, pid, label/type, enable columns, timestamps; long text truncated) each with a `_flags` list (hidden/deleted/timed/fe_group). No restrictions by default so hidden/deleted rows are visible — the answer to "why is this record not showing?". Pass `fields` for specific columns, `mode=full` for all columns, `respectEnableFields=true` for the frontend view. Sensitive columns (passwords and `password`-type TCA fields) are always redacted, as are the personal-data columns, `mfa` and `uc` of `be_users`/`fe_users` (plus the v14 `be_users.user_settings`), `sys_history.history_data`, `userid` and `originaluserid`, `sys_file_storage.configuration`, `sys_registry.entry_value`, and, matching what `typo3-backend-log` and `typo3-scheduler` withhold, the `sys_log` columns `userid`, `IP`, `workspace`, `log_data` and `data` and the payload columns of `tx_scheduler_task`. Other values are returned as stored: only the columns above are masked, text values are not scanned for emails or secrets. A masked column answers `***` and the `_hint` names it. `limit` defaults to 25 and is capped at 100 (`limited: true` says more rows matched), `orderBy` takes `field` or `field:desc`, and `mode=full` leaves out the `t3ver_*` and `l18n_diffsource` bookkeeping columns. Columns with an empty, zero or null value are omitted unless named in `fields`. The `felogin_forgothash` of `fe_users` is masked too, and `be_sessions`, `fe_sessions` and any table ending in `_sessions` are refused.
 
 <details>
 <summary>Answer "why is this record not showing?"</summary>
@@ -449,7 +449,7 @@ No restrictions apply by default, so hidden and deleted rows are visible with a 
 
 </details>
 
-## `typo3-last-error`
+## `typo3-logs-last-error`
 
 The most recent error-level log entry (error, critical, alert, emergency) across all TYPO3 log files, without arguments. An exception entry carries `exception` (class, code, file, line; the code is an integer, or a string for an SQLSTATE such as `42S02`), every entry the redacted `message`, the first five stack `frames`, the `request_id` and, when a profile was recorded for that request, `profile` with its `token` and `resource_uri`. No error entry answers `found: false`. The entry also carries `level`, `time` and `component`. The message is capped at 2000 characters and a frame at 300 unless `full=true`, which returns the complete message and every frame. Like the other log tools it reads only the last megabyte of each file (`_truncated: true`), redacts emails, IPv4 addresses and secrets, and returns no user ids or IP address fields, only the entry's own message and frames.
 
@@ -457,8 +457,8 @@ The most recent error-level log entry (error, critical, alert, emergency) across
 <summary>"Something just failed"</summary>
 
 ```bash
-vendor/bin/mate tools:call typo3-last-error
-vendor/bin/mate tools:call typo3-last-error --full=true
+vendor/bin/mate tools:call typo3-logs-last-error
+vendor/bin/mate tools:call typo3-logs-last-error --full=true
 ```
 
 `profile.token` feeds straight into `typo3-profiler-get --token=…`, or read one section with `resources:read` on the `resource_uri`. Use `typo3-logs-search` or `typo3-logs-by-level` to search or browse more than the newest entry.
@@ -509,7 +509,7 @@ A log entry's `request_id` is the profiler `token`, so it feeds straight into `t
 
 </details>
 
-## `typo3-syslog`
+## `typo3-backend-log`
 
 Backend and DataHandler events from the `sys_log` table, which the `typo3-logs-*` tools do not read: permission errors such as "Attempt to modify record tt_content:7 without permission", failed file operations and workspace errors. Filter with `error=true` (errors only, including PSR-3 rows at level `error` and above), `table`, `recordUid`, `type` (`db`, `file`, `cache`, `extension`, `error`, `site`, `setting`, `login`), `requestId` and `since`. Entries come newest first, deduplicated with a `count` and `lastSeen`, each with type, action, error level, PSR-3 `level` and `component`, table, record uid, page uid, `exampleRequestId` and the details text with its placeholders filled from `log_data`, the way the backend log module does it. Rows written by a PSR-3 `DatabaseWriter` have no details and show their `message` as stored, since that writer does not interpolate it.
 
@@ -519,9 +519,9 @@ User ids, IP addresses, workspace ids and the PSR-3 context `data` are never sel
 <summary>Find out why a save in the backend did not work</summary>
 
 ```bash
-vendor/bin/mate tools:call typo3-syslog --error=true --table=tt_content --recordUid=7
-vendor/bin/mate tools:call typo3-syslog --type=file --since=1h
-vendor/bin/mate tools:call typo3-syslog --requestId=65f1a2b3c4d5e
+vendor/bin/mate tools:call typo3-backend-log --error=true --table=tt_content --recordUid=7
+vendor/bin/mate tools:call typo3-backend-log --type=file --since=1h
+vendor/bin/mate tools:call typo3-backend-log --requestId=65f1a2b3c4d5e
 ```
 
 `exampleRequestId` is the profiler `token`, as in `typo3-logs-*`, so an entry feeds straight into `typo3-profiler-get --token=…`.
@@ -1700,7 +1700,7 @@ Up to 200 services per tag, `serviceCount` holds the full count. A tag no servic
 
 </details>
 
-## `typo3-overrides`
+## `typo3-xclasses`
 
 Every XCLASS registration in `SYS/Objects`: original class, replacement class, the class TYPO3 effectively instantiates when XCLASSes chain, and the extension that owns the replacement. It answers "why does my change to class X not take effect" without reading `typo3-config --path=SYS/Objects` and guessing which package wrote each entry.
 
@@ -1715,8 +1715,8 @@ Both are `null` when the replacement belongs to no active extension, for example
 <summary>Is this class replaced, and by whom?</summary>
 
 ```bash
-vendor/bin/mate tools:call typo3-overrides
-vendor/bin/mate tools:call typo3-overrides --class="TYPO3\CMS\Core\Utility\File\BasicFileUtility"
+vendor/bin/mate tools:call typo3-xclasses
+vendor/bin/mate tools:call typo3-xclasses --class="TYPO3\CMS\Core\Utility\File\BasicFileUtility"
 ```
 
 ```json
@@ -2014,6 +2014,6 @@ Requires a running webserver. An explicit `--url` is rejected unless its origin 
 
 ## Clusters that may have nothing to report yet
 
-All `typo3-*` tools are always callable — `mate`'s tool list is fixed at discovery time from the `#[MateTool]` attributes in this extension, nothing here changes it at runtime. Two clusters can still have nothing to report though. `typo3-profiler-latest` and `-triage` answer `{"unsupported": true, "reason": "..."}` while no profile exists, and `-get` and `-compare` do so for an unknown token, whereas `-list` and `-search` answer `{"profiles": []}`. The log tools (`typo3-logs-search`, `-tail`, `-by-level`) answer a normal empty payload (`totalMatched: 0`, `entries: []`) and `typo3-last-error` answers `found: false`.
+All `typo3-*` tools are always callable — `mate`'s tool list is fixed at discovery time from the `#[MateTool]` attributes in this extension, nothing here changes it at runtime. Two clusters can still have nothing to report though. `typo3-profiler-latest` and `-triage` answer `{"unsupported": true, "reason": "..."}` while no profile exists, and `-get` and `-compare` do so for an unknown token, whereas `-list` and `-search` answer `{"profiles": []}`. The log tools (`typo3-logs-search`, `-tail`, `-by-level`) answer a normal empty payload (`totalMatched: 0`, `entries: []`) and `typo3-logs-last-error` answers `found: false`.
 
 `typo3-info` reports the current state under `toolClusters` (evaluated fresh on every call, from the filesystem) with a reason for each, so an assistant can check first instead of finding out via a wasted call.

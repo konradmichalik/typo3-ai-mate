@@ -78,7 +78,7 @@ final class RecordSchema
     ];
 
     private const DEDICATED_TOOLS = [
-        'sys_log' => 'typo3-syslog',
+        'sys_log' => 'typo3-backend-log',
         'tx_scheduler_task' => 'typo3-scheduler',
     ];
 

@@ -25,7 +25,7 @@ use function json_encode;
 /**
  * RecordsWithheldColumnsTest.
  *
- * `typo3-records` must not return what `typo3-syslog` and `typo3-scheduler`
+ * `typo3-records` must not return what `typo3-backend-log` and `typo3-scheduler`
  * withhold, nor `mfa` and `uc` of the user tables, the edited values of
  * `sys_history` or a file storage's driver configuration.
  *
@@ -62,7 +62,7 @@ final class RecordsWithheldColumnsTest extends FunctionalTestCase
         foreach (['4711', '203.0.113.7', 'jane.roe', '198.51.100.24'] as $leak) {
             self::assertStringNotContainsString($leak, $output);
         }
-        self::assertStringContainsString('typo3-syslog', (string) $result['_hint']);
+        self::assertStringContainsString('typo3-backend-log', (string) $result['_hint']);
     }
 
     #[Test]
