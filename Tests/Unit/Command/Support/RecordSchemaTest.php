@@ -293,7 +293,7 @@ final class RecordSchemaTest extends TestCase
     public function withheldHintPointsAtTheDedicatedTool(): void
     {
         self::assertSame(
-            'Withheld and shown as ***: userid, IP. typo3-syslog reports this table without them.',
+            'Withheld and shown as ***: userid, IP. typo3-backend-log reports this table without them.',
             RecordSchema::withheldHint('sys_log', ['uid', 'userid', 'IP', 'details']),
         );
         self::assertStringContainsString('typo3-scheduler', (string) RecordSchema::withheldHint('tx_scheduler_task', ['uid', 'parameters']));

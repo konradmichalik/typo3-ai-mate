@@ -35,7 +35,7 @@ docs/             Documentation
 .ddev/            DDEV setup with multi-version TYPO3 instances under .Build/
 ```
 
-The `Classes/Mcp` tools are read-only views of runtime state. Application-derived output is wrapped as untrusted data, `typo3-records` redacts backend user PII, `typo3-syslog` never returns user ids or IP addresses and `typo3-render-page` guards against SSRF. Keep these guarantees when changing or adding tools.
+The `Classes/Mcp` tools are read-only views of runtime state. Application-derived output is wrapped as untrusted data, `typo3-records` redacts backend user PII, `typo3-backend-log` never returns user ids or IP addresses and `typo3-render-page` guards against SSRF. Keep these guarantees when changing or adding tools.
 
 `INSTRUCTIONS.md` is loaded into every session and capped by `Tests/Unit/InstructionsBudgetTest.php` (6,500 bytes). Put detail that only matters for one task into a skill under `skills/<name>/SKILL.md` (front matter `name` equal to the directory, description under 250 characters), not into `INSTRUCTIONS.md`. Check with `vendor/bin/mate skills:list`.
 

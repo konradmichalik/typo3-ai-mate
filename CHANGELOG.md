@@ -12,8 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Whi
 
 ### Changed
 
-- The descriptions of `typo3-profiler-profile`, `typo3-profiler-profile-section`, `typo3-logs-search`, `typo3-logs-tail`, `typo3-logs-by-level`, `typo3-page` and `typo3-config` name the neighbouring tool for the question they do not answer, for example `typo3-syslog` for backend events and `typo3-route` for the page a URL hits. Look-alike tools can be told apart without relying on the name. `tools:list --format=toon` grows by about 0.5 kB.
+- The descriptions of `typo3-profiler-profile`, `typo3-profiler-profile-section`, `typo3-logs-search`, `typo3-logs-tail`, `typo3-logs-by-level`, `typo3-page` and `typo3-config` name the neighbouring tool for the question they do not answer, for example `typo3-backend-log` for backend events and `typo3-route` for the page a URL hits. Look-alike tools can be told apart without relying on the name. `tools:list --format=toon` grows by about 0.5 kB.
 - **Breaking:** the resource templates `typo3-profile` and `typo3-profile-section` are renamed to `typo3-profiler-profile` and `typo3-profiler-profile-section`, so they share the prefix of the profiler tools. The URIs `typo3-profiler://profile/{token}` and `typo3-profiler://profile/{token}/{section}` are unchanged. Only a client that addresses a resource by its name has to switch.
+- **Breaking:** three tools are renamed so the name says what the tool does. `typo3-last-error` is now `typo3-logs-last-error` and joins the `typo3-logs-*` family, `typo3-syslog` is now `typo3-backend-log` because it reads backend and DataHandler events from `sys_log`, and `typo3-overrides` is now `typo3-xclasses`. Arguments, output and the console commands are unchanged. A prompt, skill or permission rule that calls a tool by its name has to use the new one, and the `sys_log` hint of `typo3-records` names `typo3-backend-log`.
 
 ## [0.9.0] - 2026-12-02
 

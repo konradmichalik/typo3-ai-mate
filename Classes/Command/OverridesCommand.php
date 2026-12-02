@@ -32,7 +32,7 @@ use function is_string;
  * TYPO3 does not record which ext_localconf.php wrote a registration, so the
  * owner is the package the replacement class belongs to. DI service decorators
  * are not listed: the compiled container keeps no mapping from a decorated
- * service id to its decorator (see docs/tools.md#typo3-overrides).
+ * service id to its decorator (see docs/tools.md#typo3-xclasses).
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  * @license GPL-2.0-or-later

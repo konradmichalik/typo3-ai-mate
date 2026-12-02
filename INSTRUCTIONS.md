@@ -44,9 +44,9 @@ single version.
 | Does this `LLL:` label key exist? Is it translated? | `typo3-labels` |
 | Which backend modules exist, and what do they inherit? | `typo3-backend-modules` |
 | What is this page composed of, and what is uncached? | `typo3-page` |
-| What errored? | `typo3-last-error` |
+| What errored? | `typo3-logs-last-error` |
 | What is in the log? | `typo3-logs-search`, `typo3-logs-tail`, `typo3-logs-by-level` |
-| Why did a backend save, file operation or workspace action fail? | `typo3-syslog` |
+| Why did a backend save, file operation or workspace action fail? | `typo3-backend-log` |
 | Why is this page slow? | `typo3-profiler-start` → exercise the page → `typo3-profiler-latest` → read its `resource_uri` → `typo3-page` → `typo3-profiler-stop` (`-status` shows the window) |
 | Which recent request should I look at? | `typo3-profiler-triage`, or `-list` / `-search` / `-get` |
 | Did my change make this request faster? | `typo3-profiler-compare` with the tokens before and after |
@@ -55,7 +55,7 @@ single version.
 | Which console commands exist? | `typo3-commands` |
 | Why did this scheduler task not run? Is the scheduler running at all? | `typo3-scheduler` |
 | What is in `TYPO3_CONF_VARS` or an extension's configuration? | `typo3-config` |
-| Why does my change to a class not take effect? Is it XCLASSed, and by which extension? | `typo3-overrides` |
+| Why does my change to a class not take effect? Is it XCLASSed, and by which extension? | `typo3-xclasses` |
 | Why is this implementation injected? Is this service shared? Which services carry tag X? | `typo3-service` |
 | Which sites exist? What is page N's URL? | `typo3-site` |
 | Which page does this URL hit? Is it redirected? Which route arguments? | `typo3-route` |
@@ -76,7 +76,7 @@ result means. Read that rather than guessing arguments.
   the edit.
 - **`request_id`** (= profile `token` = `Core\RequestId`, logged as `request="…"`)
   links the request-scoped tools: `typo3-profiler-*`, `typo3-page`, `typo3-logs-*`
-  and `typo3-syslog`.
+  and `typo3-backend-log`.
 - **`resource_uri`** (`typo3-profiler://profile/<token>`) points at detail a
   summary leaves out. Read one section, not the whole profile:
   `vendor/bin/mate resources:read typo3-profiler://profile/<token>/duplicate_queries --format=toon`.
