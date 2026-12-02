@@ -101,7 +101,7 @@ Take the two tokens from `typo3-profiler-search --urlContains=…` before and af
 
 ## `typo3-profiler-start` / `-stop` / `-status`
 
-Enable request profiling for a bounded window (`duration` e.g. `15m`, capped at 60 minutes), disable it again, and report the remaining time — so an agent can turn profiling on, exercise the site and read the resulting profiles in one session. Writes go through the profiler's own `profiler:activate`/`:deactivate` commands and therefore require those to be registered as console commands; `-status` reads the state file directly and therefore reflects only this window, not the Development context or the per-request header trigger (a profile's `activation_mode` records which mode actually applied).
+Enable request profiling for a bounded window (`duration` e.g. `15m`, which is also the default, capped at 60 minutes), disable it again, and report the remaining time — so an agent can turn profiling on, exercise the site and read the resulting profiles in one session. Writes go through the profiler's own `profiler:activate`/`:deactivate` commands and therefore require those to be registered as console commands; `-status` reads the state file directly and therefore reflects only this window, not the Development context or the per-request header trigger (a profile's `activation_mode` records which mode actually applied).
 
 <details>
 <summary>Record a profile that does not exist yet</summary>
@@ -134,7 +134,7 @@ vendor/bin/mate tools:call typo3-page --url=/products/widget
 
 ## `typo3-records`
 
-Read-only record query for any table (structured, parameterised — equality filters via `uid`/`pid`/`filter`, never raw SQL). Returns compact rows (uid, pid, label/type, enable columns, timestamps; long text truncated) each with a `_flags` list (hidden/deleted/timed/fe_group). No restrictions by default so hidden/deleted rows are visible — the answer to "why is this record not showing?". Pass `fields` for specific columns, `mode=full` for all columns, `respectEnableFields=true` for the frontend view. Sensitive columns (passwords and `password`-type TCA fields) are always redacted, as are the personal-data columns, `mfa` and `uc` of `be_users`/`fe_users` (plus the v14 `be_users.user_settings`), `sys_history.history_data`, `userid` and `originaluserid`, `sys_file_storage.configuration`, `sys_registry.entry_value`, and, matching what `typo3-syslog` and `typo3-scheduler` withhold, the `sys_log` columns `userid`, `IP`, `workspace`, `log_data` and `data` and the payload columns of `tx_scheduler_task`. Any embedded emails, IPv4 addresses or secrets in text values are redacted too.
+Read-only record query for any table (structured, parameterised — equality filters via `uid`/`pid`/`filter`, never raw SQL). Returns compact rows (uid, pid, label/type, enable columns, timestamps; long text truncated) each with a `_flags` list (hidden/deleted/timed/fe_group). No restrictions by default so hidden/deleted rows are visible — the answer to "why is this record not showing?". Pass `fields` for specific columns, `mode=full` for all columns, `respectEnableFields=true` for the frontend view. Sensitive columns (passwords and `password`-type TCA fields) are always redacted, as are the personal-data columns, `mfa` and `uc` of `be_users`/`fe_users` (plus the v14 `be_users.user_settings`), `sys_history.history_data`, `userid` and `originaluserid`, `sys_file_storage.configuration`, `sys_registry.entry_value`, and, matching what `typo3-syslog` and `typo3-scheduler` withhold, the `sys_log` columns `userid`, `IP`, `workspace`, `log_data` and `data` and the payload columns of `tx_scheduler_task`. Other values are returned as stored: only the columns above are masked, text values are not scanned for emails or secrets. A masked column answers `***` and the `_hint` names it. `limit` defaults to 25 and is capped at 100 (`limited: true` says more rows matched), `orderBy` takes `field` or `field:desc`, and `mode=full` leaves out the `t3ver_*` and `l18n_diffsource` bookkeeping columns. Columns with an empty, zero or null value are omitted unless named in `fields`. The `felogin_forgothash` of `fe_users` is masked too, and `be_sessions`, `fe_sessions` and any table ending in `_sessions` are refused.
 
 <details>
 <summary>Answer "why is this record not showing?"</summary>
@@ -151,7 +151,7 @@ No restrictions apply by default, so hidden and deleted rows are visible with a 
 
 ## `typo3-last-error`
 
-The most recent error-level log entry (error, critical, alert, emergency) across all TYPO3 log files, without arguments. An exception entry carries `exception` (class, code, file, line; the code is an integer, or a string for an SQLSTATE such as `42S02`), every entry the redacted `message`, the first five stack `frames`, the `request_id` and, when a profile was recorded for that request, `profile` with its `token` and `resource_uri`. No error entry answers `found: false`. Pass `full=true` for the complete message and every frame. Like the other log tools it reads only the last megabyte of each file (`_truncated: true`), redacts emails, IPv4 addresses and secrets, and returns no user ids or IP address fields, only the entry's own message and frames.
+The most recent error-level log entry (error, critical, alert, emergency) across all TYPO3 log files, without arguments. An exception entry carries `exception` (class, code, file, line; the code is an integer, or a string for an SQLSTATE such as `42S02`), every entry the redacted `message`, the first five stack `frames`, the `request_id` and, when a profile was recorded for that request, `profile` with its `token` and `resource_uri`. No error entry answers `found: false`. The entry also carries `level`, `time` and `component`. The message is capped at 2000 characters and a frame at 300 unless `full=true`, which returns the complete message and every frame. Like the other log tools it reads only the last megabyte of each file (`_truncated: true`), redacts emails, IPv4 addresses and secrets, and returns no user ids or IP address fields, only the entry's own message and frames.
 
 <details>
 <summary>"Something just failed"</summary>
@@ -167,7 +167,7 @@ vendor/bin/mate tools:call typo3-last-error --full=true
 
 ## `typo3-logs-search` / `-tail` / `-by-level`
 
-Search, tail or filter the TYPO3 logs. Returns a compact summary (distinct messages with occurrence counts and `lastSeen`, no stack traces) by default; pass `mode=full` for individual entries with truncated traces (the newest by their own timestamp across all log files, the deprecations log included), and `since` (e.g. `1h`, `2d`) to scope to recent entries. Emails, IPv4 addresses and secrets embedded in messages/traces are redacted before output. Only the last megabyte of each log file is read, so a huge dev log stays cheap; `_truncated: true` says that a file was larger and older lines were not read (with `since`, only when those lines may fall into the window).
+Search, tail or filter the TYPO3 logs. `level` of `typo3-logs-search` and `minLevel` of `typo3-logs-by-level` are a minimum severity: entries at or above it are returned. Returns a compact summary (distinct messages with occurrence counts and `lastSeen`, no stack traces) by default; pass `mode=full` for individual entries with truncated traces (the newest by their own timestamp across all log files, the deprecations log included), and `since` to scope to recent entries (`30m`, `2h`, `7d` or any date `strtotime` parses; an unparseable value means no bound). `limit` defaults to 50. Files last modified more than an hour before `since` are skipped, so a skewed clock cannot hide entries. Emails, IPv4 addresses and secrets embedded in messages/traces are redacted before output. Only the last megabyte of each log file is read, so a huge dev log stays cheap; `_truncated: true` says that a file was larger and older lines were not read (with `since`, only when those lines may fall into the window).
 
 <details>
 <summary>Find an exception and tie it to its request</summary>
@@ -222,7 +222,7 @@ For `tt_content` the difference between a scoped and an unscoped call is a few h
 
 ## `typo3-db-schema`
 
-The physical database schema, and the counterpart to `typo3-tca`. Without a table: every table name with a row-count estimate. With a table: its real columns (name, type, length, nullable, default), indexes and foreign keys.
+The physical database schema, and the counterpart to `typo3-tca`. Without a table: every table name with a row-count estimate. With a table: its real columns (name, type, length, nullable, default), indexes and foreign keys. The table list is capped at 300 names: `tableCount` is the real number and `_truncated: true` says names were left out. `pattern` narrows the list by a name substring.
 
 <details>
 <summary>Answer "why is my field not persisted?"</summary>
@@ -238,7 +238,7 @@ A TCA field with no matching column is the usual cause. `typo3-tca` is the seman
 
 ## `typo3-flexform`
 
-Reconcile a record's stored FlexForm against the data structure currently valid for it, resolved through `FlexFormTools` from the record's own pointer field. Reports `orphaned` values (stored but no longer declared, so silently ignored at runtime — what a renamed field looks like) and `missing` fields (declared but not stored, so the default applies). A record without a FlexForm answers `hasFlexForm: false` rather than an empty structure. Values of a column that `typo3-records` withholds, such as `sys_file_storage.configuration`, come back as `***` with their field names kept.
+Reconcile a record's stored FlexForm against the data structure currently valid for it, resolved through `FlexFormTools` from the record's own pointer field. Reports `orphaned` values (stored but no longer declared, so silently ignored at runtime — what a renamed field looks like) and `missing` fields (declared but not stored, so the default applies). A record without a FlexForm answers `hasFlexForm: false` rather than an empty structure. When the table has several FlexForm columns, name one with `field`. Sections and containers are not descended into and show a placeholder. Values of a column that `typo3-records` withholds, such as `sys_file_storage.configuration`, come back as `***` with their field names kept.
 
 <details>
 <summary>Explain a plugin setting that stopped working</summary>
@@ -276,10 +276,10 @@ Dump the resolved Page TSconfig (rootline-merged: `mod.*`, `TCEFORM`, `TCEMAIN`,
 
 ```bash
 vendor/bin/mate tools:call typo3-tsconfig --pageId=42 --path=TCEFORM.tt_content
-vendor/bin/mate tools:call typo3-tsconfig --type=user --user=1
+vendor/bin/mate tools:call typo3-tsconfig --pageId=0 --type=user --user=1
 ```
 
-Page TSconfig is rootline-merged, so no single file reveals the effective value.
+Page TSconfig is rootline-merged, so no single file reveals the effective value. `pageId` is required even for `type=user`, where it is ignored, so pass `0`.
 
 </details>
 
@@ -443,7 +443,7 @@ Listener ordering is resolved while the container is built, so the attributes ar
 
 ## `typo3-site`
 
-Configured sites: identifier, base URL, root page id, languages (id, locale, base path, title) and error handling. Also resolves a page id to its absolute frontend URL, which is what `typo3-render-page` needs.
+Configured sites: identifier, base URL, root page id, languages (id, locale, base path, title) and error handling. Also resolves a page id to its absolute frontend URL (`frontendUrl`, plus the `backendUrl` of the page in the list module), which is what `typo3-render-page` needs; `pageId=0` takes the root page of the first site. `identifier` limits the listing to one site.
 
 <details>
 <summary>Resolve a page id to a URL without rendering it</summary>
@@ -545,7 +545,7 @@ Three layers: `default` (TYPO3 core's own defaults), `settings.php` (`config/sys
 
 ## `typo3-service`
 
-Class, constructor argument types, and public/shared flags of one DI service — why is this implementation injected, is it shared or a fresh instance per use. Public services only: TYPO3 makes most services private by default (`_defaults: public: false` in `Configuration/Services.yaml`), and this tool can only reach what the container itself exposes. Constructor arguments are the *types* PHP declares, not the *values* TYPO3 resolved: a constructor-injected service and a scalar parameter both show only their declared type. No lazy/autowired/autoconfigured flags either. They are compiler-only metadata that no longer exists once the container has compiled, and getting them back would mean rebuilding a `ContainerBuilder` the way TYPO3's own cache warmup does, which needs several `@internal` core classes and nine synthetic bootstrap instances (`ClassLoader`, `ApplicationContext`, `cache.core`, …) this tool does not reconstruct.
+Class, constructor argument types and the `shared` flag of one DI service — why is this implementation injected, is it shared or a fresh instance per use. The id lookup has no `public` key, since only public services are reachable that way. Public services only: TYPO3 makes most services private by default (`_defaults: public: false` in `Configuration/Services.yaml`), and this tool can only reach what the container itself exposes. Constructor arguments are the *types* PHP declares, not the *values* TYPO3 resolved: a constructor-injected service and a scalar parameter both show only their declared type. No lazy/autowired/autoconfigured flags either. They are compiler-only metadata that no longer exists once the container has compiled, and getting them back would mean rebuilding a `ContainerBuilder` the way TYPO3's own cache warmup does, which needs several `@internal` core classes and nine synthetic bootstrap instances (`ClassLoader`, `ApplicationContext`, `cache.core`, …) this tool does not reconstruct.
 
 With `tag` instead of `id`, it lists every service carrying that DI tag, with its tag attributes and public flag, private services included. The compiled container keeps no tags, so this extension records them itself: a compiler pass (`ServiceTagMapPass`) runs while TYPO3 builds the container, before private services are inlined or removed, and the map is dumped into the cached container with everything else. The lookup reads that map and resolves no service, and it reflects the container as last built: flush caches after changing a `Services.yaml`.
 
@@ -690,7 +690,7 @@ Read-only. Never run wizards autonomously on someone's installation.
 
 ## `typo3-extension-scanner`
 
-Statically scan an extension — or all non-core extensions — against the core breaking/deprecation matchers. Returns a compact summary by default (matches grouped by message with strong/weak counts and the affected files, plus a per-origin rollup when scanning all); pass `mode=full` for individual matches with line content, and `ownOnly=true` to skip third-party (vendor) packages.
+Statically scan an extension — or all non-core extensions — against the core breaking/deprecation matchers. Returns a compact summary by default (matches grouped by message with strong/weak counts and the affected files, plus a per-origin rollup when scanning all); pass `mode=full` for individual matches with line content, and `ownOnly=true` to skip third-party (vendor) packages when scanning all extensions (ignored when an extension key is given).
 
 <details>
 <summary>Start an LTS jump here</summary>
@@ -713,7 +713,7 @@ Search the installed `typo3/cms-core` changelog (the Breaking, Deprecation, Feat
 
 ```bash
 vendor/bin/mate tools:call typo3-changelog-search --query=sys_file_reference
-vendor/bin/mate tools:call typo3-changelog-search --query=CType --type=breaking --version=13
+vendor/bin/mate tools:call typo3-changelog-search --query=CType --type=Breaking --version=13
 ```
 
 The scanner finds *that* an API breaks; this finds *how* to migrate it.
@@ -738,7 +738,7 @@ Render first, so runtime notices fire. Check `loggingEnabled`: when it is `false
 
 ## `typo3-render-page`
 
-Render a frontend page via an internal HTTP request (no external curl/Playwright) so runtime notices fire, and report the HTTP status plus the log entries written during that request. Requires a running webserver (e.g. DDEV). An explicit `--url` is only allowed for the installation's configured site hosts (SSRF guard) and the request is capped at 60s. Only entries written since the request started are read, and `logs._truncated: true` says that a log file was larger than its last megabyte and the cut may have dropped entries of the request.
+Render a frontend page via an internal HTTP request (no external curl/Playwright) so runtime notices fire, and report the HTTP status plus the log entries written during that request. Requires a running webserver (e.g. DDEV). An explicit `--url` is only allowed for the installation's configured site hosts (SSRF guard) and the request is capped at 60s. Redirects are not followed, so a 3xx is reported as the `status`; the answer also carries `durationMs`, `bytes` and, when the request failed, `requestError`. Only entries written since the request started are read, and `logs._truncated: true` says that a log file was larger than its last megabyte and the cut may have dropped entries of the request.
 
 <details>
 <summary>Make runtime notices fire</summary>
@@ -748,12 +748,12 @@ vendor/bin/mate tools:call typo3-render-page --pageId=1
 vendor/bin/mate tools:call typo3-render-page --url=https://example.ddev.site/ --language=1
 ```
 
-Requires a running webserver. An explicit `--url` is rejected unless its host matches a configured site base, and the request is capped at 60 seconds.
+Requires a running webserver. An explicit `--url` is rejected unless its origin (scheme, host and port) matches a configured site base, and the request is capped at 60 seconds.
 
 </details>
 
 ## Clusters that may have nothing to report yet
 
-All `typo3-*` tools are always callable — `mate`'s tool list is fixed at discovery time from the `#[MateTool]` attributes in this extension, nothing here changes it at runtime. Two clusters can still come back empty though: the profile-reading tools (`typo3-profiler-latest` / `-list` / `-search` / `-get` / `-compare` / `-triage`) until a profile exists or profiling is active, and the log search tools (`typo3-logs-search`, `typo3-logs-by-level`) until the log has entries — each answers with an honest `{"unsupported": true, "reason": "..."}` rather than an empty success.
+All `typo3-*` tools are always callable — `mate`'s tool list is fixed at discovery time from the `#[MateTool]` attributes in this extension, nothing here changes it at runtime. Two clusters can still have nothing to report though. `typo3-profiler-latest` and `-triage` answer `{"unsupported": true, "reason": "..."}` while no profile exists, and `-get` and `-compare` do so for an unknown token, whereas `-list` and `-search` answer `{"profiles": []}`. The log tools (`typo3-logs-search`, `-tail`, `-by-level`) answer a normal empty payload (`totalMatched: 0`, `entries: []`) and `typo3-last-error` answers `found: false`.
 
 `typo3-info` reports the current state under `toolClusters` (evaluated fresh on every call, from the filesystem) with a reason for each, so an assistant can check first instead of finding out via a wasted call.
