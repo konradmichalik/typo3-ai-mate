@@ -64,7 +64,7 @@ and prints a pass/fail summary (exit code non-zero if any fail):
 ddev mate-smoke 13
 #   ✔ typo3-tca
 #   …
-#   21 passed, 0 failed
+#   N passed, 0 failed
 ```
 
 A tool passes when the CLI exits cleanly **and** the payload is not an honest miss
