@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Support;
 
+use function strlen;
+
 /**
  * Redactor.
  *
@@ -21,10 +23,16 @@ namespace KonradMichalik\Typo3AiMate\Support;
 final class Redactor
 {
     /**
-     * Mask the value of a `key=value` / `key: value` pair whose key names a
-     * secret, keeping the key so the context stays readable.
+     * A key and its separator, any whitespace around it, so a value on the next
+     * line still counts. `::` is a static call in traces. Possessive, so linear.
      */
-    private const SECRET_KV = '/((?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential)["\']?\s*[:=]\s*["\']?(?:(?:Bearer|Basic)[ \t]+)?)([^\s"\'&,;]+)/i';
+    private const KEY = '/(?<![\w.\-])([\w.\-]++)["\']?\]?\s*+(?:=>|=|:(?!:))\s*+/i';
+
+    /**
+     * The value at the given offset (group 2). A quoted one runs to its closing
+     * quote, escapes included, or to the line end.
+     */
+    private const VALUE = '/\G(?:string\(\d++\)[ \t]++)?(["\'])?(?:(?:Bearer|Basic)[ \t]+)?((?(1)(?:\\\\.|(?!\1)[^\\\\\r\n])++|[^\s"\'&,;]++))/i';
 
     /**
      * The credential after an HTTP auth scheme, keeping the scheme. The token
@@ -55,12 +63,36 @@ final class Redactor
      */
     public static function redact(string $value): string
     {
-        $value = preg_replace(self::SECRET_KV, '$1[redacted]', $value) ?? $value;
+        $value = self::maskSecretValues($value);
         $value = preg_replace(self::BEARER, '$1[redacted]', $value) ?? $value;
         $value = preg_replace(self::BASIC, '$1[redacted]', $value) ?? $value;
         $value = preg_replace(self::URL_USERINFO, '$1[redacted]@', $value) ?? $value;
         $value = preg_replace(self::EMAIL, '[redacted-email]', $value) ?? $value;
 
         return preg_replace(self::IPV4, '[redacted-ip]', $value) ?? $value;
+    }
+
+    /**
+     * Mask the value of every pair whose key `KeyPolicy` flags, keeping key,
+     * quotes and auth scheme. A harmless key consumes only itself and its
+     * separator, so `url: https://host/?token=x` still reaches `token`.
+     */
+    private static function maskSecretValues(string $value): string
+    {
+        $masked = '';
+        $cursor = 0;
+        $offset = 0;
+        while (1 === preg_match(self::KEY, $value, $key, \PREG_OFFSET_CAPTURE, $offset)) {
+            $offset = $key[0][1] + strlen($key[0][0]);
+            if (!KeyPolicy::isSensitiveInText($key[1][0]) || 1 !== preg_match(self::VALUE, $value, $secret, \PREG_OFFSET_CAPTURE, $offset)) {
+                continue;
+            }
+
+            [$text, $start] = $secret[2];
+            $masked .= substr($value, $cursor, $start - $cursor).'[redacted]';
+            $cursor = $offset = $start + strlen($text);
+        }
+
+        return $masked.substr($value, $cursor);
     }
 }
