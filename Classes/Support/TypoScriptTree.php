@@ -17,11 +17,14 @@ use function array_key_exists;
 use function array_shift;
 use function array_slice;
 use function count;
+use function explode;
+use function in_array;
 use function is_array;
 use function is_scalar;
 use function mb_strlen;
 use function mb_substr;
 use function sprintf;
+use function str_contains;
 
 /**
  * TypoScriptTree.
@@ -38,6 +41,14 @@ final class TypoScriptTree
      * dump the branch it did not ask for.
      */
     private const SIBLING_LIMIT = 40;
+
+    private const MASK = '***';
+
+    /**
+     * Core objects that {@see KeyPolicy} flags by their "key" suffix, mapped to the parent name or
+     * object type they belong to. Only there, and only in object form, are they descended into.
+     */
+    private const STRUCTURAL_OBJECTS = ['key' => ['CASE', 'cache'], 'returnKey' => ['split'], 'layoutKey' => ['IMAGE']];
 
     /**
      * A shallow, top-level overview of a resolved tree: each key mapped to a
@@ -63,8 +74,9 @@ final class TypoScriptTree
     }
 
     /**
-     * Recursively mask scalar values whose key names a secret, so resolved
-     * credentials never reach the AI client. Array nodes are descended into.
+     * Recursively mask every value below a key that names a secret, so resolved
+     * credentials never reach the AI client. Whole objects are masked, since
+     * `apiKeys.production` or a stdWrap `password.value` has a harmless leaf name.
      *
      * @param array<mixed> $tree
      *
@@ -72,18 +84,7 @@ final class TypoScriptTree
      */
     public static function redactSecrets(array $tree): array
     {
-        $out = [];
-        foreach ($tree as $key => $value) {
-            if (is_array($value)) {
-                $out[$key] = self::redactSecrets($value);
-            } elseif (is_scalar($value) && KeyPolicy::isSensitive((string) $key)) {
-                $out[$key] = '***';
-            } else {
-                $out[$key] = $value;
-            }
-        }
-
-        return $out;
+        return self::redactNode($tree, null, null);
     }
 
     /**
@@ -125,6 +126,49 @@ final class TypoScriptTree
             'siblings' => array_slice($siblings, 0, self::SIBLING_LIMIT),
             '_hint' => self::missHint($path, $label, $resolvedUpTo, $walk['node'], count($siblings)),
         ];
+    }
+
+    /**
+     * @param array<mixed> $tree
+     *
+     * @return array<mixed>
+     */
+    private static function redactNode(array $tree, ?string $parentName, mixed $parentType): array
+    {
+        $out = [];
+        foreach ($tree as $key => $value) {
+            if (self::namesSecret((string) $key, $parentName, $parentType)) {
+                $out[$key] = self::MASK;
+            } elseif (is_array($value)) {
+                $name = rtrim((string) $key, '.');
+                $out[$key] = self::redactNode($value, $name, $tree[$name] ?? null);
+            } else {
+                $out[$key] = $value;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Checks each dot-separated segment, because flat keys such as constants
+     * (`plugin.tx_foo.licenseKey.production`) carry their parents in the name.
+     */
+    private static function namesSecret(string $key, ?string $parentName, mixed $parentType): bool
+    {
+        $segments = explode('.', $key);
+        $last = count($segments) - 1;
+        foreach ($segments as $index => $segment) {
+            $context = self::STRUCTURAL_OBJECTS[$segment] ?? [];
+            $structural = $index < $last && (in_array($parentName, $context, true) || in_array($parentType, $context, true));
+            if (!$structural && KeyPolicy::isSensitive($segment)) {
+                return true;
+            }
+            $parentName = $segment;
+            $parentType = null;
+        }
+
+        return str_contains(rtrim($key, '.'), '.') && KeyPolicy::isSensitive($key);
     }
 
     /**
@@ -221,6 +265,10 @@ final class TypoScriptTree
 
     private static function missHint(string $path, string $label, ?string $resolvedUpTo, mixed $node, int $siblingCount): string
     {
+        if (null !== $resolvedUpTo && self::MASK === $node) {
+            return sprintf('"%s" is masked: "%s" names a secret, so nothing below it is shown.', $path, $resolvedUpTo);
+        }
+
         if (null !== $resolvedUpTo && !is_array($node)) {
             return sprintf('"%s" does not exist in the %s: "%s" is a value, not a branch.', $path, $label, $resolvedUpTo);
         }
