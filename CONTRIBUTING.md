@@ -105,6 +105,7 @@ composer cgl install
 composer cgl lint
 composer cgl sca
 composer cgl migration
+composer cgl analyze
 ```
 
 ## Pull requests
