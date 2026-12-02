@@ -107,6 +107,42 @@ final class LogsCommandTest extends TestCase
     }
 
     #[Test]
+    public function readFileReplacesInvalidUtf8BytesInEveryLine(): void
+    {
+        $file = Environment::getVarPath().'/log/typo3_invalid.log';
+        LogFixtures::write($file, [
+            "Mon, 15 Jun 2026 16:16:25 +0200 [ERROR] request=\"abc\" component=\"TYPO3.CMS.Core\": Caf\xE9 broke",
+            "#0 /trace/caf\xE9.php",
+        ]);
+
+        $entries = (new LogFileReader())->read($file)['entries'];
+
+        self::assertCount(1, $entries);
+        self::assertSame('Caf? broke', $entries[0]['message']);
+        self::assertSame("#0 /trace/caf?.php\n", $entries[0]['trace']);
+    }
+
+    #[Test]
+    public function executeReturnsAndRedactsAnEntryWithInvalidUtf8(): void
+    {
+        LogFixtures::write(Environment::getVarPath().'/log/typo3_test.log', [
+            "Mon, 15 Jun 2026 16:16:25 +0200 [ERROR] request=\"abc\" component=\"TYPO3.CMS.Core\": Login of jane@example.com failed: caf\xE9",
+        ]);
+
+        $tester = new CommandTester($this->command);
+        $tester->execute(['--format' => 'full']);
+
+        $result = json_decode($tester->getDisplay(), true);
+        self::assertIsArray($result);
+        $entries = $result['entries'];
+        self::assertIsArray($entries);
+        self::assertCount(1, $entries);
+        $first = $entries[0];
+        self::assertIsArray($first);
+        self::assertSame('Login of [redacted-email] failed: caf?', $first['message']);
+    }
+
+    #[Test]
     public function readFileReturnsEmptyForUnreadableFile(): void
     {
         self::assertSame([], (new LogFileReader())->read('/does/not/exist.log')['entries']);
