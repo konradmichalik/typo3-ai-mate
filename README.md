@@ -22,11 +22,11 @@ This _dev-only_ extension hands the assistant that already-resolved state instea
 > This package is in early development stage and may change significantly in the future. I am working steadily to release a stable version as soon as possible.
 
 > [!IMPORTANT]
-> This package is **disabled in the Production application context** (`Environment::getContext()->isProduction()`). Development, including sub-contexts like `Development/DDEV`, and Testing are allowed. Tool calls see the `TYPO3_CONTEXT` of the Mate process. When it is not set there, they assume `Development`, unlike TYPO3 itself, which assumes `Production`. See [application context](docs/how-it-works.md#application-context).
+> This package is **disabled in the Production application context** (`Environment::getContext()->isProduction()`) for every tool that shells out to the console and for direct console calls. The 11 profiler tools and the profiler resources do not pass this gate. Development, including sub-contexts like `Development/DDEV`, and Testing are allowed. Tool calls see the `TYPO3_CONTEXT` of the Mate process. When it is not set there, they assume `Development`, unlike TYPO3 itself, which assumes `Production`. See [application context](docs/how-it-works.md#application-context).
 
 ## ✨ Features
 
-- **43 diagnostic tools** over the resolved runtime state: TCA, page composition, records, TypoScript, TSconfig, Fluid resolution, PSR-15 and PSR-14 chains, logs, per-request profiles, DI services and more. All but three are [read-only](docs/security.md#read-only-by-default). See the [tool reference](docs/tools.md).
+- **45 diagnostic tools** over the resolved runtime state: TCA, page composition, records, TypoScript, TSconfig, Fluid resolution, PSR-15 and PSR-14 chains, logs, per-request profiles, DI services and more. All but three are [read-only](docs/security.md#read-only-by-default). See the [tool reference](docs/tools.md).
 - **Answers, not empty structures.** A miss reports `registered: false` or `unsupported` with a reason, so an assistant stops instead of retrying with different arguments.
 - **Prompt-injection aware.** Output captured from the installation arrives wrapped as [untrusted data](docs/security.md#untrusted-data), never as instructions.
 - **Diagnose without booting TYPO3 twice.** The tools shell out to the installation's own console, so they report what it actually computed. See [how it works](docs/how-it-works.md).

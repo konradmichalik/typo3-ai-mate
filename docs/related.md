@@ -7,7 +7,7 @@ Several projects connect AI assistants to TYPO3, and they answer different quest
 
 | Project | Answers | Writes | Intended for |
 | --- | --- | --- | --- |
-| **`konradmichalik/typo3-ai-mate`** (this one) | The resolved runtime state of *your* installation: merged TCA, resolved TypoScript, PSR-15 order, logs, request profiles | No, except a time-boxed profiler toggle | Refused in Production, dev dependency |
+| **`konradmichalik/typo3-ai-mate`** (this one) | The resolved runtime state of *your* installation: merged TCA, resolved TypoScript, PSR-15 order, logs, request profiles | No, except a time-boxed profiler toggle and the cache and log side effects of `typo3-render-page` | Console commands refused in Production (the profiler tools are not gated), dev dependency |
 | [`TYPO3/dev-companion`](https://github.com/TYPO3/dev-companion) | Curated, version-bound TYPO3 knowledge for 12.4, 13.4, 14.3 and main, task workflows as Agent Skills, and lookups into the installation it starts in (configuration, DI services, TCA-derived schema, records, icons, labels, FlexForms, backend modules, what an extension registers) | No, nothing is written into the installation | Coding agents implementing and reviewing TYPO3 work |
 | [`froemken/changelog-mcp`](https://github.com/froemken/changelog-mcp) | The TYPO3 core changelogs, imported into the database and served as Markdown | No | Local LLMs and air-gapped setups without TYPO3 training data |
 | [`hauptsacheNet/typo3-mcp-server`](https://github.com/hauptsacheNet/typo3-mcp-server) | Content operations: create, edit and translate | Yes, gated behind workspaces for review before publish | Editorial work with a human in the loop |
@@ -20,7 +20,7 @@ Several projects connect AI assistants to TYPO3, and they answer different quest
 
 **Reading or writing?** `dev-companion`, `changelog-mcp` and this extension read. The others write, and they differ sharply in how much they ask first: `hauptsacheNet` routes changes through workspaces so someone reviews before publish, while `marekskopal` states plainly that direct, immediately-effective operation is the primary mode and workspaces the fallback. `ns_t3af` is the broadest of them and also manages which LLM providers the backend talks to. Pick according to how much autonomy you are willing to hand over, not according to which has more tools.
 
-**This extension deliberately writes no content.** Its only write is the profiling toggle (`typo3-profiler-start`/`-stop`), a time-boxed dev switch that touches no records. If you want an assistant to edit your site, one of the writing projects is the right tool, and this one can still sit next to it to diagnose what came out.
+**This extension deliberately writes no content.** Its only writes are the profiling toggle (`typo3-profiler-start`/`-stop`), a time-boxed dev switch that touches no records, and the side effects of `typo3-render-page`, which issues a real internal HTTP request that fills caches and logs. If you want an assistant to edit your site, one of the writing projects is the right tool, and this one can still sit next to it to diagnose what came out.
 
 ## Other ai-mate bridges
 
