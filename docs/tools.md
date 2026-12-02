@@ -134,7 +134,7 @@ vendor/bin/mate tools:call typo3-page --url=/products/widget
 
 ## `typo3-records`
 
-Read-only record query for any table (structured, parameterised — equality filters via `uid`/`pid`/`filter`, never raw SQL). Returns compact rows (uid, pid, label/type, enable columns, timestamps; long text truncated) each with a `_flags` list (hidden/deleted/timed/fe_group). No restrictions by default so hidden/deleted rows are visible — the answer to "why is this record not showing?". Pass `fields` for specific columns, `mode=full` for all columns, `respectEnableFields=true` for the frontend view. Sensitive columns (passwords and `password`-type TCA fields) are always redacted, as are the personal-data columns, `mfa` and `uc` of `be_users`/`fe_users`, the `sys_log` columns `userid`, `IP`, `workspace`, `log_data` and `data`, and the payload columns of `tx_scheduler_task`, matching what `typo3-syslog` and `typo3-scheduler` withhold. Any embedded emails, IPv4 addresses or secrets in text values are redacted too.
+Read-only record query for any table (structured, parameterised — equality filters via `uid`/`pid`/`filter`, never raw SQL). Returns compact rows (uid, pid, label/type, enable columns, timestamps; long text truncated) each with a `_flags` list (hidden/deleted/timed/fe_group). No restrictions by default so hidden/deleted rows are visible — the answer to "why is this record not showing?". Pass `fields` for specific columns, `mode=full` for all columns, `respectEnableFields=true` for the frontend view. Sensitive columns (passwords and `password`-type TCA fields) are always redacted, as are the personal-data columns, `mfa` and `uc` of `be_users`/`fe_users` (plus the v14 `be_users.user_settings`), `sys_history.history_data`, `userid` and `originaluserid`, `sys_file_storage.configuration`, `sys_registry.entry_value`, and, matching what `typo3-syslog` and `typo3-scheduler` withhold, the `sys_log` columns `userid`, `IP`, `workspace`, `log_data` and `data` and the payload columns of `tx_scheduler_task`. Any embedded emails, IPv4 addresses or secrets in text values are redacted too.
 
 <details>
 <summary>Answer "why is this record not showing?"</summary>
@@ -167,7 +167,7 @@ vendor/bin/mate tools:call typo3-last-error --full=true
 
 ## `typo3-logs-search` / `-tail` / `-by-level`
 
-Search, tail or filter the TYPO3 logs. Returns a compact summary (distinct messages with occurrence counts and `lastSeen`, no stack traces) by default; pass `mode=full` for individual entries with truncated traces, and `since` (e.g. `1h`, `2d`) to scope to recent entries. Emails, IPv4 addresses and secrets embedded in messages/traces are redacted before output. Only the last megabyte of each log file is read, so a huge dev log stays cheap; `_truncated: true` says that a file was larger and older lines were not read.
+Search, tail or filter the TYPO3 logs. Returns a compact summary (distinct messages with occurrence counts and `lastSeen`, no stack traces) by default; pass `mode=full` for individual entries with truncated traces, and `since` (e.g. `1h`, `2d`) to scope to recent entries. Emails, IPv4 addresses and secrets embedded in messages/traces are redacted before output. Only the last megabyte of each log file is read, so a huge dev log stays cheap; `_truncated: true` says that a file was larger and older lines were not read (with `since`, only when those lines may fall into the window).
 
 <details>
 <summary>Find an exception and tie it to its request</summary>
@@ -238,7 +238,7 @@ A TCA field with no matching column is the usual cause. `typo3-tca` is the seman
 
 ## `typo3-flexform`
 
-Reconcile a record's stored FlexForm against the data structure currently valid for it, resolved through `FlexFormTools` from the record's own pointer field. Reports `orphaned` values (stored but no longer declared, so silently ignored at runtime — what a renamed field looks like) and `missing` fields (declared but not stored, so the default applies). A record without a FlexForm answers `hasFlexForm: false` rather than an empty structure.
+Reconcile a record's stored FlexForm against the data structure currently valid for it, resolved through `FlexFormTools` from the record's own pointer field. Reports `orphaned` values (stored but no longer declared, so silently ignored at runtime — what a renamed field looks like) and `missing` fields (declared but not stored, so the default applies). A record without a FlexForm answers `hasFlexForm: false` rather than an empty structure. Values of a column that `typo3-records` withholds, such as `sys_file_storage.configuration`, come back as `***` with their field names kept.
 
 <details>
 <summary>Explain a plugin setting that stopped working</summary>
@@ -738,7 +738,7 @@ Render first, so runtime notices fire. Check `loggingEnabled`: when it is `false
 
 ## `typo3-render-page`
 
-Render a frontend page via an internal HTTP request (no external curl/Playwright) so runtime notices fire, and report the HTTP status plus the log entries written during that request. Requires a running webserver (e.g. DDEV). An explicit `--url` is only allowed for the installation's configured site hosts (SSRF guard) and the request is capped at 60s. Only entries written since the request started are read, and `logs._truncated: true` says that a log file was larger than its last megabyte.
+Render a frontend page via an internal HTTP request (no external curl/Playwright) so runtime notices fire, and report the HTTP status plus the log entries written during that request. Requires a running webserver (e.g. DDEV). An explicit `--url` is only allowed for the installation's configured site hosts (SSRF guard) and the request is capped at 60s. Only entries written since the request started are read, and `logs._truncated: true` says that a log file was larger than its last megabyte and the cut may have dropped entries of the request.
 
 <details>
 <summary>Make runtime notices fire</summary>

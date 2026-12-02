@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1f7db95702dbeff47335252d8efbfb0c",
+    "content-hash": "bb2f39265dcaea4dbc37eb2a0cd76de0",
     "packages": [],
     "packages-dev": [
         {
@@ -1795,27 +1795,34 @@
         },
         {
             "name": "konradmichalik/phpstan-typo3-dead-code",
-            "version": "0.1.1",
+            "version": "0.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/konradmichalik/phpstan-typo3-dead-code.git",
-                "reference": "2690dbf106af40bb2ade38756aad56725b8f6248"
+                "reference": "98e1952a212aed90f18fe722bc5d4759236146d0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/konradmichalik/phpstan-typo3-dead-code/zipball/2690dbf106af40bb2ade38756aad56725b8f6248",
-                "reference": "2690dbf106af40bb2ade38756aad56725b8f6248",
+                "url": "https://api.github.com/repos/konradmichalik/phpstan-typo3-dead-code/zipball/98e1952a212aed90f18fe722bc5d4759236146d0",
+                "reference": "98e1952a212aed90f18fe722bc5d4759236146d0",
                 "shasum": ""
             },
             "require": {
                 "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
                 "phpstan/phpstan": "^2.1.41",
-                "shipmonk/dead-code-detector": "^1.4"
+                "shipmonk/dead-code-detector": "^1.4",
+                "symfony/yaml": "^6.4 || ^7.0 || ^8.0"
+            },
+            "conflict": {
+                "typo3/class-alias-loader": "<1.2.1"
             },
             "require-dev": {
                 "armin/editorconfig-cli": "^2.0",
                 "ergebnis/composer-normalize": "^2.44",
-                "phpunit/phpunit": "^11.5 || ^12.0"
+                "konradmichalik/php-cs-fixer-preset": "^0.4.0",
+                "phpstan/phpstan-phpunit": "^2.1",
+                "phpunit/phpunit": "^11.5 || ^12.0",
+                "rector/rector": "^2.9"
             },
             "type": "phpstan-extension",
             "extra": {
@@ -1842,11 +1849,20 @@
                 }
             ],
             "description": "TYPO3 entry points for shipmonk/dead-code-detector: DI constructors, route targets and TypoScript userFunc",
+            "keywords": [
+                "PHPStan",
+                "dead-code",
+                "php",
+                "phpstan-extension",
+                "static-analysis",
+                "typo3"
+            ],
             "support": {
                 "issues": "https://github.com/konradmichalik/phpstan-typo3-dead-code/issues",
-                "source": "https://github.com/konradmichalik/phpstan-typo3-dead-code/tree/0.1.1"
+                "source": "https://github.com/konradmichalik/phpstan-typo3-dead-code/tree/0.3.1"
             },
-            "time": "2026-11-24T20:31:40+00:00"
+            "time": "2026-11-30T10:04:45+00:00",
+            "published-time": "2026-11-30T10:06:16+00:00"
         },
         {
             "name": "konradmichalik/phpstan-typo3-preset",
@@ -4024,7 +4040,8 @@
                 "issues": "https://github.com/shipmonk-rnd/dead-code-detector/issues",
                 "source": "https://github.com/shipmonk-rnd/dead-code-detector/tree/1.4.2"
             },
-            "time": "2026-09-18T07:50:08+00:00"
+            "time": "2026-09-18T07:50:08+00:00",
+            "published-time": "2026-09-21T13:58:14+00:00"
         },
         {
             "name": "spaze/phpstan-disallowed-calls",
@@ -6666,6 +6683,83 @@
             ],
             "time": "2026-08-23T10:03:40+00:00",
             "published-time": "2026-08-30T21:38:40+00:00"
+        },
+        {
+            "name": "symfony/yaml",
+            "version": "v7.4.25",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/yaml.git",
+                "reference": "539dd469c25466d7225d6cadac1795201c9cf454"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/yaml/zipball/539dd469c25466d7225d6cadac1795201c9cf454",
+                "reference": "539dd469c25466d7225d6cadac1795201c9cf454",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.2",
+                "symfony/deprecation-contracts": "^2.5|^3",
+                "symfony/polyfill-ctype": "^1.8"
+            },
+            "conflict": {
+                "symfony/console": "<6.4"
+            },
+            "require-dev": {
+                "symfony/console": "^6.4|^7.0|^8.0"
+            },
+            "bin": [
+                "Resources/bin/yaml-lint"
+            ],
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Symfony\\Component\\Yaml\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Fabien Potencier",
+                    "email": "fabien@symfony.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Loads and dumps YAML files",
+            "homepage": "https://symfony.com",
+            "support": {
+                "source": "https://github.com/symfony/yaml/tree/v7.4.25"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-11-27T13:07:44+00:00",
+            "published-time": "2026-11-27T14:41:42+00:00"
         },
         {
             "name": "tomasvotruba/cognitive-complexity",

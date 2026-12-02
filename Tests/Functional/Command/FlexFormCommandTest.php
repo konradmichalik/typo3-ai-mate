@@ -320,6 +320,28 @@ final class FlexFormCommandTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function withholdsTheValuesOfAFileStorageDriverConfiguration(): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('sys_file_storage')->insert('sys_file_storage', [
+            'uid' => 1,
+            'name' => 'Remote',
+            'driver' => 'Local',
+            'configuration' => '<T3FlexForms><data><sheet index="sDEF"><language index="lDEF">'
+                .'<field index="basePath"><value index="vDEF">fixture-base-path/</value></field>'
+                .'<field index="secretAccessKey"><value index="vDEF">fixture-storage-secret</value></field>'
+                .'</language></sheet></data></T3FlexForms>',
+        ]);
+
+        [$exitCode, $result] = $this->runCommand(['table' => 'sys_file_storage', 'uid' => '1']);
+
+        self::assertSame(0, $exitCode);
+        self::assertTrue($result['dataStructureResolved']);
+        self::assertSame('***', ((array) $result['matched'])['sDEF/basePath']);
+        self::assertSame('***', ((array) $result['orphaned'])['sDEF/secretAccessKey']);
+        self::assertStringNotContainsString('fixture-', json_encode($result, \JSON_THROW_ON_ERROR));
+    }
+
+    #[Test]
     public function refusesSessionStorage(): void
     {
         [$exitCode, $result] = $this->runCommand(['table' => 'be_sessions', 'uid' => '1']);

@@ -213,6 +213,39 @@ final class RecordSchemaTest extends TestCase
     }
 
     #[Test]
+    public function redactColumnsWithholdsTheBackendUserProfileSettings(): void
+    {
+        self::assertSame(['user_settings'], RecordSchema::redactColumns([], 'be_users', ['uid', 'username', 'user_settings']));
+    }
+
+    #[Test]
+    public function redactColumnsWithholdsTheHistoryDataAndAuthorOfEveryEdit(): void
+    {
+        self::assertSame(
+            ['userid', 'originaluserid', 'history_data'],
+            RecordSchema::redactColumns([], 'sys_history', ['uid', 'tstamp', 'userid', 'originaluserid', 'tablename', 'recuid', 'history_data']),
+        );
+    }
+
+    #[Test]
+    public function redactColumnsWithholdsTheFileStorageDriverConfiguration(): void
+    {
+        self::assertSame(
+            ['configuration'],
+            RecordSchema::redactColumns([], 'sys_file_storage', ['uid', 'name', 'driver', 'configuration']),
+        );
+    }
+
+    #[Test]
+    public function redactColumnsWithholdsTheRegistryValues(): void
+    {
+        self::assertSame(
+            ['entry_value'],
+            RecordSchema::redactColumns([], 'sys_registry', ['uid', 'entry_namespace', 'entry_value']),
+        );
+    }
+
+    #[Test]
     public function withheldColumnsMatchTableAndColumnCaseInsensitively(): void
     {
         self::assertSame(['IP', 'USERID'], RecordSchema::redactColumns([], 'SYS_LOG', ['uid', 'IP', 'USERID']));
@@ -242,6 +275,8 @@ final class RecordSchemaTest extends TestCase
         );
         self::assertStringContainsString('typo3-scheduler', (string) RecordSchema::withheldHint('tx_scheduler_task', ['uid', 'parameters']));
         self::assertSame('Withheld and shown as ***: mfa, uc.', RecordSchema::withheldHint('be_users', ['uid', 'mfa', 'uc']));
+        self::assertSame('Withheld and shown as ***: history_data.', RecordSchema::withheldHint('sys_history', ['uid', 'history_data']));
+        self::assertSame('Withheld and shown as ***: configuration.', RecordSchema::withheldHint('sys_file_storage', ['uid', 'configuration']));
         self::assertNull(RecordSchema::withheldHint('tt_content', ['uid', 'userid']));
     }
 

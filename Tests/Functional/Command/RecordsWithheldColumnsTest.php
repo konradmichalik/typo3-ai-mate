@@ -26,7 +26,8 @@ use function json_encode;
  * RecordsWithheldColumnsTest.
  *
  * `typo3-records` must not return what `typo3-syslog` and `typo3-scheduler`
- * withhold, nor `mfa` and `uc` of the user tables.
+ * withhold, nor `mfa` and `uc` of the user tables, the edited values of
+ * `sys_history` or a file storage's driver configuration.
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  * @license GPL-2.0-or-later
@@ -120,6 +121,49 @@ final class RecordsWithheldColumnsTest extends FunctionalTestCase
         $output = json_encode($result, \JSON_THROW_ON_ERROR);
         self::assertStringNotContainsString('fixture-mfa-secret', $output);
         self::assertStringNotContainsString('fixture-uc-1', $output);
+    }
+
+    #[Test]
+    public function historyWithholdsTheEditedValues(): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('sys_history')->insert('sys_history', [
+            'uid' => 1,
+            'tstamp' => time(),
+            'actiontype' => 2,
+            'tablename' => 'fe_users',
+            'recuid' => 1,
+            'userid' => 4711,
+            'history_data' => '{"oldRecord":{"password":"fixture-history-hash"}}',
+        ]);
+
+        [$exitCode, $result] = $this->runCommand(['table' => 'sys_history', '--format' => 'full']);
+
+        self::assertSame(0, $exitCode);
+        self::assertSame('fe_users', $result['rows'][0]['tablename']);
+        self::assertSame('***', $result['rows'][0]['history_data']);
+        self::assertSame('***', $result['rows'][0]['userid']);
+        $output = json_encode($result, \JSON_THROW_ON_ERROR);
+        self::assertStringNotContainsString('fixture-history', $output);
+        self::assertStringNotContainsString('4711', $output);
+        self::assertStringContainsString('history_data', (string) $result['_hint']);
+    }
+
+    #[Test]
+    public function fileStorageWithholdsTheDriverConfiguration(): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('sys_file_storage')->insert('sys_file_storage', [
+            'uid' => 1,
+            'name' => 'Remote',
+            'driver' => 'Local',
+            'configuration' => '<T3FlexForms><data><field index="secret"><value>fixture-storage-secret</value></field></data></T3FlexForms>',
+        ]);
+
+        [$exitCode, $result] = $this->runCommand(['table' => 'sys_file_storage', '--uid' => '1', '--fields' => 'uid,name,configuration']);
+
+        self::assertSame(0, $exitCode);
+        self::assertSame('Remote', $result['rows'][0]['name']);
+        self::assertSame('***', $result['rows'][0]['configuration']);
+        self::assertStringNotContainsString('fixture-storage-secret', json_encode($result, \JSON_THROW_ON_ERROR));
     }
 
     private function isV14(): bool
