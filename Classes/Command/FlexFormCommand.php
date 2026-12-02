@@ -196,14 +196,16 @@ final class FlexFormCommand extends AbstractJsonCommand
             );
         }
 
+        $withheld = [] !== RecordSchema::redactColumns([], $table, [$field]);
+
         return $answer + [
             'dataStructureResolved' => true,
             'dataStructureIdentifier' => $identifier,
             'orphanedCount' => count($diff['orphaned']),
             'missingCount' => count($diff['missing']),
-            'orphaned' => $this->presentValues($diff['orphaned']),
+            'orphaned' => $this->presentValues($diff['orphaned'], $withheld),
             'missing' => $diff['missing'],
-            'matched' => $this->presentValues($diff['matched']),
+            'matched' => $this->presentValues($diff['matched'], $withheld),
             '_hint' => $hint,
         ];
     }
@@ -231,13 +233,14 @@ final class FlexFormCommand extends AbstractJsonCommand
      * Stored values are user content: cap them and strip credentials, emails and
      * IPs the same way log output is treated. A section or container stores its
      * items as a nested array, which neither the cap nor the redaction reaches,
-     * so its contents are named rather than emitted.
+     * so its contents are named rather than emitted. A column `typo3-records`
+     * withholds keeps only its field names, the values come back as `***`.
      *
      * @param array<string, mixed> $values
      *
      * @return array<string, mixed>
      */
-    private function presentValues(array $values): array
+    private function presentValues(array $values, bool $withheld): array
     {
         $presented = [];
         foreach ($values as $key => $value) {
@@ -247,9 +250,9 @@ final class FlexFormCommand extends AbstractJsonCommand
                 continue;
             }
 
-            $presented[$key] = is_string($value)
+            $presented[$key] = $withheld ? '***' : (is_string($value)
                 ? Redactor::redact(RecordTrimmer::truncate($value, self::VALUE_LIMIT))
-                : $value;
+                : $value);
         }
 
         return $presented;
