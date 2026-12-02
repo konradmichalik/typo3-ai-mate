@@ -199,6 +199,24 @@ final class LogsCommandTest extends TestCase
     }
 
     #[Test]
+    public function readEntriesKeepsAFileWhoseMtimeLagsSlightlyBehindTheBound(): void
+    {
+        // The bound comes from the TYPO3 clock, the mtime from the filesystem. A
+        // file written after the bound can carry an mtime just before it (host and
+        // container clock skew), and its entries must still be read.
+        $boundary = time();
+        $file = Environment::getVarPath().'/log/typo3_skewed.log';
+        LogFixtures::write($file, [
+            date('D, d M Y H:i:s O', $boundary + 5).' [ERROR] request="skew" component="TYPO3.CMS.Core": Written during the render',
+        ]);
+        touch($file, $boundary - 120);
+
+        $messages = array_column($this->command->readEntries($boundary)['entries'], 'message');
+
+        self::assertContains('Written during the render', $messages);
+    }
+
+    #[Test]
     public function readEntriesParsesEveryLogFileInVarLog(): void
     {
         LogFixtures::write(Environment::getVarPath().'/log/typo3_test.log', [
