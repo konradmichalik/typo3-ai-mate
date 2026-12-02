@@ -298,18 +298,6 @@ Take the two tokens from `typo3-profiler-search --urlContains=…` before and af
       },
       "…"
     ],
-    "cache": {
-      "a": {
-        "hit": true,
-        "cacheable": true
-      },
-      "b": {
-        "hit": true,
-        "cacheable": true
-      },
-      "disabled_reasons_added": [],
-      "disabled_reasons_removed": []
-    },
     "contributors": {
       "duplicate_queries": [
         {
