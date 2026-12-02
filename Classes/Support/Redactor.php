@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3AiMate\Support;
 
+use function strlen;
+
 /**
  * Redactor.
  *
@@ -21,10 +23,15 @@ namespace KonradMichalik\Typo3AiMate\Support;
 final class Redactor
 {
     /**
-     * Mask the value of a `key=value` / `key: value` pair whose key names a
-     * secret, keeping the key so the context stays readable.
+     * Any `key: value` pair: the key (group 1, optionally quoted or in print_r
+     * brackets), a separator `:`, `=` or `=>` (`::` and `==` are code), and in a
+     * lookahead the value (group 3) after an optional quote and auth scheme. A
+     * quoted value runs to its closing quote or the line end. Only key and
+     * separator are consumed, so a pair inside the value of a harmless key
+     * (`https://host/?token=x`) is still found. Possessive, so it stays linear.
      */
-    private const SECRET_KV = '/((?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?token|refresh[_-]?token|authorization|credential)["\']?\s*[:=]\s*["\']?(?:(?:Bearer|Basic)[ \t]+)?)([^\s"\'&,;]+)/i';
+    private const KEY_VALUE = '/(?<![\w.\-])([\w.\-]++)["\'\]]?[ \t]*+(?:=>|=(?!=)|:(?!:))[ \t]*+'
+        .'(?=(["\'])?(?:(?:Bearer|Basic)[ \t]+)?((?(2)(?:(?!\2)[^\r\n])++|[^\s"\'&,;]++)))/i';
 
     /**
      * The credential after an HTTP auth scheme, keeping the scheme. The token
@@ -55,12 +62,38 @@ final class Redactor
      */
     public static function redact(string $value): string
     {
-        $value = preg_replace(self::SECRET_KV, '$1[redacted]', $value) ?? $value;
+        $value = self::maskSecretValues($value);
         $value = preg_replace(self::BEARER, '$1[redacted]', $value) ?? $value;
         $value = preg_replace(self::BASIC, '$1[redacted]', $value) ?? $value;
         $value = preg_replace(self::URL_USERINFO, '$1[redacted]@', $value) ?? $value;
         $value = preg_replace(self::EMAIL, '[redacted-email]', $value) ?? $value;
 
         return preg_replace(self::IPV4, '[redacted-ip]', $value) ?? $value;
+    }
+
+    /**
+     * Mask the value of every pair whose key `KeyPolicy` flags, keeping key,
+     * quotes and auth scheme so the context stays readable.
+     */
+    private static function maskSecretValues(string $value): string
+    {
+        if (false === preg_match_all(self::KEY_VALUE, $value, $matches, \PREG_SET_ORDER | \PREG_OFFSET_CAPTURE)) {
+            return $value;
+        }
+
+        $masked = '';
+        $cursor = 0;
+        foreach ($matches as $match) {
+            [$key, $keyOffset] = $match[1];
+            [$secret, $secretOffset] = $match[3];
+            if ($keyOffset < $cursor || !KeyPolicy::isSensitiveInText($key)) {
+                continue;
+            }
+
+            $masked .= substr($value, $cursor, $secretOffset - $cursor).'[redacted]';
+            $cursor = $secretOffset + strlen($secret);
+        }
+
+        return $masked.substr($value, $cursor);
     }
 }

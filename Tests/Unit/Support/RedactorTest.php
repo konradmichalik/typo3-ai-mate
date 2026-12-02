@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3AiMate\Tests\Unit\Support;
 
 use KonradMichalik\Typo3AiMate\Support\Redactor;
-use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\{DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -49,6 +49,73 @@ final class RedactorTest extends TestCase
         self::assertSame('password=[redacted]', Redactor::redact('password=hunter2'));
         self::assertSame('api_key: [redacted]', Redactor::redact('api_key: abc123def'));
         self::assertStringContainsString('access_token=[redacted]', Redactor::redact('access_token=eyJhbGciOi&next=1'));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function secretKeyShapes(): iterable
+    {
+        yield 'colon, fragment inside the key' => ['smtp_pass: hunter2', 'smtp_pass: [redacted]'];
+        yield 'env style' => ['DB_PASS=hunter2', 'DB_PASS=[redacted]'];
+        yield 'var_export' => ["'password' => 'hunter2'", "'password' => '[redacted]'"];
+        yield 'print_r' => ['[password] => hunter2', '[password] => [redacted]'];
+        yield 'json, quoted value with a space' => ['{"smtpPassword":"hunter 2"}', '{"smtpPassword":"[redacted]"}'];
+        yield 'quoted value with the other quote inside' => ['secret = "it\'s"', 'secret = "[redacted]"'];
+        yield 'suffix key' => ['licenseKey=abc123', 'licenseKey=[redacted]'];
+        yield 'suffix dsn' => ['sentry.dsn: abc123', 'sentry.dsn: [redacted]'];
+        yield 'separated fragment' => ['auth-code=123456', 'auth-code=[redacted]'];
+        yield 'typoscript' => ['plugin.tx_foo.settings.encryptionKey = abc123', 'plugin.tx_foo.settings.encryptionKey = [redacted]'];
+        yield 'query string' => ['GET /api?client_secret=abc&page=2', 'GET /api?client_secret=[redacted]&page=2'];
+        yield 'pair inside the value of a harmless key' => ['url: https://example.com/?token=abc123', 'url: https://example.com/?token=[redacted]'];
+        yield 'unterminated quote runs to the line end' => ["password: \"abc def\nnext", "password: \"[redacted]\nnext"];
+    }
+
+    #[Test]
+    #[DataProvider('secretKeyShapes')]
+    public function redactsSecretKeyShapesKnownToKeyPolicy(string $input, string $expected): void
+    {
+        self::assertSame($expected, Redactor::redact($input));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function proseWithKeyWords(): iterable
+    {
+        yield 'bare key with colon' => ['cache key: pages_123'];
+        yield 'bare key in prose' => ['the key is missing'];
+        yield 'bare dsn' => ['dsn: see the manual'];
+        yield 'array key without separator' => ['Undefined array key "password" in Foo.php line 42'];
+        yield 'mysql duplicate key' => ["Duplicate entry '1' for key 'PRIMARY'"];
+        yield 'static call' => ['#0 Foo\TokenValidator::validate()'];
+        yield 'comparison' => ['if ($token === null) or $token == 1'];
+        yield 'secret word without separator' => ['The secret token expired'];
+    }
+
+    #[Test]
+    #[DataProvider('proseWithKeyWords')]
+    public function leavesProseWithKeyWordsUntouched(string $text): void
+    {
+        self::assertSame($text, Redactor::redact($text));
+    }
+
+    #[Test]
+    public function staysLinearOnLongPathologicalInput(): void
+    {
+        $inputs = [
+            str_repeat('password', 200000).' password=hunter2',
+            str_repeat('a', 400000).'key x password=hunter2',
+            str_repeat('pass_', 100000).' password=hunter2',
+            str_repeat('password: ', 50000).'"'.str_repeat('x', 200000).' password=hunter2',
+        ];
+
+        $start = microtime(true);
+        foreach ($inputs as $input) {
+            self::assertStringNotContainsString('hunter2', Redactor::redact($input));
+        }
+
+        self::assertLessThan(2.0, microtime(true) - $start);
     }
 
     #[Test]
