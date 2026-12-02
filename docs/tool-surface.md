@@ -4,21 +4,21 @@ Why the tool count is what it is, and what it costs a session. Kept because the 
 
 Growth of the tool surface was measured, not estimated, when the question first came up (issue #71): the tool definitions (attribute description, docblocks, parameter signatures) plus `INSTRUCTIONS.md` landed at roughly 6,000–8,000 tokens per session, near four percent of a 200k context window. `typo3-records` and `typo3-logs-search` were the two heaviest single definitions before a trim removed sentences that only restated what their own parameter docblocks already said — the client receives both, so repeating it in the top-level description was pure overhead, not extra information. That measurement predates the migration to ai-mate v0.13's native `#[MateTool]` attribute, which dropped `outputSchema`/`annotations` entirely (no home for them anymore). It has since been re-measured, see below.
 
-**Re-measured on ai-mate v0.15 (December 2026), superseding the v0.13 numbers below.** The loading table is re-measured at 45 tools; the `tools:call` format table below was measured on v0.14 and needs a booted TYPO3, so it is unchanged. Byte counts are exact, taken against TYPO3 14.3.6 / PHP 8.5 on one local installation; token figures divide by four and are therefore approximate. The v0.13 figures are kept struck through where a number changed, because the delta is itself the finding: v0.14's `tools:list` and `tools:call` changes (symfony/ai#2488, #2584, #2585) moved by nearly an order of magnitude in both directions.
+**Re-measured on ai-mate v0.15 (December 2026), superseding the v0.13 numbers below.** The loading table is re-measured at 45 tools; the `tools:call` format table below was measured on v0.14 and needs a booted TYPO3, so it is unchanged. Byte counts are exact, taken against TYPO3 14.3.6 / PHP 8.2.36 on one local installation; token figures divide by four and are therefore approximate. The v0.13 figures are kept struck through where a number changed, because the delta is itself the finding: v0.14's `tools:list` and `tools:call` changes (symfony/ai#2488, #2584, #2585) moved by nearly an order of magnitude in both directions.
 
 The CLI model (introduced in v0.13) changed what the number even means. Under the old MCP server every tool definition was pushed into the session before the first message. Now schemas are read on demand, so only the materialized instructions are unavoidable:
 
 | Loaded | What | Bytes | ~Tokens |
 | --- | --- | --- | --- |
 | Up front, always | `mate/AGENT_INSTRUCTIONS.md` (mate's header plus this package's `INSTRUCTIONS.md`) | 7,640 (was 14,094) | 1,910 |
-| On demand | `tools:list`, default table, 45 tools of this package plus mate's two | 78,564 | 19,600 |
-| On demand | `tools:list --format=toon` | 54,350 | 13,600 |
-| On demand | `tools:inspect <tool> --format=toon`, one tool (`typo3-middlewares`) | 418 | 105 |
-| On demand | Skills `typo3-coding-conventions` and `typo3-major-upgrade`, loaded by the assistant only when the task matches | 5,490 and 1,306 | 1,370 and 330 |
+| On demand | `tools:list`, default table, 45 tools of this package plus mate's two | 79,214 | 19,800 |
+| On demand | `tools:list --format=toon` | 56,061 | 14,000 |
+| On demand | `tools:inspect <tool> --format=toon`, one tool (`typo3-middlewares`) | 439 | 110 |
+| On demand | Skills `typo3-coding-conventions` and `typo3-major-upgrade`, loaded by the assistant only when the task matches | 5,498 and 1,306 | 1,370 and 330 |
 
 The session floor is now around 1,900 tokens, down from 3,500: the coding conventions and the upgrade walkthrough moved out of `INSTRUCTIONS.md` into the two skills under `skills/`, declared through `extra.ai-mate.skills` and listed by `mate skills:list`. A client lists only the skill descriptions up front. `Tests/Unit/InstructionsBudgetTest.php` fails when `INSTRUCTIONS.md` grows past 6,500 bytes, so new detail has to go into a skill or a tool description. The wayfinder table alone is about 3.7 kB, which is why the 4 kB target of issue #174 is out of reach without dropping tool names.
 
-What changed earlier is the cost of *not* picking a tool by name: `tools:list` (symfony/ai#2488) embeds each tool's arguments in the same table, and that table is not the one v0.14 un-padded (see below), so its default rendering is the single most expensive way to see the tool catalogue, more expensive even than `--format=json` (77,619 B). `INSTRUCTIONS.md`'s own "Which tool for which question" table exists precisely so an agent never has to pay this: read the tool surface once, and it does not need to be paid again this session.
+What changed earlier is the cost of *not* picking a tool by name: `tools:list` (symfony/ai#2488) embeds each tool's arguments in the same table, and that table is not the one v0.14 un-padded (see below), so its default rendering is one of the two most expensive ways to see the tool catalogue, on par with `--format=json` (79,328 B). `INSTRUCTIONS.md`'s own "Which tool for which question" table exists precisely so an agent never has to pay this: read the tool surface once, and it does not need to be paid again this session.
 
 **The output format still matters, but the shape of the cost changed.** `tools:call`'s default `pretty` format no longer pads the whole answer into an ASCII table (symfony/ai#2585); large results now auto-fall back to indented JSON instead (symfony/ai#2584). Same tool, same answer:
 

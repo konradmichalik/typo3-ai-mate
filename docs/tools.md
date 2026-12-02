@@ -6,6 +6,8 @@ All of them are read-only except `typo3-profiler-start`, `-stop` and `typo3-rend
 
 The examples below omit `--format=toon` for readability. An assistant should pass it on every call: see [tool surface](tool-surface.md) for what the default format costs.
 
+The example outputs come from the TYPO3 v13 test instance and are abridged: long lists and strings are cut and marked with `…`, the `_security_notice` text is shortened to `…`, and the host name and the extension's commit hash are replaced with placeholders. Each example is a separate call with its own arguments, so it can differ from the commands above it and from the other examples. Where sibling tools share a shape, one example stands for them. `typo3-records`, `typo3-last-error`, `typo3-logs-search`, `typo3-syslog`, `typo3-ordering-lint`, `typo3-overrides`, `typo3-render-page`, `typo3-profiler-start` and `typo3-profiler-stop` have none: they return nothing representative on the test instance or change state.
+
 | Area | Tool |
 | --- | --- |
 | Start here | [`typo3-info`](#typo3-info) |
@@ -62,6 +64,62 @@ The second form adds the `tt_content` type catalogue, which the default response
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "typo3": {
+      "version": "13.4.34",
+      "majorVersion": 13
+    },
+    "php": "8.2.36",
+    "context": "Development",
+    "database": {
+      "platform": "MariaDB1010",
+      "version": "10.11.19-MariaDB-ubu2204-log"
+    },
+    "extensions": {
+      "own": [
+        "sitepackage",
+        "typo3_ai_mate"
+      ],
+      "thirdParty": [
+        "typo3_console",
+        "typo3_request_profiler"
+      ]
+    },
+    "packages": {
+      "konradmichalik/typo3-ai-mate": "dev-main",
+      "konradmichalik/typo3-request-profiler": "1.0.0",
+      "symfony/ai-mate": "v0.15.0"
+    },
+    "profiler": {
+      "cliAvailable": true,
+      "version": "1.0.0",
+      "activationWindowOpen": false,
+      "developmentContext": true
+    },
+    "toolClusters": {
+      "profiler": {
+        "available": true,
+        "reason": "recorded profiles exist"
+      },
+      "logs": {
+        "available": true,
+        "reason": "the log has entries"
+      },
+      "_hint": "Evaluated now, from the current filesystem state; state changed since is picked up on the next call."
+    },
+    "…": "…"
+  }
+}
+```
+
+</details>
+
 ## `typo3-profiler-latest` / `-list` / `-search` / `-get`
 
 Inspect recorded per-request profiles as compact summaries (timing, N+1, cache, `page.id`, `activation_mode`), each linking a `typo3-profiler://profile/{token}` resource for the full SQL/section detail.
@@ -76,6 +134,60 @@ vendor/bin/mate tools:call typo3-profiler-get --token=<token>
 ```
 
 Start with `-latest` for a single complaint. `typo3-profiler-search` when you already know a URL fragment or status code, `typo3-profiler-list --limit=20` to browse. Each summary carries a `resource_uri` for the full SQL detail.
+
+</details>
+
+<details>
+<summary>Example output: `typo3-profiler-get` (same shape from `-latest`)</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "token": "60a341cd9299d",
+    "time": "2026-10-05T13:34:07+02:00",
+    "url": "https://example.ddev.site/",
+    "status": 200,
+    "page": {
+      "id": 1,
+      "type": 0
+    },
+    "cache_hit": true,
+    "total_ms": 92.39,
+    "query_count": 39,
+    "…": "…"
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>Example output: `typo3-profiler-list` (same shape from `-search`)</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "profiles": [
+      {
+        "token": "60a341cd9299d",
+        "time": "2026-10-05T13:34:07+02:00",
+        "url": "https://example.ddev.site/",
+        "status": 200,
+        "page": {
+          "id": 1,
+          "type": 0
+        },
+        "cache_hit": true,
+        "total_ms": 92.39,
+        "query_count": 39,
+        "…": "…"
+      }
+    ]
+  }
+}
+```
 
 </details>
 
@@ -99,6 +211,147 @@ Take the two tokens from `typo3-profiler-search --urlContains=…` before and af
 
 </details>
 
+<details>
+<summary>Example output: `typo3-profiler-compare`</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "a": {
+      "token": "25dc9eae8c0a9",
+      "url": "https://example.ddev.site/",
+      "status": 200,
+      "resource_uri": "typo3-profiler://profile/25dc9eae8c0a9"
+    },
+    "b": {
+      "token": "1fbd63bd931cc",
+      "url": "https://example.ddev.site/",
+      "status": 200,
+      "resource_uri": "typo3-profiler://profile/1fbd63bd931cc"
+    },
+    "metrics": {
+      "timing.total_ms": {
+        "a": 55.4,
+        "b": 1.88,
+        "delta": -53.52,
+        "change_pct": -96.6
+      },
+      "memory.peak_mb": {
+        "a": 20,
+        "b": 20.2,
+        "delta": 0.2,
+        "change_pct": 1
+      },
+      "queries.count": {
+        "a": 38,
+        "b": 30,
+        "delta": -8,
+        "change_pct": -21.1
+      },
+      "queries.total_ms": {
+        "a": 7.95,
+        "b": 1.65,
+        "delta": -6.3,
+        "change_pct": -79.2
+      },
+      "log.count": {
+        "a": 12,
+        "b": 9,
+        "delta": -3,
+        "change_pct": -25
+      },
+      "php.included_files": {
+        "a": 1013,
+        "b": 723,
+        "delta": -290,
+        "change_pct": -28.6
+      },
+      "duplicate_queries": {
+        "a": 1,
+        "b": 1,
+        "delta": 0,
+        "change_pct": 0
+      },
+      "duplicate_queries.executions": {
+        "a": 25,
+        "b": 25,
+        "delta": 0,
+        "change_pct": 0
+      },
+      "…": "…"
+    },
+    "largest_differences": [
+      {
+        "metric": "timing.total_ms",
+        "a": 55.4,
+        "b": 1.88,
+        "delta": -53.52,
+        "change_pct": -96.6
+      },
+      {
+        "metric": "queries.total_ms",
+        "a": 7.95,
+        "b": 1.65,
+        "delta": -6.3,
+        "change_pct": -79.2
+      },
+      "…"
+    ],
+    "contributors": {
+      "duplicate_queries": [
+        {
+          "sql": "SELECT title FROM pages WHERE uid = ? AND deleted = ?",
+          "origin": null,
+          "a_count": 25,
+          "b_count": 25,
+          "delta_count": 0,
+          "delta_ms": -0.06
+        }
+      ],
+      "log_components": [
+        {
+          "component": "TYPO3.CMS.Core.PageTitle.PageTitleProviderManager",
+          "a": 6,
+          "b": 3,
+          "delta": -3
+        }
+      ]
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>Example output: `typo3-profiler-triage`</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "considered": 1,
+    "flagged": 1,
+    "profiles": [
+      {
+        "token": "60a341cd9299d",
+        "url": "https://example.ddev.site/",
+        "status": 200,
+        "total_ms": 92.39,
+        "query_count": 39,
+        "resource_uri": "typo3-profiler://profile/60a341cd9299d",
+        "reasons": [
+          "N+1 suspect: one query ran 25 times"
+        ]
+      }
+    ]
+  }
+}
+```
+
+</details>
+
 ## `typo3-profiler-start` / `-stop` / `-status`
 
 Enable request profiling for a bounded window (`duration` e.g. `15m`, which is also the default, capped at 60 minutes), disable it again, and report the remaining time — so an agent can turn profiling on, exercise the site and read the resulting profiles in one session. Writes go through the profiler's own `profiler:activate`/`:deactivate` commands and therefore require those to be registered as console commands; `-status` reads the state file directly and therefore reflects only this window, not the Development context or the per-request header trigger (a profile's `activation_mode` records which mode actually applied).
@@ -117,6 +370,19 @@ vendor/bin/mate tools:call typo3-profiler-stop
 
 </details>
 
+<details>
+<summary>Example output: `typo3-profiler-status`</summary>
+
+```json
+{
+  "active": false,
+  "expires_at": null,
+  "ttl_seconds": null
+}
+```
+
+</details>
+
 ## `typo3-page`
 
 Show a page's composition: content elements, cache signals and `USER_INT` plugins.
@@ -130,6 +396,40 @@ vendor/bin/mate tools:call typo3-page --url=/products/widget
 ```
 
 `user_int_plugins` is the field to read first on a slow page: those render uncached on every request. It is `null` with a `user_int_plugins_error` naming the exception class when the page TypoScript could not be resolved. The message itself is left out, because it can quote a line of a broken site configuration. A `url` resolves through the site router, the same way as [`typo3-route`](#typo3-route), so it reaches the page the URL actually hits.
+</details>
+
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "page": {
+      "id": 1,
+      "title": "N+1 Demo",
+      "backend_layout": ""
+    },
+    "cache": {
+      "cache_timeout": 0
+    },
+    "content_elements": [
+      {
+        "uid": 1,
+        "colPos": 0,
+        "CType": "sitepackage_nplusone",
+        "plugin": null,
+        "header": "N+1 demo element",
+        "hidden": false
+      }
+    ],
+    "user_int_plugins": [
+      "sitepackage_nplusone"
+    ]
+  }
+}
+```
+
 </details>
 
 ## `typo3-records`
@@ -182,6 +482,33 @@ A log entry's `request_id` is the profiler `token`, so it feeds straight into `t
 
 </details>
 
+<details>
+<summary>Example output: `typo3-logs-tail` (same shape from `-by-level`)</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "mode": "summary",
+    "totalMatched": 215,
+    "distinct": 3,
+    "entries": [
+      {
+        "message": "Core: Error handler (BE): TYPO3 Deprecation Notice: Since symfony/console 7.4: The \"Symfony\\Component\\Console\\Application::add()\" method is …",
+        "level": "NOTICE",
+        "component": "TYPO3.CMS.deprecations",
+        "count": 213,
+        "lastSeen": "Wed, 02 Dec 2026 13:18:35 +0100",
+        "exampleRequestId": "d4823e27d19e6"
+      },
+      "…"
+    ]
+  }
+}
+```
+
+</details>
+
 ## `typo3-syslog`
 
 Backend and DataHandler events from the `sys_log` table, which the `typo3-logs-*` tools do not read: permission errors such as "Attempt to modify record tt_content:7 without permission", failed file operations and workspace errors. Filter with `error=true` (errors only, including PSR-3 rows at level `error` and above), `table`, `recordUid`, `type` (`db`, `file`, `cache`, `extension`, `error`, `site`, `setting`, `login`), `requestId` and `since`. Entries come newest first, deduplicated with a `count` and `lastSeen`, each with type, action, error level, PSR-3 `level` and `component`, table, record uid, page uid, `exampleRequestId` and the details text with its placeholders filled from `log_data`, the way the backend log module does it. Rows written by a PSR-3 `DatabaseWriter` have no details and show their `message` as stored, since that writer does not interpolate it.
@@ -220,6 +547,173 @@ For `tt_content` the difference between a scoped and an unscoped call is a few h
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "table": "tt_content",
+    "ctrl": {
+      "title": "LLL:EXT:frontend/Resources/Private/Language/locallang_tca.xlf:tt_content",
+      "label": "header",
+      "type": "CType",
+      "sortby": "sorting"
+    },
+    "answeredBy": "schema-api",
+    "capabilities": {
+      "softDelete": "deleted",
+      "workspace": true,
+      "language": true,
+      "sorting": "sorting"
+    },
+    "recordTypes": {
+      "shared": [
+        "CType",
+        "colPos",
+        "…"
+      ],
+      "types": {
+        "1": [],
+        "header": [
+          "header",
+          "header_layout",
+          "…"
+        ],
+        "text": [
+          "header",
+          "header_layout",
+          "…"
+        ],
+        "list": [
+          "header",
+          "header_layout",
+          "…"
+        ],
+        "textpic": [
+          "header",
+          "header_layout",
+          "…"
+        ],
+        "image": [
+          "header",
+          "header_layout",
+          "…"
+        ],
+        "textmedia": [
+          "header",
+          "header_layout",
+          "…"
+        ],
+        "bullets": [
+          "header",
+          "header_layout",
+          "…"
+        ],
+        "…": "…"
+      },
+      "_hint": "types lists only the fields a type adds beyond shared; a type's full field set is shared plus its own entry."
+    },
+    "relations": {
+      "categories": {
+        "type": "mm",
+        "toTables": [
+          "sys_category_record_mm"
+        ]
+      },
+      "image": {
+        "type": "1:n",
+        "toTables": [
+          "sys_file_reference"
+        ]
+      },
+      "assets": {
+        "type": "1:n",
+        "toTables": [
+          "sys_file_reference"
+        ]
+      },
+      "pages": {
+        "type": "list",
+        "toTables": [
+          "pages"
+        ]
+      },
+      "media": {
+        "type": "1:n",
+        "toTables": [
+          "sys_file_reference"
+        ]
+      },
+      "records": {
+        "type": "list",
+        "toTables": [
+          "tt_content"
+        ]
+      },
+      "selected_categories": {
+        "type": "1:n",
+        "toTables": [
+          "sys_category"
+        ]
+      },
+      "fe_group": {
+        "type": "list",
+        "toTables": [
+          "fe_groups"
+        ]
+      },
+      "…": "…"
+    },
+    "columns": {
+      "CType": {
+        "label": "LLL:EXT:core/Resources/Private/Language/locallang_general.xlf:LGL.type",
+        "type": "select",
+        "renderType": "selectSingle"
+      },
+      "categories": {
+        "label": "LLL:EXT:core/Resources/Private/Language/locallang_tca.xlf:sys_category.categories",
+        "type": "category",
+        "foreign_table": "sys_category"
+      },
+      "layout": {
+        "label": "LLL:EXT:core/Resources/Private/Language/locallang_general.xlf:LGL.layout",
+        "type": "select",
+        "renderType": "selectSingle"
+      },
+      "frame_class": {
+        "label": "LLL:EXT:frontend/Resources/Private/Language/locallang_ttc.xlf:frame_class",
+        "type": "select",
+        "renderType": "selectSingle"
+      },
+      "space_before_class": {
+        "label": "LLL:EXT:frontend/Resources/Private/Language/locallang_ttc.xlf:space_before_class",
+        "type": "select",
+        "renderType": "selectSingle"
+      },
+      "space_after_class": {
+        "label": "LLL:EXT:frontend/Resources/Private/Language/locallang_ttc.xlf:space_after_class",
+        "type": "select",
+        "renderType": "selectSingle"
+      },
+      "colPos": {
+        "label": "LLL:EXT:frontend/Resources/Private/Language/locallang_ttc.xlf:colPos",
+        "type": "select",
+        "renderType": "selectSingle"
+      },
+      "date": {
+        "label": "LLL:EXT:frontend/Resources/Private/Language/locallang_ttc.xlf:date",
+        "type": "datetime"
+      },
+      "…": "…"
+    }
+  }
+}
+```
+
+</details>
+
 ## `typo3-db-schema`
 
 The physical database schema, and the counterpart to `typo3-tca`. Without a table: every table name with a row-count estimate. With a table: its real columns (name, type, length, nullable, default), indexes and foreign keys. The table list is capped at 300 names: `tableCount` is the real number and `_truncated: true` says names were left out. `pattern` narrows the list by a name substring.
@@ -236,6 +730,56 @@ A TCA field with no matching column is the usual cause. `typo3-tca` is the seman
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "table": "tt_content",
+    "columns": [
+      {
+        "name": "uid",
+        "type": "integer",
+        "length": null,
+        "nullable": false,
+        "default": null
+      },
+      {
+        "name": "pid",
+        "type": "integer",
+        "length": null,
+        "nullable": false,
+        "default": "0"
+      },
+      "…"
+    ],
+    "indexes": [
+      {
+        "name": "translation_source",
+        "columns": [
+          "l10n_source"
+        ],
+        "unique": false
+      },
+      {
+        "name": "parent",
+        "columns": [
+          "pid",
+          "sorting"
+        ],
+        "unique": false
+      },
+      "…"
+    ],
+    "foreignKeys": []
+  }
+}
+```
+
+</details>
+
 ## `typo3-flexform`
 
 Reconcile a record's stored FlexForm against the data structure currently valid for it, resolved through `FlexFormTools` from the record's own pointer field. Reports `orphaned` values (stored but no longer declared, so silently ignored at runtime — what a renamed field looks like) and `missing` fields (declared but not stored, so the default applies). A record without a FlexForm answers `hasFlexForm: false` rather than an empty structure. When the table has several FlexForm columns, name one with `field`. Sections and containers are not descended into and show a placeholder. Values of a column that `typo3-records` withholds, such as `sys_file_storage.configuration`, come back as `***` with their field names kept.
@@ -248,6 +792,24 @@ vendor/bin/mate tools:call typo3-flexform --table=tt_content --uid=7
 ```
 
 `orphaned` values are stored but no longer declared, so they are silently ignored at runtime. That is what a renamed FlexForm field looks like from the outside.
+
+</details>
+
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "table": "tt_content",
+    "uid": 1,
+    "field": "pi_flexform",
+    "hasFlexForm": false,
+    "_hint": "tt_content:1 stores no FlexForm value in pi_flexform. This record has no FlexForm — there is nothing to diff, which is the answer."
+  }
+}
+```
 
 </details>
 
@@ -267,6 +829,40 @@ Without `--path` you get an overview. Pass `--full=true` only when you genuinely
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "key.": {
+      "field": "CType"
+    },
+    "default": "TEXT",
+    "default.": {
+      "field": "CType",
+      "htmlSpecialChars": "1",
+      "wrap": "<p style=\"background-color: yellow; padding: 0.5em 1em;\"><strong>ERROR:</strong> Content Element with uid \"{field:uid}\" and type \"|\" has no …",
+      "wrap.": {
+        "insertData": "1"
+      },
+      "value": "(content element not configured)"
+    },
+    "sitepackage_nplusone": "USER_INT",
+    "sitepackage_nplusone.": {
+      "userFunc": "Test\\Sitepackage\\ContentObject\\NplusOneDemoRenderer->render"
+    },
+    "sitepackage_throws": "USER_INT",
+    "sitepackage_throws.": {
+      "userFunc": "Test\\Sitepackage\\ContentObject\\ExceptionRenderer->render"
+    }
+  }
+}
+```
+
+</details>
+
 ## `typo3-tsconfig`
 
 Dump the resolved Page TSconfig (rootline-merged: `mod.*`, `TCEFORM`, `TCEMAIN`, RTE) or User TSconfig — the backend configuration layer that no single file reveals. Scope large output with a dotted path, e.g. `mod.web_layout`. Secrets are masked like in [`typo3-typoscript`](#typo3-typoscript).
@@ -280,6 +876,23 @@ vendor/bin/mate tools:call typo3-tsconfig --pageId=0 --type=user --user=1
 ```
 
 Page TSconfig is rootline-merged, so no single file reveals the effective value. `pageId` is required even for `type=user`, where it is ignored, so pass `0`.
+
+</details>
+
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "TCEMAIN.": "{2 keys}",
+    "mod.": "{4 keys}",
+    "TCEFORM.": "{1 keys}",
+    "_hint": "Top-level overview only. Pass a dotted path to drill into a branch, or full=true for the entire tree."
+  }
+}
+```
 
 </details>
 
@@ -300,6 +913,25 @@ A field missing from `editableFields` is either in `excludedFields` (grant it vi
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "subject": {
+      "user": 1
+    },
+    "admin": true,
+    "groups": [],
+    "_hint": "Admin user: every table, field, language, mount and page permission check passes, so nothing restricts this user. Evaluate an editor or a gr…"
+  }
+}
+```
+
+</details>
+
 ## `typo3-fluid-resolve`
 
 Resolve the `templateRootPaths`/`partialRootPaths`/`layoutRootPaths` override chain for a plugin/view (e.g. `plugin.tx_news_pi1`) and report which physical template/partial/layout file wins — ordered candidate directories with `exists` flags plus the resolved file.
@@ -315,6 +947,30 @@ Returns the ordered candidate directories with `exists` flags plus the resolved 
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "viewPath": "page",
+    "viewPathFound": false,
+    "candidateCount": 1,
+    "candidates": [
+      "plugin.tx_felogin_login"
+    ],
+    "_hint": "\"page\" declares no view.templateRootPaths/partialRootPaths/layoutRootPaths in the resolved TypoScript of page 1. candidates lists the view p…",
+    "resolved": [],
+    "templateRootPaths": [],
+    "partialRootPaths": [],
+    "…": "…"
+  }
+}
+```
+
+</details>
+
 ## `typo3-fluid-namespaces`
 
 Which ViewHelper prefixes a template may use without declaring them, mapped to the PHP namespaces they resolve to in order. Takes no arguments. Read from the `ViewHelperResolver`, so on v14 it already reflects the merge of every package's `Configuration/Fluid/Namespaces.php` with the deprecated `TYPO3_CONF_VARS` registration and any `ModifyNamespacesEvent` listener.
@@ -327,6 +983,33 @@ vendor/bin/mate tools:call typo3-fluid-namespaces
 ```
 
 Read from the `ViewHelperResolver`, so on v14 it already reflects every package's `Configuration/Fluid/Namespaces.php` merged with the deprecated registration and any `ModifyNamespacesEvent` listener.
+
+</details>
+
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "count": 3,
+    "namespaces": {
+      "core": [
+        "TYPO3\\CMS\\Core\\ViewHelpers"
+      ],
+      "f": [
+        "TYPO3Fluid\\Fluid\\ViewHelpers",
+        "TYPO3\\CMS\\Fluid\\ViewHelpers"
+      ],
+      "formvh": [
+        "TYPO3\\CMS\\Form\\ViewHelpers"
+      ]
+    },
+    "_hint": "These prefixes resolve in every template without being declared, so a template knows which ones it may use. Every other namespace has to be …"
+  }
+}
+```
 
 </details>
 
@@ -346,6 +1029,80 @@ vendor/bin/mate tools:call typo3-viewhelpers --namespace=f
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "checked": 2,
+    "viewHelpers": {
+      "f:link.page": {
+        "exists": true,
+        "class": "TYPO3\\CMS\\Fluid\\ViewHelpers\\Link\\PageViewHelper",
+        "arguments": {
+          "absolute": {
+            "type": "…",
+            "required": "…",
+            "description": "…"
+          },
+          "addQueryString": {
+            "type": "…",
+            "required": "…",
+            "default": "…",
+            "description": "…"
+          },
+          "additionalAttributes": {
+            "type": "…",
+            "required": "…",
+            "description": "…"
+          },
+          "additionalParams": {
+            "type": "…",
+            "required": "…",
+            "description": "…"
+          },
+          "argumentsToBeExcludedFromQueryString": {
+            "type": "…",
+            "required": "…",
+            "description": "…"
+          },
+          "aria": {
+            "type": "…",
+            "required": "…",
+            "description": "…"
+          },
+          "data": {
+            "type": "…",
+            "required": "…",
+            "description": "…"
+          },
+          "language": {
+            "type": "…",
+            "required": "…",
+            "description": "…"
+          },
+          "…": "…"
+        },
+        "acceptsUndeclaredArguments": true
+      },
+      "f:link.pag": {
+        "exists": false,
+        "suggestions": [
+          "f:link.page",
+          "f:link.email",
+          "…"
+        ],
+        "_hint": "<f:link.pag> does not resolve to a ViewHelper class, so the template fails to parse."
+      }
+    }
+  }
+}
+```
+
+</details>
+
 ## `typo3-icons`
 
 Whether icon identifiers are registered and which extension provides them. `registered: false` is the answer, not an empty result — an unregistered identifier renders no icon at all. A miss carries the closest registered identifiers as suggestions, so a half-remembered name is answered rather than denied; without arguments you get the identifier count grouped by leading segment.
@@ -359,6 +1116,28 @@ vendor/bin/mate tools:call typo3-icons
 ```
 
 `registered: false` is the answer, not an empty result: an unregistered identifier renders no icon at all. A miss carries the closest registered identifiers as suggestions.
+
+</details>
+
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "checked": 1,
+    "identifiers": {
+      "actions-add": {
+        "registered": true,
+        "providedBy": "core",
+        "provider": "SvgSpriteIconProvider",
+        "source": "EXT:core/Resources/Public/Icons/T3Icons/sprites/actions.svg#actions-plus"
+      }
+    }
+  }
+}
+```
 
 </details>
 
@@ -378,6 +1157,33 @@ With `locale`, each label reports `translated` and the text the locale yields. A
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "checked": 1,
+    "references": {
+      "LLL:EXT:core/Resources/Private/Language/locallang_common.xlf:cancel": {
+        "exists": true,
+        "file": "EXT:core/Resources/Private/Language/locallang_common.xlf",
+        "default": "Cancel",
+        "translation": {
+          "locale": "de",
+          "translated": false,
+          "value": "Cancel",
+          "_hint": "Falls back to the default text: no \"de\" translation, or one identical to it."
+        }
+      }
+    }
+  }
+}
+```
+
+</details>
+
 ## `typo3-backend-modules`
 
 Registered backend modules with their parent, route path, access level and *resolved* navigation component — a submodule declaring `inheritNavigationComponent` reports its parent's, which its own `Configuration/Backend/Modules.php` does not show. Takes no arguments, applies no user context.
@@ -390,6 +1196,62 @@ vendor/bin/mate tools:call typo3-backend-modules
 ```
 
 A submodule declaring `inheritNavigationComponent` reports its parent's resolved component, which its own `Configuration/Backend/Modules.php` does not show.
+
+</details>
+
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "count": 42,
+    "modules": {
+      "about": {
+        "parent": "help",
+        "path": "/module/help/about",
+        "access": "user"
+      },
+      "backend_user_management": {
+        "parent": "system",
+        "path": "/module/system/user-management",
+        "access": "admin"
+      },
+      "dashboard": {
+        "path": "/module/dashboard",
+        "access": "user"
+      },
+      "extensionmanager": {
+        "parent": "tools",
+        "path": "/module/tools/extensionmanager",
+        "access": "systemMaintainer"
+      },
+      "file": {
+        "path": "/module/file",
+        "navigationComponent": "@typo3/backend/tree/file-storage-tree-container"
+      },
+      "help": {
+        "path": "/module/help"
+      },
+      "media_management": {
+        "parent": "file",
+        "path": "/module/file/list",
+        "navigationComponent": "@typo3/backend/tree/file-storage-tree-container",
+        "access": "user"
+      },
+      "page_preview": {
+        "parent": "web",
+        "path": "/module/web/viewpage",
+        "navigationComponent": "@typo3/backend/tree/page-tree-element",
+        "access": "user"
+      },
+      "…": "…"
+    },
+    "_hint": "navigationComponent is the resolved value: a submodule declaring inheritNavigationComponent takes its parent's, which Configuration/Backend/…"
+  }
+}
+```
 
 </details>
 
@@ -409,6 +1271,31 @@ The resolved order after every `Configuration/RequestMiddlewares.php` has been m
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "stack": "frontend",
+    "middlewares": [
+      {
+        "identifier": "typo3-request-profiler/performance-profiler",
+        "target": "KonradMichalik\\Typo3RequestProfiler\\Middleware\\PerformanceProfilerMiddleware"
+      },
+      {
+        "identifier": "typo3/cms-frontend/content-length-headers",
+        "target": "TYPO3\\CMS\\Frontend\\Middleware\\ContentLengthResponseHeader"
+      },
+      "…"
+    ]
+  }
+}
+```
+
+</details>
+
 ## `typo3-events`
 
 List the resolved PSR-14 event listener registry.
@@ -421,6 +1308,44 @@ vendor/bin/mate tools:call typo3-events --pattern=ModifyRecordListRecordActions
 ```
 
 Reads the PSR-14 registry only. It says nothing about legacy `SC_OPTIONS` hook arrays.
+
+</details>
+
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "events": [
+      {
+        "event": "Symfony\\Component\\Messenger\\Event\\WorkerRunningEvent",
+        "listeners": [
+          {
+            "identifier": "…",
+            "service": "…",
+            "method": "…"
+          }
+        ]
+      },
+      {
+        "event": "Symfony\\Component\\Messenger\\Event\\WorkerStartedEvent",
+        "listeners": [
+          {
+            "identifier": "…",
+            "service": "…",
+            "method": "…"
+          }
+        ]
+      },
+      "…"
+    ],
+    "eventCount": 57,
+    "_truncated": false
+  }
+}
+```
 
 </details>
 
@@ -457,6 +1382,35 @@ Use this instead of `typo3-render-page` when you only want the URL and not the r
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "sites": [
+      {
+        "identifier": "main",
+        "base": "/",
+        "rootPageId": 1,
+        "languages": [
+          {
+            "id": "…",
+            "locale": "…",
+            "base": "…",
+            "title": "…"
+          }
+        ],
+        "errorHandling": []
+      }
+    ]
+  }
+}
+```
+
+</details>
+
 ## `typo3-route`
 
 The reverse of `typo3-site --pageId`: which page a URL hits, and why. The URL goes through the site router the frontend uses, so you get the matched site, language and page (id, slug, doktype, page type) plus the arguments a route enhancer produced, split into `staticArguments`, `dynamicArguments` and `queryArguments`. A matching `sys_redirect` entry is checked first, as the frontend does, and `outcome: redirect` means it wins over the page match. No request is sent.
@@ -470,6 +1424,42 @@ vendor/bin/mate tools:call typo3-route --url=/products/widget
 ```
 
 For an Extbase detail URL, `routeArguments` carries the plugin namespace with controller, action and the record argument, e.g. `{"tx_news_pi1": {"action": "detail", "controller": "News", "news": "5"}}`. A path without a host is tried against every configured site base in order. `outcome: no-match` is an answer, not an empty result: `reason` says whether the site, the language or the page slug did not match, and `closestBase` names the configured base nearest to the URL. Redirects are only checked when EXT:redirects is installed, which `redirectsAvailable` states. The `target` of a redirect is reported as stored, e.g. `t3://page?uid=2`. A redirect whose target is the requested URL itself carries `ignored` and does not win, since the frontend serves the page then.
+
+</details>
+
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "url": "http://localhost/",
+    "outcome": "page",
+    "redirectsAvailable": false,
+    "redirect": null,
+    "site": {
+      "identifier": "main",
+      "base": "/",
+      "rootPageId": 1
+    },
+    "language": {
+      "id": 0,
+      "locale": "en-US",
+      "base": "/"
+    },
+    "page": {
+      "id": 1,
+      "title": "N+1 Demo",
+      "slug": "/",
+      "doktype": 1,
+      "type": "0"
+    },
+    "routeArguments": [],
+    "…": "…"
+  }
+}
+```
 
 </details>
 
@@ -489,6 +1479,33 @@ vendor/bin/mate tools:call typo3-commands --ownOnly=true
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "commands": [
+      {
+        "name": "typo3-ai-mate:backend:modules",
+        "description": "Registered backend modules with their parent and resolved navigation component, as JSON.",
+        "synopsis": "typo3-ai-mate:backend:modules"
+      },
+      {
+        "name": "typo3-ai-mate:be-permissions",
+        "description": "Effective permissions of a backend user or group (merged group data, mounts, page bits, editable fields) as JSON.",
+        "synopsis": "typo3-ai-mate:be-permissions [options]"
+      },
+      "…"
+    ],
+    "commandCount": 35
+  }
+}
+```
+
+</details>
+
 ## `typo3-scheduler`
 
 Scheduler task status, the answer to "why did my task not run?". Lists every task with uid, type, title, description, group, last and next execution and the last failure message, each with a `flags` list: `disabled`, `group-hidden`, `failed`, `running`, `stale-running` (the running marker is older than the scheduler's `maxLifetime`, so the process is presumably dead) and `invalid` (the task can no longer be restored, with the error). `schedulerLastRun` says when the scheduler itself last ran, or `recorded: false` if it never has. `uid` returns one task with its recurrence (single or recurring, interval or cron expression, parallel execution), last execution context and failure code. Task arguments are never returned, since they often hold credentials; description and failure message are redacted. Without EXT:scheduler the tool answers `installed: false`.
@@ -502,6 +1519,21 @@ vendor/bin/mate tools:call typo3-scheduler --uid=3
 ```
 
 Check `schedulerLastRun` first: if the scheduler has not run for a while, no task runs, whatever its flags say. Read-only; running or editing a task is not exposed.
+
+</details>
+
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "installed": false,
+    "_hint": "EXT:scheduler is not installed, so there are no scheduler tasks."
+  }
+}
+```
 
 </details>
 
@@ -540,6 +1572,37 @@ vendor/bin/mate tools:call typo3-config --path=FE/disableNoCacheParameter
 ```
 
 Three layers: `default` (TYPO3 core's own defaults), `settings.php` (`config/system/settings.php`), and `beyond-settings-php` for anything that changed the value after that: `additional.php`, an extension's `ext_localconf.php`, or other runtime code. Those three cannot be told apart without executing the installation's own PHP a second time outside TYPO3's normal boot, which this read-only tool does not do — `beyond-settings-php` says something changed it there, not which of those changed it. A value that came from an environment variable read inside `additional.php` falls into that same bucket.
+
+</details>
+
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "path": "SYS/features",
+    "value": {
+      "extbase.consistentDateTimeHandling": true,
+      "frontend.cache.autoTagging": true,
+      "redirects.hitCount": false,
+      "security.backend.htmlSanitizeRte": false,
+      "security.backend.enforceReferrer": true,
+      "security.frontend.enforceContentSecurityPolicy": false,
+      "security.frontend.reportContentSecurityPolicy": false,
+      "security.frontend.allowInsecureSiteResolutionByQueryParameters": false,
+      "…": "…"
+    },
+    "source": "beyond-settings-php",
+    "overrideChain": [
+      "default",
+      "settings.php",
+      "…"
+    ]
+  }
+}
+```
 
 </details>
 
@@ -593,6 +1656,47 @@ vendor/bin/mate tools:call typo3-service --tag=typo3.singleton
 ```
 
 Up to 200 services per tag, `serviceCount` holds the full count. A tag no service carries answers an empty `services` list plus `knownTags`, the tag names the container knows (up to 200). A decorated service is listed under its decorator's id, since Symfony moves the tags to the decorator. For event listeners in dispatch order use [`typo3-events`](#typo3-events), which reads the listener provider instead.
+
+</details>
+
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "tag": "console.command",
+    "services": [
+      {
+        "id": "Helhum\\Typo3Console\\Command\\Backend\\CreateBackendAdminUserCommand",
+        "class": "Helhum\\Typo3Console\\Command\\Backend\\CreateBackendAdminUserCommand",
+        "public": true,
+        "attributes": [
+          {
+            "command": "…",
+            "description": "…"
+          }
+        ]
+      },
+      {
+        "id": "Helhum\\Typo3Console\\Command\\Backend\\LockBackendForEditorsCommand",
+        "class": "Helhum\\Typo3Console\\Command\\Backend\\LockBackendForEditorsCommand",
+        "public": true,
+        "attributes": [
+          {
+            "command": "…",
+            "description": "…"
+          }
+        ]
+      },
+      "…"
+    ],
+    "serviceCount": 62,
+    "_truncated": false
+  }
+}
+```
 
 </details>
 
@@ -673,6 +1777,45 @@ vendor/bin/mate tools:call typo3-upgrade-compatibility --target=14.3.7
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "target": "14.3",
+    "summary": {
+      "blocking": 0,
+      "unknown": 1,
+      "compatible": 3
+    },
+    "extensions": [
+      {
+        "extension": "sitepackage",
+        "package": "test/sitepackage",
+        "origin": "own",
+        "constraint": null,
+        "source": null,
+        "status": "unknown",
+        "reason": "Neither composer.json nor ext_emconf.php declares a typo3/cms-core constraint."
+      },
+      {
+        "extension": "typo3_ai_mate",
+        "package": "konradmichalik/typo3-ai-mate",
+        "origin": "own",
+        "constraint": "^13.4 || ^14.3",
+        "source": "composer.json",
+        "status": "compatible"
+      },
+      "…"
+    ]
+  }
+}
+```
+
+</details>
+
 ## `typo3-upgrade-wizards`
 
 List pending and completed upgrade wizards — outstanding DB/config migrations.
@@ -685,6 +1828,36 @@ vendor/bin/mate tools:call typo3-upgrade-wizards
 ```
 
 Read-only. Never run wizards autonomously on someone's installation.
+
+</details>
+
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "wizards": [
+      {
+        "identifier": "backendGroupsExplicitAllowDenyMigration",
+        "title": "Migrate backend groups \"explicit_allowdeny\" field to simplified format.",
+        "description": "Backend groups field \"explicit_allowdeny\" storage format has been simplified. This updates all be_groups records.",
+        "status": "DONE",
+        "updateNecessary": false
+      },
+      {
+        "identifier": "backendModulePermission",
+        "title": "Migrate backend user and groups to new module names.",
+        "description": "Update backend user and groups to migrate to possible new module names.",
+        "status": "DONE",
+        "updateNecessary": false
+      },
+      "…"
+    ]
+  }
+}
+```
 
 </details>
 
@@ -704,6 +1877,32 @@ Omit `--extension` to sweep every non-core extension. Feed a hit into `typo3-cha
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "extension": "typo3_ai_mate",
+    "origin": "own",
+    "statistics": {
+      "effectiveCodeLines": 59,
+      "ignoredLines": 0,
+      "filesScanned": 3,
+      "filesSkipped": 0,
+      "matchCount": 0,
+      "strong": 0,
+      "weak": 0
+    },
+    "matches": [],
+    "mode": "summary"
+  }
+}
+```
+
+</details>
+
 ## `typo3-changelog-search`
 
 Search the installed `typo3/cms-core` changelog (the Breaking, Deprecation, Feature and Important RST files) for migration guidance. Offline, from the installed core, with no training-data guessing.
@@ -720,6 +1919,41 @@ The scanner finds *that* an API breaks; this finds *how* to migrate it.
 
 </details>
 
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "version": "13",
+    "results": [
+      {
+        "type": "Breaking",
+        "issue": 102108,
+        "version": "13.0",
+        "title": "TCA `[types][bitmask_*]` settings",
+        "excerpt": ".. include:: /Includes.rst.txt\n\n.. _breaking-102108-1696618684:\n\n=====================================================\nBreaking: #102108 - T…",
+        "path": "Documentation/Changelog/13.0/Breaking-102108-TCATypesbitmask_Settings.rst"
+      },
+      {
+        "type": "Breaking",
+        "issue": 102260,
+        "version": "13.0",
+        "title": "Removed TCA ['softref'] = 'notify'",
+        "excerpt": ".. include:: /Includes.rst.txt\n\n.. _breaking-102260-1698252706:\n\n======================================================\nBreaking: #102260 - …",
+        "path": "Documentation/Changelog/13.0/Breaking-102260-RemovedTCASoftrefNotify.rst"
+      },
+      "…"
+    ],
+    "resultCount": 55,
+    "_truncated": true
+  }
+}
+```
+
+</details>
+
 ## `typo3-deprecations`
 
 Report runtime deprecation notices, deduplicated and counted, most frequent first. `limit` (default 30) caps the list; `totalDistinct` is the real count and `_truncated: true` says that distinct deprecations were left out or that a log file was larger than the last megabyte that is read. Each one carries `origins` — the likely caller in own code. With deprecation logging enabled, a dev-only log processor records the caller's backtrace at log time for a high-confidence file:line; otherwise it falls back to a class-aware static reverse search across own PHP/Fluid files.
@@ -733,6 +1967,32 @@ vendor/bin/mate tools:call typo3-deprecations
 ```
 
 Render first, so runtime notices fire. Check `loggingEnabled`: when it is `false` the channel is off and an empty list means "not measured", not "none".
+
+</details>
+
+<details>
+<summary>Example output</summary>
+
+```json
+{
+  "_security_notice": "…",
+  "untrusted_data": {
+    "loggingEnabled": true,
+    "totalDistinct": 1,
+    "deprecations": [
+      {
+        "message": "Core: Error handler (BE): TYPO3 Deprecation Notice: Since symfony/console 7.4: The \"Symfony\\Component\\Console\\Application::add()\" method is …",
+        "component": "TYPO3.CMS.deprecations",
+        "count": 242,
+        "lastSeen": "Wed, 02 Dec 2026 13:18:48 +0100",
+        "exampleRequestId": "d4823e27d19e6",
+        "origins": []
+      }
+    ],
+    "_truncated": false
+  }
+}
+```
 
 </details>
 
