@@ -2,9 +2,9 @@
 
 Every tool this extension registers, what it answers, and a short use case for each. The routing table an assistant reads at session start lives in `INSTRUCTIONS.md`, which `mate discover` materializes into `mate/AGENT_INSTRUCTIONS.md`; this page is the version for humans.
 
-All of them are read-only except `typo3-profiler-start`, `-stop` and `typo3-render-page`. See [Security](security.md).
+All of them are read-only except `typo3-profiler-start`, `-stop` and `typo3-render-page`. See [Security](background/security.md).
 
-The examples below omit `--format=toon` for readability. An assistant should pass it on every call: see [tool surface](tool-surface.md) for what the default format costs.
+The examples below omit `--format=toon` for readability. An assistant should pass it on every call: see [tool surface](background/tool-surface.md) for what the default format costs.
 
 The example outputs come from the TYPO3 v13 test instance and are abridged: long lists and strings are cut and marked with `…`, the `_security_notice` text is shortened to `…`, and the host name and the extension's commit hash are replaced with placeholders. Each example is a separate call with its own arguments, so it can differ from the commands above it and from the other examples. Where sibling tools share a shape, one example stands for them. `typo3-records`, `typo3-logs-last-error`, `typo3-logs-search`, `typo3-backend-log`, `typo3-ordering-lint`, `typo3-xclasses`, `typo3-render-page`, `typo3-profiler-start` and `typo3-profiler-stop` have none: they return nothing representative on the test instance or change state.
 
@@ -1612,7 +1612,7 @@ Class, constructor argument types and the `shared` flag of one DI service — wh
 
 With `tag` instead of `id`, it lists every service carrying that DI tag, with its tag attributes and public flag, private services included. The compiled container keeps no tags, so this extension records them itself: a compiler pass (`ServiceTagMapPass`) runs while TYPO3 builds the container, before private services are inlined or removed, and the map is dumped into the cached container with everything else. The lookup reads that map and resolves no service, and it reflects the container as last built: flush caches after changing a `Services.yaml`.
 
-Unlike every other tool on this page, this one is not read-only in the strictest sense: the shared/not-shared check resolves the service (twice for a non-shared one), which really constructs it. See [Security](security.md#read-only-by-default).
+Unlike every other tool on this page, this one is not read-only in the strictest sense: the shared/not-shared check resolves the service (twice for a non-shared one), which really constructs it. See [Security](background/security.md#read-only-by-default).
 
 <details>
 <summary>Why is this implementation injected, and is it shared?</summary>

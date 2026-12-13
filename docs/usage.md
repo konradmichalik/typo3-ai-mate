@@ -1,3 +1,56 @@
+# Connecting an assistant
+
+`vendor/bin/typo3 typo3-ai-mate:install` runs `mate init` and `mate discover`, and nothing else. It exists so `composer require`/`composer update` has one command to point at. `--dry-run` reports every planned step without running anything.
+
+There is no server process. An assistant calls a tool by running a shell command:
+
+```bash
+vendor/bin/mate tools:call typo3-tca --table=tt_content --format=toon
+```
+
+Always pass `--format=toon`, on `tools:call` and on `tools:list`. Neither has a compact default any more; see [tool surface](background/tool-surface.md).
+
+## What gets written
+
+`mate discover` aggregates the instructions of every installed Mate extension (this one contributes `INSTRUCTIONS.md`) into `mate/AGENT_INSTRUCTIONS.md`, which documents every tool and its parameters. It then maintains a managed block pointing at that file:
+
+- `AGENTS.md` gets a `<!-- BEGIN AI_MATE_INSTRUCTIONS --> … <!-- END AI_MATE_INSTRUCTIONS -->` block.
+- `CLAUDE.md` gets an `@AGENTS.md` import, because Claude Code reads `CLAUDE.md` and not `AGENTS.md`.
+
+Any assistant that reads only its own client-specific file, such as `.cursor/rules`, needs the same kind of import added by hand.
+
+Re-run the install command after every `composer update`, so changed tool descriptions and parameters reach `mate/AGENT_INSTRUCTIONS.md` before the next session.
+
+## Agent Skills
+
+`mate discover` also installs the Agent Skills that installed Mate extensions ship, as real copies under `.agents/skills/mate-<name>/`, with relative symlinks mirrored into `.claude/skills/`. They come from `symfony/ai-mate`, not from this extension.
+
+The generated folders are deliberately not gitignored: because they are plain copies, committing them turns an upstream skill change into a reviewable diff.
+
+```bash
+vendor/bin/mate skills:list          # what is installed, and its state
+vendor/bin/mate skills:disable <name>  # switch one off
+vendor/bin/mate skills:prune           # remove folders no skill claims any more
+```
+
+## Why there is no MCP server any more
+
+> [!NOTE]
+> This was an upstream decision in `symfony/ai-mate` 0.13, not one this extension made. The reasoning is worth knowing, because it explains why the agent instructions above matter so much more than they used to.
+>
+> Mate previously shipped as an MCP server. Upstream replaced it with a plain CLI **plus a discovery layer**, and argued that the two only work together: in their controlled comparison the bare CLI was invoked **0 out of 30 times**. It was installed, working and invisible, performing no better than not having Mate at all. With the materialised agent instructions and skills on top, the same CLI became clearly effective.
+>
+> Upstream states plainly that this was one task family with small samples and should be read as a direction rather than as figures to quote. Taken as a direction it is the important part for you: the CLI is not self-advertising the way an MCP tool list was. If the managed `AGENTS.md`/`CLAUDE.md` block does not reach your assistant, the tools exist and nothing will call them.
+
+## Upgrading from 0.4 or earlier
+
+Version 0.5.0 followed `symfony/ai-mate` 0.13 in removing the MCP server. Two leftovers need attention, because nothing removes them for you:
+
+1. **Delete the `typo3-ai-mate` entry from `.mcp.json`** (and `opencode.json`, if present). It launches `mate serve`, which no longer exists, so an assistant that still tries to start it reports a broken MCP server.
+2. `bin/codex` and `bin/codex.bat` may be left over from an earlier `mate init`. Those Codex CLI launcher shims are no longer written and can be deleted.
+
+Tool responses also changed shape: output captured from the installation is now nested under an `untrusted_data` key. Anything parsing tool output has to unwrap one level. See [Security](background/security.md#untrusted-data).
+
 # Use cases
 
 Concrete, tool-by-tool flows an assistant can follow against the **resolved runtime state** of an installation. Each flow ends at the `request_id` anchor, which ties a profile, a page and its log lines back to one and the same request.
@@ -27,7 +80,7 @@ Typical outcome: "The 500 on this page comes from plugin Y dereferencing a null 
 
 *Which of my own code breaks* is answered from the installation's real state, not the core changelog — that question is about your code, and the changelog does not know it. *How do I migrate a specific hit*, once a matching entry is found, can be answered from the changelog itself: it ships migration guidance offline, so that step should not fall back to training-data guessing. Each tool defaults to a compact, token-efficient summary:
 
-1. **[`typo3-upgrade-compatibility`](tools.md#typo3-upgrade-compatibility)**: *which installed extensions rule out the target version at all?* For every non-core extension, its `typo3/cms-core` constraint (from `composer.json`, or `ext_emconf.php` when `composer.json` has none) checked against `target`, split into own and third-party, with blocking extensions first. An extension without any constraint is `unknown`, not compatible. Offline, from the installed metadata: it does not know whether a newer release of a blocking extension exists.
+1. **[`typo3-upgrade-compatibility`](reference.md#typo3-upgrade-compatibility)**: *which installed extensions rule out the target version at all?* For every non-core extension, its `typo3/cms-core` constraint (from `composer.json`, or `ext_emconf.php` when `composer.json` has none) checked against `target`, split into own and third-party, with blocking extensions first. An extension without any constraint is `unknown`, not compatible. Offline, from the installed metadata: it does not know whether a newer release of a blocking extension exists.
 2. **`typo3-extension-scanner`** — *which of my own code breaks?* A static scan against the core's breaking/deprecation matchers. Defaults to a summary: matches grouped by message with `strong`/`weak` counts and the affected files, plus a per-origin rollup when scanning all extensions. Pass `ownOnly=true` to focus on your own packages and skip third-party vendors, or `mode=full` for the individual matches with line content.
 3. **`typo3-changelog-search`** — *and how do I migrate this specific hit?* Search the installed core's shipped `Documentation/Changelog/` (Breaking/Deprecation/Feature/Important RST files) by the class, method or hook name a scan or deprecation surfaced. Scoped to the installed major by default — the core ships every historical version, so an unscoped search would return irrelevant hits from majors you are not touching. Each result carries the issue number, title and a bounded excerpt around the first match, plus the path to read the full file.
 4. **`typo3-upgrade-wizards`** — *which DB/config migrations are still outstanding?* Lists pending and completed upgrade wizards with identifier, title, description and status.
