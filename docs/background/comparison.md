@@ -1,4 +1,6 @@
-# Related projects
+[Docs](../README.md) › [Background](../background.md) › Comparison
+
+# Comparison
 
 Several projects connect AI assistants to TYPO3, and they answer different questions. This page is here so you can tell which one you actually want, and because more than one of them is often the right answer.
 
