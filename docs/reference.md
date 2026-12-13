@@ -4,58 +4,18 @@ Every tool this extension registers, what it answers, and a short use case for e
 
 All of them are read-only except `typo3-profiler-start`, `-stop` and `typo3-render-page`. See [Security](background/security.md).
 
-The examples below omit `--format=toon` for readability. An assistant should pass it on every call: see [tool surface](background/tool-surface.md) for what the default format costs.
+The examples on the reference pages omit `--format=toon` for readability. An assistant should pass it on every call: see [tool surface](background/tool-surface.md) for what the default format costs.
 
 The example outputs come from the TYPO3 v13 test instance and are abridged: long lists and strings are cut and marked with `…`, the `_security_notice` text is shortened to `…`, and the host name and the extension's commit hash are replaced with placeholders. Each example is a separate call with its own arguments, so it can differ from the commands above it and from the other examples. Where sibling tools share a shape, one example stands for them. `typo3-records`, `typo3-logs-last-error`, `typo3-logs-search`, `typo3-backend-log`, `typo3-ordering-lint`, `typo3-xclasses`, `typo3-render-page`, `typo3-profiler-start` and `typo3-profiler-stop` have none: they return nothing representative on the test instance or change state.
 
 | Page | Tools |
 | --- | --- |
-| [Info and profiling](reference/profiling.md) | `typo3-info`, the request profiler |
+| [Info and profiling](reference/profiling.md) | `typo3-info` (start here), the request profiler |
 | [Pages, records and logs](reference/pages-and-logs.md) | Page composition, records, logs, backend log, rendering |
 | [Schema and configuration](reference/schema-and-configuration.md) | TCA, database schema, FlexForm, TypoScript, TSconfig, backend permissions |
 | [Fluid, icons and labels](reference/fluid-icons-labels.md) | Template resolution, namespaces, ViewHelpers, icons, labels |
 | [Runtime wiring](reference/runtime.md) | Backend modules, middlewares, events, sites, routes, commands, scheduler, configuration, services, XCLASSes |
 | [Upgrade](reference/upgrade.md) | Compatibility, wizards, extension scanner, changelog, deprecations |
-
-| Area | Tool |
-| --- | --- |
-| Start here | [`typo3-info`](reference/profiling.md#typo3-info) |
-| Profiling | [`typo3-profiler-latest` / `-list` / `-search` / `-get`](reference/profiling.md#typo3-profiler-latest---list---search---get) |
-| Profiling analysis | [`typo3-profiler-compare` / `-triage`](reference/profiling.md#typo3-profiler-compare---triage) |
-| Profiling control | [`typo3-profiler-start` / `-stop` / `-status`](reference/profiling.md#typo3-profiler-start---stop---status) |
-| Page | [`typo3-page`](reference/pages-and-logs.md#typo3-page) |
-| Records | [`typo3-records`](reference/pages-and-logs.md#typo3-records) |
-| Last error | [`typo3-logs-last-error`](reference/pages-and-logs.md#typo3-logs-last-error) |
-| Logs | [`typo3-logs-search` / `-tail` / `-by-level`](reference/pages-and-logs.md#typo3-logs-search---tail---by-level) |
-| Backend log | [`typo3-backend-log`](reference/pages-and-logs.md#typo3-backend-log) |
-| TCA | [`typo3-tca`](reference/schema-and-configuration.md#typo3-tca) |
-| Database | [`typo3-db-schema`](reference/schema-and-configuration.md#typo3-db-schema) |
-| FlexForm | [`typo3-flexform`](reference/schema-and-configuration.md#typo3-flexform) |
-| TypoScript | [`typo3-typoscript`](reference/schema-and-configuration.md#typo3-typoscript) |
-| TSconfig | [`typo3-tsconfig`](reference/schema-and-configuration.md#typo3-tsconfig) |
-| Backend permissions | [`typo3-be-permissions`](reference/schema-and-configuration.md#typo3-be-permissions) |
-| Fluid | [`typo3-fluid-resolve`](reference/fluid-icons-labels.md#typo3-fluid-resolve) |
-| Fluid | [`typo3-fluid-namespaces`](reference/fluid-icons-labels.md#typo3-fluid-namespaces) |
-| Fluid | [`typo3-viewhelpers`](reference/fluid-icons-labels.md#typo3-viewhelpers) |
-| Icons | [`typo3-icons`](reference/fluid-icons-labels.md#typo3-icons) |
-| Labels | [`typo3-labels`](reference/fluid-icons-labels.md#typo3-labels) |
-| Backend modules | [`typo3-backend-modules`](reference/runtime.md#typo3-backend-modules) |
-| Middlewares | [`typo3-middlewares`](reference/runtime.md#typo3-middlewares) |
-| Events | [`typo3-events`](reference/runtime.md#typo3-events) |
-| Ordering | [`typo3-ordering-lint`](reference/runtime.md#typo3-ordering-lint) |
-| Sites | [`typo3-site`](reference/runtime.md#typo3-site) |
-| Routing | [`typo3-route`](reference/runtime.md#typo3-route) |
-| Console | [`typo3-commands`](reference/runtime.md#typo3-commands) |
-| Scheduler | [`typo3-scheduler`](reference/runtime.md#typo3-scheduler) |
-| Configuration | [`typo3-config`](reference/runtime.md#typo3-config) |
-| Services | [`typo3-service`](reference/runtime.md#typo3-service) |
-| XCLASS | [`typo3-xclasses`](reference/runtime.md#typo3-xclasses) |
-| Upgrade | [`typo3-upgrade-compatibility`](reference/upgrade.md#typo3-upgrade-compatibility) |
-| Upgrade | [`typo3-upgrade-wizards`](reference/upgrade.md#typo3-upgrade-wizards) |
-| Upgrade | [`typo3-extension-scanner`](reference/upgrade.md#typo3-extension-scanner) |
-| Upgrade | [`typo3-changelog-search`](reference/upgrade.md#typo3-changelog-search) |
-| Deprecations | [`typo3-deprecations`](reference/upgrade.md#typo3-deprecations) |
-| Rendering | [`typo3-render-page`](reference/pages-and-logs.md#typo3-render-page) |
 
 ## Clusters that may have nothing to report yet
 
@@ -65,7 +25,7 @@ All `typo3-*` tools are always callable: `mate`'s tool list is fixed at discover
 
 ## Console commands
 
-The tools shell out to the installation's own console through `Typo3CliRunner`. The `typo3-ai-mate:*` commands behind them print raw JSON for the tools and refuse to run in a Production context; they are not meant to be called by hand. The profiler tools read profiles through the request profiler's `ProfileReader` and need no command.
+The tools shell out to the installation's own console through `Typo3CliRunner`. The `typo3-ai-mate:*` commands behind them print raw JSON and refuse to run in a Production context. They exist for the tools; `typo3-ai-mate:ordering:lint --strict` is also meant for CI. The profiler read tools and resources read profiles through the request profiler's `ProfileReader`, `typo3-profiler-status` reads the activation state file, and `typo3-profiler-start`/`-stop` call the profiler's own `profiler:activate`/`profiler:deactivate` commands.
 
 | Tool | Command |
 | --- | --- |

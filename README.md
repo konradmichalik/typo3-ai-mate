@@ -18,9 +18,6 @@ AI assistants normally read your raw source and config files and guess at the re
 
 This _dev-only_ extension hands the assistant that already-resolved state instead, through [`symfony/ai-mate`](https://github.com/symfony/ai-mate)'s `mate` CLI. It is usually cheaper too: a compact resolved summary costs far fewer tokens than having the assistant read and reason over the raw sources.
 
-> [!WARNING]
-> This package is in early development stage and may change significantly in the future. I am working steadily to release a stable version as soon as possible.
-
 > [!IMPORTANT]
 > This package is **disabled in the Production application context** (`Environment::getContext()->isProduction()`) for every tool that shells out to the console and for direct console calls. The 9 profiler tools and the profiler resources do not pass this gate. Development, including sub-contexts like `Development/DDEV`, and Testing are allowed. Tool calls see the `TYPO3_CONTEXT` of the Mate process. When it is not set there, they assume `Development`, unlike TYPO3 itself, which assumes `Production`. See [application context](docs/background.md#application-context).
 
@@ -34,11 +31,14 @@ This _dev-only_ extension hands the assistant that already-resolved state instea
 
 ## 🔥 Installation
 
+> [!WARNING]
+> This package is in early development stage and may change significantly in the future. I am working steadily to release a stable version as soon as possible.
+
 ### Requirements
 
-* TYPO3 13.4 LTS & 14.3 LTS
-* PHP 8.2+
-* Composer mode
+- TYPO3 13.4 LTS & 14.3 LTS
+- PHP 8.2+
+- Composer mode
 
 ### Composer
 
@@ -67,24 +67,7 @@ One command scaffolds the Mate workspace and materializes the agent instructions
 vendor/bin/typo3 typo3-ai-mate:install
 ```
 
-That is all it does: it runs `mate init` and `mate discover`. Re-run it after every `composer update` so changed tool descriptions reach `mate/AGENT_INSTRUCTIONS.md`, then reload your assistant.
-
-There is no server process to connect to. Your assistant calls the tools by running `vendor/bin/mate tools:call <name> --<param>=<value> --format=toon` as a shell command, guided by a managed `CLAUDE.md`/`AGENTS.md` block that `mate init` writes. An assistant that reads only its own file, such as `.cursor/rules`, needs that import added by hand.
-
-See [Connect an assistant](docs/usage.md#connect-an-assistant) for what exactly gets written and the Agent Skills that come along, and [Migration](docs/migration.md) for what to clean up when upgrading from 0.4 or earlier.
-
-## 📖 How it works
-
-The `typo3-*` tools run in the Mate process, invoked per call by `vendor/bin/mate tools:call`. They boot no TYPO3: they reach it by shelling out to `vendor/bin/typo3 <command>` and reading its JSON, or by reading profile artifacts directly.
-
-```mermaid
-flowchart LR
-    A["AI agent (e.g. Claude)"] -->|"vendor/bin/mate tools:call"| B["Mate process (typo3-* tools)"]
-    B -->|shell out| C["TYPO3 process (vendor/bin/typo3)"]
-    C -->|JSON| B
-```
-
-Details, including why tool descriptions cannot carry runtime state, are in [Background](docs/background.md#how-it-works).
+It runs `mate init` and `mate discover`. Re-run it after every `composer update`, then reload your assistant. Assistants that read only their own file, such as `.cursor/rules`, need the import added by hand. Details in [Connect an assistant](docs/usage.md#connect-an-assistant); upgrading from 0.4 or earlier needs a [cleanup](docs/migration.md).
 
 ## 📚 Documentation
 

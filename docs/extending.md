@@ -37,7 +37,7 @@ $this->typo3->jsonOrError('myext:something', [$pageId], ['path' => $path, 'full'
 
 Use `jsonOrError()` rather than `json()` in a tool: `json()` throws a `RuntimeException` when the command fails, while `jsonOrError()` returns an `{"error": "..."}` envelope that `ToolResult` reports as `unsupported` with the reason, as the built-in tools do.
 
-## Write the backing command
+## Full recipe
 
 1. A TYPO3 console command that extends `Command\AbstractJsonCommand` and prints **raw JSON** through `emit()`. No `SymfonyStyle`: it decorates the output and breaks parsing. The base class also gives it the Production gate (see [Security](background/security.md)).
 1. A `#[MateTool]` class injecting `Typo3CliRunner`, returning its response through `ToolResult::from()`/`::untrusted()` (see [Untrusted data](background/security.md#untrusted-data) for which one).

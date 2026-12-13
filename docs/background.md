@@ -45,7 +45,7 @@ If you add a tool whose usefulness depends on runtime state, follow this pattern
 ## Why there is no MCP server any more
 
 > [!NOTE]
-> This was an upstream decision in `symfony/ai-mate` 0.13, not one this extension made. The reasoning is worth knowing, because it explains why the agent instructions above matter so much more than they used to.
+> This was an upstream decision in `symfony/ai-mate` 0.13, not one this extension made. The reasoning is worth knowing, because it explains why the agent instructions written by `mate discover` ([What gets written](usage.md#what-gets-written)) matter so much more than they used to.
 >
 > Mate previously shipped as an MCP server. Upstream replaced it with a plain CLI **plus a discovery layer**, and argued that the two only work together: in their controlled comparison the bare CLI was invoked **0 out of 30 times**. It was installed, working and invisible, performing no better than not having Mate at all. With the materialised agent instructions and skills on top, the same CLI became clearly effective.
 >

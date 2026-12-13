@@ -112,37 +112,35 @@ composer cgl analyze
 
 A release has no branch and no pull request. Once the feature pull requests it contains are merged, the version bump is committed directly on `main`, and the tag goes on exactly that commit.
 
-```bash
-# 1. Bump the version in composer.json, composer.lock and ext_emconf.php
-composer bump-version 0.5.0
-```
+1. Bump the version in `composer.json`, `composer.lock` and `ext_emconf.php`:
 
-`composer bump-version` covers only those three files, so two `CHANGELOG.md` edits stay manual:
+   ```bash
+   composer bump-version 0.5.0
+   ```
 
-2. Rename the `## [Unreleased]` heading to `## [0.5.0] - YYYY-MM-DD`.
-3. At the bottom, point `[Unreleased]` at the new tag and add a `[0.5.0]` compare link:
+   `composer bump-version` covers only those three files, so the two `CHANGELOG.md` edits below stay manual.
+1. Rename the `## [Unreleased]` heading to `## [0.5.0] - YYYY-MM-DD`. The heading cannot be automated through `version-bumper.yaml`: a `filesToModify` pattern replaces text that already contains a version, and the literal word `Unreleased` is not version-shaped.
+1. At the bottom, point `[Unreleased]` at the new tag and add a `[0.5.0]` compare link:
 
-```markdown
-[Unreleased]: https://github.com/konradmichalik/typo3-ai-mate/compare/0.5.0...HEAD
-[0.5.0]: https://github.com/konradmichalik/typo3-ai-mate/compare/0.4.0...0.5.0
-```
+   ```markdown
+   [Unreleased]: https://github.com/konradmichalik/typo3-ai-mate/compare/0.5.0...HEAD
+   [0.5.0]: https://github.com/konradmichalik/typo3-ai-mate/compare/0.4.0...0.5.0
+   ```
 
-The heading cannot be automated through `version-bumper.yaml`: a `filesToModify` pattern replaces text that already contains a version, and the literal word `Unreleased` is not version-shaped.
+1. Commit on `main` as `release: version 0.5.0`, check that this commit is `HEAD`, then tag and push both:
 
-4. Commit on `main` as `release: version 0.5.0`, check that this commit is `HEAD`, then tag and push both:
-
-```bash
-git tag 0.5.0
-git push origin main 0.5.0
-```
+   ```bash
+   git tag 0.5.0
+   git push origin main 0.5.0
+   ```
 
 The tag push triggers `release.yml`, which creates the GitHub release and publishes to TER. A tag on any other commit publishes that commit, and a TER version cannot be uploaded twice.
 
 ## Submit a pull request
 
 1. Create a feature branch.
-2. Add tests for your change and keep the existing suite green.
-3. Run the CGL checks (`composer cgl lint` / `composer cgl sca`).
-4. Open a pull request with a clear description.
+1. Add tests for your change and keep the existing suite green.
+1. Run the CGL checks (`composer cgl lint` / `composer cgl sca`).
+1. Open a pull request with a clear description.
 
 Update the matching page in [docs/](docs/README.md) in the same pull request when a change affects a tool, its output or a command. A new tool gets an entry in the matching [reference](docs/reference.md) page and belongs in the routing table of `INSTRUCTIONS.md`, which assistants read at session start.

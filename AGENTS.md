@@ -13,7 +13,7 @@ Guidance for coding agents working in this repository.
 
 ## Structure
 
-```
+```text
 Classes/
   Mcp/            Tool and resource classes exposed through ai-mate (scan dir in composer.json)
   Command/        TYPO3 CLI commands backing the tools
@@ -35,7 +35,7 @@ docs/             Documentation on the repo-docs chapter catalog, indexed in doc
 .ddev/            DDEV setup with multi-version TYPO3 instances under .Build/
 ```
 
-The `Classes/Mcp` tools are read-only views of runtime state. Application-derived output is wrapped as untrusted data, `typo3-records` redacts backend user PII, `typo3-backend-log` never returns user ids or IP addresses and `typo3-render-page` guards against SSRF. Keep these guarantees when changing or adding tools.
+The `Classes/Mcp` tools are read-only views of runtime state, except `typo3-profiler-start`, `-stop` and `typo3-render-page`. Application-derived output is wrapped as untrusted data, `typo3-records` redacts backend user PII, `typo3-backend-log` never returns user ids or IP addresses and `typo3-render-page` guards against SSRF. Keep these guarantees when changing or adding tools.
 
 A change to a tool, its output or a command updates the matching page under `docs/` in the same commit.
 
