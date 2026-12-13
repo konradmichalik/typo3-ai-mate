@@ -12,6 +12,7 @@
 /composer.lock               export-ignore
 /CODE_OF_CONDUCT.md          export-ignore
 /CONTRIBUTING.md             export-ignore
+/docs                        export-ignore
 /packaging_exclude.php       export-ignore
 /phpunit.functional.xml      export-ignore
 /phpunit.xml                 export-ignore
