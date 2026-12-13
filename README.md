@@ -29,8 +29,8 @@ This _dev-only_ extension hands the assistant that already-resolved state instea
 - **45 diagnostic tools** over the resolved runtime state: TCA, page composition, records, TypoScript, TSconfig, Fluid resolution, PSR-15 and PSR-14 chains, logs, per-request profiles, DI services and more. All but three are [read-only](docs/background/security.md#read-only-by-default). See the [tool reference](docs/reference.md).
 - **Answers, not empty structures.** A miss reports `registered: false` or `unsupported` with a reason, so an assistant stops instead of retrying with different arguments.
 - **Prompt-injection aware.** Output captured from the installation arrives wrapped as [untrusted data](docs/background/security.md#untrusted-data), never as instructions.
-- **Diagnose without booting TYPO3 twice.** The tools shell out to the installation's own console, so they report what it actually computed. See [how it works](docs/background.md).
-- **Upgrade support**: static breaking-change scan, outstanding wizards, runtime deprecations with own-code origins, and offline changelog search. See [use cases](docs/usage.md).
+- **Diagnose without booting TYPO3 twice.** The tools shell out to the installation's own console, so they report what it actually computed. See [how it works](docs/background.md#how-it-works).
+- **Upgrade support**: static breaking-change scan, outstanding wizards, runtime deprecations with own-code origins, and offline changelog search. See [Prepare a major upgrade](docs/usage.md#prepare-a-major-upgrade).
 
 ## 🔥 Installation
 
@@ -71,7 +71,7 @@ That is all it does: it runs `mate init` and `mate discover`. Re-run it after ev
 
 There is no server process to connect to. Your assistant calls the tools by running `vendor/bin/mate tools:call <name> --<param>=<value> --format=toon` as a shell command, guided by a managed `CLAUDE.md`/`AGENTS.md` block that `mate init` writes. An assistant that reads only its own file, such as `.cursor/rules`, needs that import added by hand.
 
-See [connecting an assistant](docs/usage.md) for what exactly gets written, the Agent Skills that come along, and what to clean up when upgrading from 0.4 or earlier.
+See [Connect an assistant](docs/usage.md#connect-an-assistant) for what exactly gets written and the Agent Skills that come along, and [Migration](docs/migration.md) for what to clean up when upgrading from 0.4 or earlier.
 
 ## 📖 How it works
 
@@ -84,20 +84,17 @@ flowchart LR
     C -->|JSON| B
 ```
 
-Details, including why tool descriptions cannot carry runtime state, are in [how it works](docs/background.md).
+Details, including why tool descriptions cannot carry runtime state, are in [Background](docs/background.md#how-it-works).
 
 ## 📚 Documentation
 
-| Page | What is inside |
+| Chapter | What's inside |
 | --- | --- |
-| [Tool reference](docs/reference.md) | Every tool, what it answers, and which clusters can come back empty |
-| [Connecting an assistant](docs/usage.md) | What `mate init`/`discover` write, Agent Skills, upgrading from 0.4 |
-| [How it works](docs/background.md) | The two-process architecture and why descriptions are static |
-| [Security](docs/background/security.md) | Trust boundary, guards, and the untrusted-data envelope |
-| [Use cases](docs/usage.md) | Slow page, error page, major upgrade, and the `request_id` anchor |
+| [Usage](docs/usage.md) | Connecting an assistant, Agent Skills, and the flows for a slow page, an error page and a major upgrade |
+| [Reference](docs/reference.md) | Every tool, what it answers, and the console commands behind them |
 | [Extending](docs/extending.md) | Writing your own `typo3-*` tool against `Typo3CliRunner` |
-| [Tool surface](docs/background/tool-surface.md) | What the tool count costs a session, measured rather than argued |
-| [Related projects](docs/background/comparison.md) | How this compares to dev-companion, the MCP servers that write content, and other ai-mate bridges |
+| [Migration](docs/migration.md) | Upgrading from 0.4 or earlier |
+| [Background](docs/background.md) | How it works, security, tool surface and comparison with related projects |
 
 ## 🧑‍💻 Contributing
 

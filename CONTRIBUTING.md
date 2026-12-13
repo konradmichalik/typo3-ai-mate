@@ -108,13 +108,6 @@ composer cgl migration
 composer cgl analyze
 ```
 
-## Pull requests
-
-1. Create a feature branch.
-2. Add tests for your change and keep the existing suite green.
-3. Run the CGL checks (`composer cgl lint` / `composer cgl sca`).
-4. Open a pull request with a clear description.
-
 ## Releasing
 
 A release has no branch and no pull request. Once the feature pull requests it contains are merged, the version bump is committed directly on `main`, and the tag goes on exactly that commit.
@@ -144,3 +137,12 @@ git push origin main 0.5.0
 ```
 
 The tag push triggers `release.yml`, which creates the GitHub release and publishes to TER. A tag on any other commit publishes that commit, and a TER version cannot be uploaded twice.
+
+## Submit a pull request
+
+1. Create a feature branch.
+2. Add tests for your change and keep the existing suite green.
+3. Run the CGL checks (`composer cgl lint` / `composer cgl sca`).
+4. Open a pull request with a clear description.
+
+Update the matching page in [docs/](docs/README.md) in the same pull request when a change affects a tool, its output or a command. A new tool gets an entry in the matching [reference](docs/reference.md) page and belongs in the routing table of `INSTRUCTIONS.md`, which assistants read at session start.
