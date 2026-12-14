@@ -48,7 +48,7 @@ return [
         'phpunit.xml',
         'rector.php',
         'renovate.json',
-        // tailor matches a case-insensitive basename suffix, a plain 'SECURITY.md' would also drop docs/security.md.
+        // tailor matches a case-insensitive basename suffix, a plain 'SECURITY.md' would also drop docs/background/security.md.
         '(?-i)^SECURITY\.md',
         'version-bumper.yaml',
     ],

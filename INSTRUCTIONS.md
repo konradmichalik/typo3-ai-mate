@@ -10,7 +10,7 @@ Pass `--format=toon` on `tools:call`, `tools:inspect` and `tools:list`, it is
 the most compact format and still parseable (fall back to `--format=json` if a
 payload does not round-trip):
 
-```
+```bash
 vendor/bin/mate tools:call typo3-middlewares --format=toon
 ```
 

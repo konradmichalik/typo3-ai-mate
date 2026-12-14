@@ -13,7 +13,7 @@ Guidance for coding agents working in this repository.
 
 ## Structure
 
-```
+```text
 Classes/
   Mcp/            Tool and resource classes exposed through ai-mate (scan dir in composer.json)
   Command/        TYPO3 CLI commands backing the tools
@@ -31,11 +31,13 @@ Tests/
   CGL/            Separate composer project for code style, static analysis and rector
 INSTRUCTIONS.md   Tool instructions shipped to assistants via extra.ai-mate.instructions (always loaded, size budget enforced by a unit test)
 skills/           On-demand Agent Skills shipped via extra.ai-mate.skills (coding conventions, major upgrade)
-docs/             Documentation
+docs/             Documentation on the repo-docs chapter catalog, indexed in docs/README.md
 .ddev/            DDEV setup with multi-version TYPO3 instances under .Build/
 ```
 
-The `Classes/Mcp` tools are read-only views of runtime state. Application-derived output is wrapped as untrusted data, `typo3-records` redacts backend user PII, `typo3-backend-log` never returns user ids or IP addresses and `typo3-render-page` guards against SSRF. Keep these guarantees when changing or adding tools.
+The `Classes/Mcp` tools are read-only views of runtime state, except `typo3-profiler-start`, `-stop` and `typo3-render-page`. Application-derived output is wrapped as untrusted data, `typo3-records` redacts backend user PII, `typo3-backend-log` never returns user ids or IP addresses and `typo3-render-page` guards against SSRF. Keep these guarantees when changing or adding tools.
+
+A change to a tool, its output or a command updates the matching page under `docs/` in the same commit.
 
 `INSTRUCTIONS.md` is loaded into every session and capped by `Tests/Unit/InstructionsBudgetTest.php` (6,500 bytes). Put detail that only matters for one task into a skill under `skills/<name>/SKILL.md` (front matter `name` equal to the directory, description under 250 characters), not into `INSTRUCTIONS.md`. Check with `vendor/bin/mate skills:list`.
 

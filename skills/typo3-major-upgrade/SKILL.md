@@ -13,12 +13,12 @@ changelog.
    extensions do not allow the target version at all (`blocking` first, `unknown`
    when no constraint is declared). Offline, so it cannot tell whether a newer
    release of a blocking extension exists.
-2. `typo3-extension-scanner extension=<key>`: which of your lines break or are
+1. `typo3-extension-scanner extension=<key>`: which of your lines break or are
    deprecated in the installed target version. Omit `extension` to sweep every
    non-core extension at once.
-3. `typo3-changelog-search query="<the affected class/method/hook>"`: the
-   migration path for a hit from (2), read from the installed core's own changelog.
-4. `typo3-upgrade-wizards`: which migrations are still `AVAILABLE`. Read-only;
+1. `typo3-changelog-search query="<the affected class/method/hook>"`: the
+   migration path for a hit from `typo3-extension-scanner`, read from the installed core's own changelog.
+1. `typo3-upgrade-wizards`: which migrations are still `AVAILABLE`. Read-only;
    never run wizards autonomously.
-5. `typo3-deprecations`: what logged a deprecation at runtime. Feed a hit back
-   into (3).
+1. `typo3-deprecations`: what logged a deprecation at runtime. Feed a hit back
+   into `typo3-changelog-search`.
