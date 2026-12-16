@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0c077a9e78bf0a036645de81043ce03f",
+    "content-hash": "986dfd645b8542cd7490b837f2c5c719",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -7261,16 +7261,16 @@
         },
         {
             "name": "konradmichalik/ttt",
-            "version": "0.9.0",
+            "version": "0.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/konradmichalik/ttt.git",
-                "reference": "66ced8610e8017134b01e713bbc43a3f32bf7d6e"
+                "reference": "eb530c3718eec423119f497ad5f287e923aa2671"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/konradmichalik/ttt/zipball/66ced8610e8017134b01e713bbc43a3f32bf7d6e",
-                "reference": "66ced8610e8017134b01e713bbc43a3f32bf7d6e",
+                "url": "https://api.github.com/repos/konradmichalik/ttt/zipball/eb530c3718eec423119f497ad5f287e923aa2671",
+                "reference": "eb530c3718eec423119f497ad5f287e923aa2671",
                 "shasum": ""
             },
             "require": {
@@ -7337,9 +7337,10 @@
             ],
             "support": {
                 "issues": "https://github.com/konradmichalik/ttt/issues",
-                "source": "https://github.com/konradmichalik/ttt/tree/0.9.0"
+                "source": "https://github.com/konradmichalik/ttt/tree/0.10.0"
             },
-            "time": "2026-11-30T14:41:43+00:00"
+            "time": "2026-12-14T10:13:53+00:00",
+            "published-time": "2026-12-14T10:18:09+00:00"
         },
         {
             "name": "myclabs/deep-copy",
