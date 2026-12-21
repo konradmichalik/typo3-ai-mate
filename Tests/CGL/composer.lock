@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "98709759020059b2de3d53d8b381a2e1",
+    "content-hash": "17178a244cef9a0428896798f674920e",
     "packages": [],
     "packages-dev": [
         {
@@ -2695,11 +2695,11 @@
         },
         {
             "name": "phpstan/phpstan",
-            "version": "2.3.1",
+            "version": "2.4.0",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/6155239b488e95d26d1ebd95c6b4bb294d7f09db",
-                "reference": "6155239b488e95d26d1ebd95c6b4bb294d7f09db",
+                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/ea68c21b4f16a6969196a8c663dcf58e7bae5504",
+                "reference": "ea68c21b4f16a6969196a8c663dcf58e7bae5504",
                 "shasum": ""
             },
             "require": {
@@ -2755,8 +2755,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-08T21:09:11+00:00",
-            "published-time": "2026-10-08T21:09:23+00:00"
+            "time": "2026-12-04T09:27:29+00:00",
+            "published-time": "2026-12-04T09:28:08+00:00"
         },
         {
             "name": "phpstan/phpstan-deprecation-rules",
@@ -3914,21 +3914,21 @@
         },
         {
             "name": "shipmonk/dead-code-detector",
-            "version": "1.5.0",
+            "version": "1.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/shipmonk-rnd/dead-code-detector.git",
-                "reference": "0ea12622b5e61c390a0695e08c67fedaa3d3dd30"
+                "reference": "1aa136021952df09caad0c415d3cf6662e466265"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/shipmonk-rnd/dead-code-detector/zipball/0ea12622b5e61c390a0695e08c67fedaa3d3dd30",
-                "reference": "0ea12622b5e61c390a0695e08c67fedaa3d3dd30",
+                "url": "https://api.github.com/repos/shipmonk-rnd/dead-code-detector/zipball/1aa136021952df09caad0c415d3cf6662e466265",
+                "reference": "1aa136021952df09caad0c415d3cf6662e466265",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.1",
-                "phpstan/phpstan": "^2.1.41"
+                "phpstan/phpstan": "^2.3.6"
             },
             "require-dev": {
                 "behat/behat": "^3.14",
@@ -3999,10 +3999,10 @@
             ],
             "support": {
                 "issues": "https://github.com/shipmonk-rnd/dead-code-detector/issues",
-                "source": "https://github.com/shipmonk-rnd/dead-code-detector/tree/1.5.0"
+                "source": "https://github.com/shipmonk-rnd/dead-code-detector/tree/1.6.1"
             },
-            "time": "2026-12-02T15:54:57+00:00",
-            "published-time": "2026-12-03T09:15:42+00:00"
+            "time": "2026-12-16T15:25:03+00:00",
+            "published-time": "2026-12-16T15:33:19+00:00"
         },
         {
             "name": "spaze/phpstan-disallowed-calls",
