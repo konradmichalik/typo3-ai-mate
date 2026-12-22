@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
 use Rector\PostRector\Rector\NameImportingPostRector;
-use Rector\Set\ValueObject\LevelSetList;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\ValueObject\PhpVersion;
 use Ssch\TYPO3Rector\CodeQuality\General\ExtEmConfRector;
 use Ssch\TYPO3Rector\Configuration\Typo3Option;
+use Ssch\TYPO3Rector\Notifications\Christmas2026;
 use Ssch\TYPO3Rector\Set\{Typo3LevelSetList, Typo3SetList};
 use Ssch\TYPO3Rector\TYPO311\v0\DateTimeAspectInsteadOfGlobalsExecTimeRector;
 
@@ -35,8 +35,8 @@ return RectorConfig::configure()
         Typo3SetList::CODE_QUALITY,
         Typo3SetList::GENERAL,
         Typo3LevelSetList::UP_TO_TYPO3_13,
-        LevelSetList::UP_TO_PHP_82,
     ])
+    ->withPhpSets(php82: true)
     ->withPHPStanConfigs([
         Typo3Option::PHPSTAN_FOR_RECTOR_PATH,
     ])
@@ -53,6 +53,8 @@ return RectorConfig::configure()
         // Configuration/Mate.php targets the Symfony DI container of the Mate
         // process, not TYPO3 — keep it out of the TYPO3-oriented rector run.
         $rootPath.'/Configuration/Mate.php',
+        // Prints a donation banner and calls exit(1), which fails CI.
+        Christmas2026::class,
         // The unbooted TypoScript resolver reads the global on TYPO3 13, and there is no
         // Context to take the timestamp from in this unit test.
         DateTimeAspectInsteadOfGlobalsExecTimeRector::class => [
