@@ -26,13 +26,13 @@ use function str_contains;
  */
 final class ListInput
 {
-    private const SUGGESTION_LIMIT = 5;
+    private const int SUGGESTION_LIMIT = 5;
 
     /**
      * Levenshtein distance beyond which a name is a different one rather than a
      * typo of the one asked for.
      */
-    private const SUGGESTION_DISTANCE = 6;
+    private const int SUGGESTION_DISTANCE = 6;
 
     /**
      * @return list<string>

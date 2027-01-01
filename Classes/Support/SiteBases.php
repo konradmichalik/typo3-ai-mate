@@ -36,7 +36,7 @@ use function strlen;
 final class SiteBases
 {
     // A host-less base matches any host, so any origin reaches it.
-    private const HOSTLESS_ORIGIN = 'http://localhost';
+    private const string HOSTLESS_ORIGIN = 'http://localhost';
 
     /**
      * @param list<Site> $sites

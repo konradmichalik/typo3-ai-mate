@@ -26,9 +26,9 @@ use PHPUnit\Framework\TestCase;
  */
 final class RecordSchemaTest extends TestCase
 {
-    private const COLUMNS = ['uid', 'pid', 'header', 'CType', 'bodytext', 'hidden', 'deleted', 'starttime', 'endtime', 'fe_group', 'tstamp', 'sorting'];
+    private const array COLUMNS = ['uid', 'pid', 'header', 'CType', 'bodytext', 'hidden', 'deleted', 'starttime', 'endtime', 'fe_group', 'tstamp', 'sorting'];
 
-    private const CTRL = [
+    private const array CTRL = [
         'label' => 'header',
         'type' => 'CType',
         'sortby' => 'sorting',

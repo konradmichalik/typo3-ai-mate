@@ -28,12 +28,12 @@ use function strlen;
  */
 final readonly class DeprecationOriginResolver
 {
-    private const MAX_ORIGINS = 5;
+    private const int MAX_ORIGINS = 5;
 
     /**
      * Tokens that match the identifier patterns but carry no locating value.
      */
-    private const STOP_WORDS = ['typo3', 'getInstance', '__construct'];
+    private const array STOP_WORDS = ['typo3', 'getInstance', '__construct'];
 
     /**
      * @param list<array{path: string, label: string, content?: string}> $ownFiles indexed own-code files; `content` is an optional pre-read cache, otherwise the file is read from `path` on demand

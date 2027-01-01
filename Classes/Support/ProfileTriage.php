@@ -33,10 +33,10 @@ use function sprintf;
  */
 final class ProfileTriage
 {
-    private const OUTLIER_FACTOR = 2.0;
-    private const N_PLUS_ONE_THRESHOLD = 10;
-    private const ERROR_LEVELS = ['emergency', 'alert', 'critical', 'error'];
-    private const DEPRECATION_COMPONENT = 'TYPO3.CMS.deprecations';
+    private const float OUTLIER_FACTOR = 2.0;
+    private const int N_PLUS_ONE_THRESHOLD = 10;
+    private const array ERROR_LEVELS = ['emergency', 'alert', 'critical', 'error'];
+    private const string DEPRECATION_COMPONENT = 'TYPO3.CMS.deprecations';
 
     /**
      * Profiles without any reason are left out. Failures (5xx, exceptions,

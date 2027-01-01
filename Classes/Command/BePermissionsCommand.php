@@ -49,7 +49,7 @@ use function sprintf;
 )]
 final class BePermissionsCommand extends AbstractJsonCommand
 {
-    private const PAGE_PERMISSIONS = [
+    private const array PAGE_PERMISSIONS = [
         Permission::PAGE_SHOW => 'show',
         Permission::PAGE_EDIT => 'edit',
         Permission::PAGE_DELETE => 'delete',
@@ -61,12 +61,12 @@ final class BePermissionsCommand extends AbstractJsonCommand
      * A group is evaluated as the only group of a user that exists nowhere: no
      * page can be owned by uid -1, so only group and everybody bits apply.
      */
-    private const VIRTUAL_USER_UID = -1;
+    private const int VIRTUAL_USER_UID = -1;
 
     /**
      * be_users.options bits 1 and 2: take page and file mounts from the groups.
      */
-    private const MOUNTS_FROM_GROUPS = 3;
+    private const int MOUNTS_FROM_GROUPS = 3;
 
     public function __construct(
         private readonly ConnectionPool $connectionPool,

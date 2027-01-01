@@ -28,7 +28,7 @@ use function sprintf;
  */
 final readonly class Typo3CliRunner
 {
-    private const TIMEOUT_SECONDS = 120;
+    private const int TIMEOUT_SECONDS = 120;
 
     public function __construct(private string $rootDir) {}
 

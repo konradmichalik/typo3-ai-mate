@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class RecordQueryInputTest extends TestCase
 {
-    private const COLUMNS = ['uid', 'pid', 'header', 'CType', 'hidden'];
+    private const array COLUMNS = ['uid', 'pid', 'header', 'CType', 'hidden'];
 
     #[Test]
     public function intOptionReturnsNullIntOrThrows(): void

@@ -28,7 +28,7 @@ use Symfony\Component\Process\Process;
  */
 final readonly class MateCliRunner
 {
-    private const TIMEOUT_SECONDS = 120;
+    private const int TIMEOUT_SECONDS = 120;
 
     /**
      * @param float $timeoutSeconds overrides the process timeout; test-only seam

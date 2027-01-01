@@ -33,9 +33,9 @@ final class LabelLookup
      * duplicated so a domain reference is recognised on v13 too, where it is
      * answered with a hint instead of a lookup.
      */
-    private const DOMAIN = '/^[a-z0-9_]+(\.[a-z0-9_]+)+$/';
+    private const string DOMAIN = '/^[a-z0-9_]+(\.[a-z0-9_]+)+$/';
 
-    private const LOCALE = '/^[a-z]{2,3}(?:[_-][A-Za-z]{2,4})?$/';
+    private const string LOCALE = '/^[a-z]{2,3}(?:[_-][A-Za-z]{2,4})?$/';
 
     /**
      * Splits `LLL:EXT:<ext>/<path>.xlf:<key>` or a v14 translation domain

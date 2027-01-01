@@ -29,8 +29,8 @@ use function sprintf;
  */
 final readonly class ProfileProvider
 {
-    public const RESOURCE_SCHEME = 'typo3-profiler';
-    private const SUPPORTED_SCHEMA_VERSION = 1;
+    public const string RESOURCE_SCHEME = 'typo3-profiler';
+    private const int SUPPORTED_SCHEMA_VERSION = 1;
 
     /**
      * Profile fields whose string value may carry PII/credentials and is redacted
@@ -38,7 +38,7 @@ final readonly class ProfileProvider
      * routinely hold tokens/emails) and raw SQL (literal values in un-parameterised
      * statements).
      */
-    private const REDACTED_KEYS = ['url', 'sql'];
+    private const array REDACTED_KEYS = ['url', 'sql'];
 
     private ProfileReader $reader;
 

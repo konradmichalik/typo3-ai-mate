@@ -34,13 +34,13 @@ final class KeyPolicy
     /**
      * Substring match on the normalized name.
      */
-    private const FRAGMENTS = ['pass', 'pwd', 'authorization', 'secret', 'token', 'credential', 'encryption', 'private', 'apikey', 'authcode'];
+    private const array FRAGMENTS = ['pass', 'pwd', 'authorization', 'secret', 'token', 'credential', 'encryption', 'private', 'apikey', 'authcode'];
 
     /**
      * Suffix match on the normalized name, so `licenseKey` and `deeplApiKey`
      * are caught without flagging every name that merely contains "key".
      */
-    private const SUFFIXES = ['key', 'dsn'];
+    private const array SUFFIXES = ['key', 'dsn'];
 
     public static function isSensitive(string $name): bool
     {

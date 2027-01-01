@@ -34,13 +34,13 @@ final class RecordSchema
      * User tables whose personal-data columns are masked by default, so GDPR-
      * relevant fields never reach the AI client.
      */
-    private const PII_TABLES = ['fe_users', 'be_users'];
+    private const array PII_TABLES = ['fe_users', 'be_users'];
 
     /**
      * Personal-data columns of the user tables (matched case-insensitively).
      * Deliberately excludes `username` so records stay identifiable for debugging.
      */
-    private const PII_COLUMNS = ['email', 'name', 'first_name', 'middle_name', 'last_name', 'realname', 'address', 'city', 'zip', 'country', 'telephone', 'fax', 'title', 'company', 'www', 'image'];
+    private const array PII_COLUMNS = ['email', 'name', 'first_name', 'middle_name', 'last_name', 'realname', 'address', 'city', 'zip', 'country', 'telephone', 'fax', 'title', 'company', 'www', 'image'];
 
     /**
      * Columns withheld per table. For `sys_log` and `tx_scheduler_task` a
@@ -49,7 +49,7 @@ final class RecordSchema
      * copies of user data, as noted per entry. Table and column names are
      * matched case-insensitively.
      */
-    private const WITHHELD_COLUMNS = [
+    private const array WITHHELD_COLUMNS = [
         'sys_log' => ['userid', 'ip', 'workspace', 'log_data', 'data'],
         // v14 `execution_details` (interval, cron, start) is schedule config
         // without a payload and stays readable; unverified against core SQL.
@@ -72,12 +72,12 @@ final class RecordSchema
      * name a row, not a secret. Scoped to their table, so an extension column of
      * the same name stays masked. The registry value is withheld above.
      */
-    private const IDENTIFIER_COLUMNS = [
+    private const array IDENTIFIER_COLUMNS = [
         'sys_registry' => ['entry_key'],
         'sys_refindex' => ['softref_key'],
     ];
 
-    private const DEDICATED_TOOLS = [
+    private const array DEDICATED_TOOLS = [
         'sys_log' => 'typo3-backend-log',
         'tx_scheduler_task' => 'typo3-scheduler',
     ];
@@ -88,8 +88,8 @@ final class RecordSchema
      * so returning them would enable session hijacking if the value reaches an
      * AI conversation log. Matched case-insensitively.
      */
-    private const BLOCKED_TABLES = ['be_sessions', 'fe_sessions'];
-    private const BLOCKED_TABLE_SUFFIX = '_sessions';
+    private const array BLOCKED_TABLES = ['be_sessions', 'fe_sessions'];
+    private const string BLOCKED_TABLE_SUFFIX = '_sessions';
 
     /**
      * Bookkeeping columns that carry no answer to any question a caller asks a
@@ -97,8 +97,8 @@ final class RecordSchema
      * escaped JSON blob, and the workspace columns describe versioning state.
      * Left out of a full selection unless asked for by name.
      */
-    private const BOOKKEEPING_COLUMNS = ['l18n_diffsource'];
-    private const BOOKKEEPING_PREFIX = 't3ver_';
+    private const array BOOKKEEPING_COLUMNS = ['l18n_diffsource'];
+    private const string BOOKKEEPING_PREFIX = 't3ver_';
 
     /**
      * Whether a table must not be queried at all (session storage).

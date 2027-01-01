@@ -36,7 +36,7 @@ final class FlexFormCommandTest extends FunctionalTestCase
      * settings.maxItems, while the record below still stores settings.limit —
      * the rename this tool exists to surface.
      */
-    private const DATA_STRUCTURE = <<<'XML'
+    private const string DATA_STRUCTURE = <<<'XML'
         <T3DataStructure>
             <sheets>
                 <sDEF>
@@ -63,7 +63,7 @@ final class FlexFormCommandTest extends FunctionalTestCase
         </T3DataStructure>
         XML;
 
-    private const STORED_FLEXFORM = <<<'XML'
+    private const string STORED_FLEXFORM = <<<'XML'
         <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
         <T3FlexForms>
             <data>
@@ -85,7 +85,7 @@ final class FlexFormCommandTest extends FunctionalTestCase
      * A section stores its items as nested arrays rather than as a scalar value,
      * and the item content is arbitrary editor input.
      */
-    private const STORED_SECTION = <<<'XML'
+    private const string STORED_SECTION = <<<'XML'
         <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
         <T3FlexForms>
             <data>
@@ -112,7 +112,7 @@ final class FlexFormCommandTest extends FunctionalTestCase
      * values without a single match are what a record looks like when it
      * resolves to a different structure than the one being read.
      */
-    private const STORED_FOREIGN = <<<'XML'
+    private const string STORED_FOREIGN = <<<'XML'
         <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
         <T3FlexForms>
             <data>
@@ -134,7 +134,7 @@ final class FlexFormCommandTest extends FunctionalTestCase
      * arrives as an int rather than a string and must survive presentation
      * without being pushed through the string truncation path.
      */
-    private const STORED_TYPED = <<<'XML'
+    private const string STORED_TYPED = <<<'XML'
         <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
         <T3FlexForms>
             <data>

@@ -27,7 +27,7 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
  */
 final class LabelsCommandTest extends FunctionalTestCase
 {
-    private const FILE = 'EXT:labels_fixture/Resources/Private/Language/locallang.xlf';
+    private const string FILE = 'EXT:labels_fixture/Resources/Private/Language/locallang.xlf';
 
     protected bool $initializeDatabase = false;
 

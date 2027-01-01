@@ -45,8 +45,8 @@ use function sprintf;
 )]
 final class FlexFormCommand extends AbstractJsonCommand
 {
-    private const VALUE_LIMIT = 200;
-    private const NESTED_VALUE = '[section or container content, not descended into]';
+    private const int VALUE_LIMIT = 200;
+    private const string NESTED_VALUE = '[section or container content, not descended into]';
 
     public function __construct(
         private readonly ConnectionPool $connectionPool,

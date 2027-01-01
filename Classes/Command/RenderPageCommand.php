@@ -45,7 +45,7 @@ final class RenderPageCommand extends AbstractJsonCommand
      * Per-request wall-clock cap so a hanging frontend request fails fast with a
      * readable error instead of stalling until the 120 s process timeout.
      */
-    private const REQUEST_TIMEOUT_SECONDS = 60;
+    private const int REQUEST_TIMEOUT_SECONDS = 60;
 
     private readonly LogsCommand $logSearch;
 

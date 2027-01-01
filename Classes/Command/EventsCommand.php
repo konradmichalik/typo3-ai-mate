@@ -35,7 +35,7 @@ use function is_string;
 )]
 final class EventsCommand extends AbstractJsonCommand
 {
-    private const MAX_EVENTS = 100;
+    private const int MAX_EVENTS = 100;
 
     public function __construct(private readonly ListenerProvider $listenerProvider)
     {

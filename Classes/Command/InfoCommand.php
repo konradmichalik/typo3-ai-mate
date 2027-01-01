@@ -61,15 +61,15 @@ final class InfoCommand extends AbstractJsonCommand
      * Console commands this package's tools rely on being registered; used to
      * detect whether the profiler CLI is available in this instance.
      */
-    private const PROFILER_ACTIVATE_COMMAND = 'profiler:activate';
+    private const string PROFILER_ACTIVATE_COMMAND = 'profiler:activate';
 
-    private const PROFILER_STATE_FILE = '/var/log/profiler-activation-state.json';
+    private const string PROFILER_STATE_FILE = '/var/log/profiler-activation-state.json';
 
     /**
      * Packages an assistant needs the installed version of to reason about
      * compatibility. Deliberately curated, not the full dependency tree.
      */
-    private const RELEVANT_PACKAGES = [
+    private const array RELEVANT_PACKAGES = [
         'konradmichalik/typo3-ai-mate',
         'konradmichalik/typo3-request-profiler',
         'symfony/ai-mate',

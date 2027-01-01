@@ -37,7 +37,7 @@ use function count;
 )]
 final class DeprecationsCommand extends AbstractJsonCommand
 {
-    private const CHANNEL = 'TYPO3.CMS.deprecations';
+    private const string CHANNEL = 'TYPO3.CMS.deprecations';
 
     private readonly LogsCommand $logSearch;
 

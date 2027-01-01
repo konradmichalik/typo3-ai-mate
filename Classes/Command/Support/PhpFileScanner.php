@@ -34,7 +34,7 @@ use function explode;
 final readonly class PhpFileScanner
 {
     // TYPO3 14.3.11 moved the core visitors into the Visitor sub-namespace.
-    private const VISITOR_NAMESPACES = [
+    private const array VISITOR_NAMESPACES = [
         'TYPO3\\CMS\\Install\\ExtensionScanner\\Php\\Visitor\\',
         'TYPO3\\CMS\\Install\\ExtensionScanner\\Php\\',
     ];
@@ -56,7 +56,7 @@ final readonly class PhpFileScanner
         // pipeline so one unparseable/problematic file is skipped rather than
         // aborting the entire scan.
         try {
-            $statements = (new ParserFactory())->createForVersion(PhpVersion::fromComponents(8, 2))->parse($code);
+            $statements = (new ParserFactory())->createForVersion(PhpVersion::fromComponents(8, 3))->parse($code);
             if (null === $statements) {
                 // The throwing error handler never yields null.
                 // @codeCoverageIgnoreStart

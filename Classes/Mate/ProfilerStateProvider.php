@@ -40,16 +40,16 @@ use function sprintf;
  */
 final readonly class ProfilerStateProvider
 {
-    private const ACTIVATE_COMMAND = 'profiler:activate';
-    private const DEACTIVATE_COMMAND = 'profiler:deactivate';
-    private const STATE_FILE = '/var/log/profiler-activation-state.json';
+    private const string ACTIVATE_COMMAND = 'profiler:activate';
+    private const string DEACTIVATE_COMMAND = 'profiler:deactivate';
+    private const string STATE_FILE = '/var/log/profiler-activation-state.json';
 
     /**
      * Stricter than the profiler's own 7-day limit: profiling every request is
      * expensive, and an agent that enables it should not be able to leave it on
      * beyond the session it is debugging.
      */
-    private const MAX_DURATION_SECONDS = 3600;
+    private const int MAX_DURATION_SECONDS = 3600;
 
     public function __construct(
         private Typo3CliRunner $runner,

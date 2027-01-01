@@ -56,8 +56,8 @@ use function usort;
 )]
 final class ChangelogSearchCommand extends AbstractJsonCommand
 {
-    private const DEFAULT_LIMIT = 10;
-    private const MAX_LIMIT = 30;
+    private const int DEFAULT_LIMIT = 10;
+    private const int MAX_LIMIT = 30;
 
     /**
      * @param string $changelogPath overrides the changelog root (normally resolved

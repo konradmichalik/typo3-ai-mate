@@ -34,7 +34,7 @@ use function is_string;
  */
 final class ConfigRedactor
 {
-    private const MASK = '[redacted]';
+    private const string MASK = '[redacted]';
 
     public static function redact(mixed $value): mixed
     {

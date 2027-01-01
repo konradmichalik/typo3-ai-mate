@@ -30,7 +30,7 @@ final class ListInputTest extends TestCase
     /**
      * @var list<string>
      */
-    private const REGISTERED = [
+    private const array REGISTERED = [
         'actions-add',
         'actions-edit',
         'actions-delete',

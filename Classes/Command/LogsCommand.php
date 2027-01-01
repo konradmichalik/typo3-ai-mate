@@ -37,7 +37,7 @@ final class LogsCommand extends AbstractJsonCommand
      * PSR-3 severity order: lower number = more severe. A --level filter keeps
      * entries at or above the given severity.
      */
-    private const SEVERITY = [
+    private const array SEVERITY = [
         'EMERGENCY' => 0,
         'ALERT' => 1,
         'CRITICAL' => 2,
@@ -53,13 +53,13 @@ final class LogsCommand extends AbstractJsonCommand
      * into the log *message* itself (tens of kB per entry), which deduplication
      * alone does not bound. Cap the message body so summaries stay token-cheap.
      */
-    private const MESSAGE_LIMIT = 2000;
+    private const int MESSAGE_LIMIT = 2000;
 
     /**
      * A file mtime can lag behind the TYPO3 clock (host and container clock skew),
      * the per-entry filter still cuts exactly at the bound.
      */
-    private const MTIME_SLACK_SECONDS = 3600;
+    private const int MTIME_SLACK_SECONDS = 3600;
 
     private readonly LogFileReader $reader;
 

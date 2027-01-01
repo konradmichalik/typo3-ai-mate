@@ -26,8 +26,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
  */
 final class OverridesCommandTest extends FunctionalTestCase
 {
-    private const ORIGINAL = 'TYPO3\CMS\Core\Utility\File\BasicFileUtility';
-    private const REPLACEMENT = 'KonradMichalik\OverridesFixture\Xclass\BasicFileUtility';
+    private const string ORIGINAL = 'TYPO3\CMS\Core\Utility\File\BasicFileUtility';
+    private const string REPLACEMENT = 'KonradMichalik\OverridesFixture\Xclass\BasicFileUtility';
 
     protected bool $initializeDatabase = false;
 

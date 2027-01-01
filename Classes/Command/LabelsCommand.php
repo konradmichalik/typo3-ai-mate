@@ -45,13 +45,13 @@ use function strlen;
 )]
 final class LabelsCommand extends AbstractJsonCommand
 {
-    private const VALUE_LENGTH = 200;
+    private const int VALUE_LENGTH = 200;
 
     /**
      * The folders core's v14 LabelFileResolver searches recursively for label
      * files; v13 has no such listing, so both majors use the same folders.
      */
-    private const LABEL_DIRECTORIES = [
+    private const array LABEL_DIRECTORIES = [
         'Resources/Private/Language',
         'Configuration/Sets',
     ];

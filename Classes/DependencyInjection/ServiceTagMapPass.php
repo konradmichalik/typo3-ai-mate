@@ -35,7 +35,7 @@ use function usort;
  */
 final class ServiceTagMapPass implements CompilerPassInterface
 {
-    private const EXCLUDED_TAG = 'container.excluded';
+    private const string EXCLUDED_TAG = 'container.excluded';
 
     public function process(ContainerBuilder $container): void
     {

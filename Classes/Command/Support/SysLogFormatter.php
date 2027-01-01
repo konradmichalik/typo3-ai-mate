@@ -33,12 +33,12 @@ final readonly class SysLogFormatter
 {
     use LogDataTrait;
 
-    private const DETAILS_LIMIT = 2000;
+    private const int DETAILS_LIMIT = 2000;
 
     /**
      * Values of `TYPO3\CMS\Core\SysLog\Type`.
      */
-    private const TYPES = [
+    private const array TYPES = [
         1 => SysLogType::Db,
         2 => SysLogType::File,
         3 => SysLogType::Cache,
@@ -53,7 +53,7 @@ final readonly class SysLogFormatter
      * Values of `TYPO3\CMS\Core\SysLog\Action\Database` and `...\Action\File`,
      * the two types whose failures this tool exists for.
      */
-    private const ACTIONS = [
+    private const array ACTIONS = [
         1 => [1 => 'insert', 2 => 'update', 3 => 'delete', 4 => 'move', 5 => 'check', 6 => 'localize', 7 => 'versionize', 8 => 'publish', 9 => 'discard'],
         2 => [1 => 'upload', 2 => 'copy', 3 => 'move', 4 => 'delete', 5 => 'rename', 6 => 'newFolder', 7 => 'unzip', 8 => 'newFile', 9 => 'edit'],
     ];
@@ -61,13 +61,13 @@ final readonly class SysLogFormatter
     /**
      * Values of `TYPO3\CMS\Core\SysLog\Error`.
      */
-    private const ERRORS = [0 => 'message', 1 => 'userError', 2 => 'systemError', 3 => 'securityNotice', 4 => 'warning'];
+    private const array ERRORS = [0 => 'message', 1 => 'userError', 2 => 'systemError', 3 => 'securityNotice', 4 => 'warning'];
 
     /**
      * Rows whose log data names a person: login events carry the user name, and
      * a be_users/fe_users record's label is its user name.
      */
-    private const IDENTITY_TABLES = ['be_users', 'fe_users'];
+    private const array IDENTITY_TABLES = ['be_users', 'fe_users'];
 
     public function typeId(string $name): ?int
     {

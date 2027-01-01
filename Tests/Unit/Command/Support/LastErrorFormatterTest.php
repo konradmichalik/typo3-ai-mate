@@ -27,7 +27,7 @@ use function sprintf;
  */
 final class LastErrorFormatterTest extends TestCase
 {
-    private const TRACE = "#0 /var/www/Classes/Bar.php(7): Foo->run()\n#1 {main}";
+    private const string TRACE = "#0 /var/www/Classes/Bar.php(7): Foo->run()\n#1 {main}";
 
     #[Test]
     public function extractsExceptionClassCodeFileAndLine(): void

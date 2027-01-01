@@ -56,7 +56,7 @@ use function sprintf;
 )]
 final class ServiceDetailCommand extends AbstractJsonCommand
 {
-    private const MAX_SERVICES = 200;
+    private const int MAX_SERVICES = 200;
 
     public function __construct(
         private readonly ContainerInterface $container,

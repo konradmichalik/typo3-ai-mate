@@ -41,15 +41,15 @@ use function sprintf;
 )]
 final class RecordsCommand extends AbstractJsonCommand
 {
-    private const DEFAULT_LIMIT = 25;
-    private const MAX_LIMIT = 100;
-    private const VALUE_LIMIT = 200;
+    private const int DEFAULT_LIMIT = 25;
+    private const int MAX_LIMIT = 100;
+    private const int VALUE_LIMIT = 200;
 
     /**
      * Columns kept even when their value is empty: `pid: 0` means a root-level
      * record, which is an answer rather than a default.
      */
-    private const IDENTITY_COLUMNS = ['uid', 'pid'];
+    private const array IDENTITY_COLUMNS = ['uid', 'pid'];
 
     public function __construct(private readonly ConnectionPool $connectionPool)
     {

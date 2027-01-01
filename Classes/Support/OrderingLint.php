@@ -38,11 +38,11 @@ use function trim;
  */
 final class OrderingLint
 {
-    private const RELATIONS = ['before', 'after'];
+    private const array RELATIONS = ['before', 'after'];
 
-    private const NO_MATCH = 'no-match';
+    private const string NO_MATCH = 'no-match';
 
-    private const NOT_A_LIST = 'not-a-list';
+    private const string NOT_A_LIST = 'not-a-list';
 
     /**
      * @param array<array-key, mixed> $stacks stack => middleware identifier => raw configuration

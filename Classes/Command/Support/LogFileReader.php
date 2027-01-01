@@ -29,7 +29,7 @@ final class LogFileReader
      * Only the last megabyte of each log file is read. Dev logs grow to hundreds
      * of MB, and the newest entries, which every log tool is after, sit at the end.
      */
-    private const TAIL_WINDOW_BYTES = 1048576;
+    private const int TAIL_WINDOW_BYTES = 1048576;
 
     /**
      * Hard memory guard while accumulating a single entry's trace during parsing.
@@ -37,7 +37,7 @@ final class LogFileReader
      * memory in full before the display trace-limit ever applies. 64 KiB keeps
      * far more than the default output trace-limit while bounding worst-case RAM.
      */
-    private const TRACE_ACCUMULATION_LIMIT = 65536;
+    private const int TRACE_ACCUMULATION_LIMIT = 65536;
 
     /**
      * Parse the tail window of one log file. When the file is larger than the
