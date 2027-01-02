@@ -27,7 +27,7 @@ use function in_array;
  */
 final readonly class ScanResultFormatter
 {
-    private const MAX_MATCHES = 200;
+    private const int MAX_MATCHES = 200;
 
     /**
      * @param array<string, mixed> $result

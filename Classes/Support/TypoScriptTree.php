@@ -33,16 +33,16 @@ use function str_contains;
  */
 final class TypoScriptTree
 {
-    private const PREVIEW_LIMIT = 80;
+    private const int PREVIEW_LIMIT = 80;
 
     /**
      * Cap for the sibling list a miss reports. A branch like tt_content carries
      * one key per record type, and the point is to orient the caller, not to
      * dump the branch it did not ask for.
      */
-    private const SIBLING_LIMIT = 40;
+    private const int SIBLING_LIMIT = 40;
 
-    private const MASK = '***';
+    private const string MASK = '***';
 
     /**
      * Core properties that {@see KeyPolicy} flags by their "key" suffix, mapped to the parent name or
@@ -50,9 +50,9 @@ final class TypoScriptTree
      * so an extension's `settings.cache.key` value stays masked. Below a parent confirmed by its type,
      * or a `cache` with another stdWrap cache property, their value stays readable too.
      */
-    private const STRUCTURAL_OBJECTS = ['key' => ['CASE', 'cache'], 'returnKey' => ['split'], 'layoutKey' => ['IMAGE']];
+    private const array STRUCTURAL_OBJECTS = ['key' => ['CASE', 'cache'], 'returnKey' => ['split'], 'layoutKey' => ['IMAGE']];
 
-    private const STDWRAP_CACHE_PROPERTIES = ['lifetime', 'lifetime.', 'tags', 'tags.'];
+    private const array STDWRAP_CACHE_PROPERTIES = ['lifetime', 'lifetime.', 'tags', 'tags.'];
 
     /**
      * A shallow, top-level overview of a resolved tree: each key mapped to a

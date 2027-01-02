@@ -39,27 +39,27 @@ use function count;
 )]
 final class SysLogCommand extends AbstractJsonCommand
 {
-    private const TABLE = 'sys_log';
-    private const DEFAULT_LIMIT = 50;
-    private const MAX_LIMIT = 200;
+    private const string TABLE = 'sys_log';
+    private const int DEFAULT_LIMIT = 50;
+    private const int MAX_LIMIT = 200;
 
     /**
      * Newest rows read for deduplication. sys_log grows without bound on a busy
      * installation, so older rows beyond this are counted but not grouped.
      */
-    private const SCAN_LIMIT = 1000;
+    private const int SCAN_LIMIT = 1000;
 
     /**
      * The only columns ever selected. userid, IP, workspace and the PSR-3 data
      * stay in the database.
      */
-    private const COLUMNS = ['tstamp', 'type', 'action', 'error', 'tablename', 'recuid', 'event_pid', 'details', 'log_data', 'level', 'component', 'request_id', 'message'];
+    private const array COLUMNS = ['tstamp', 'type', 'action', 'error', 'tablename', 'recuid', 'event_pid', 'details', 'log_data', 'level', 'component', 'request_id', 'message'];
 
     /**
      * PSR-3 levels the DatabaseWriter stores that count as an error, next to
      * the legacy error column.
      */
-    private const ERROR_LEVELS = ['error', 'critical', 'alert', 'emergency'];
+    private const array ERROR_LEVELS = ['error', 'critical', 'alert', 'emergency'];
 
     private readonly SysLogFormatter $formatter;
 

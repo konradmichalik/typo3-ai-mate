@@ -33,12 +33,12 @@ final class ToolClusterGate
      * The profiler tool that turns the cluster on: without profiles there is
      * nothing to read yet, but there is always something to switch on.
      */
-    public const PROFILER_ENTRY_TOOL = 'typo3-profiler-start';
+    public const string PROFILER_ENTRY_TOOL = 'typo3-profiler-start';
 
     /**
      * The logs tool that answers "has anything been logged since?" first.
      */
-    public const LOGS_ENTRY_TOOL = 'typo3-logs-tail';
+    public const string LOGS_ENTRY_TOOL = 'typo3-logs-tail';
 
     /**
      * @return array{registered: bool, reason: string}

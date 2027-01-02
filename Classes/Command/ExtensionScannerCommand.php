@@ -42,8 +42,8 @@ use function sprintf;
 )]
 final class ExtensionScannerCommand extends AbstractJsonCommand
 {
-    private const MATCHER_NAMESPACE = 'TYPO3\\CMS\\Install\\ExtensionScanner\\Php\\Matcher\\';
-    private const CONFIG_DIR = 'EXT:install/Configuration/ExtensionScanner/Php';
+    private const string MATCHER_NAMESPACE = 'TYPO3\\CMS\\Install\\ExtensionScanner\\Php\\Matcher\\';
+    private const string CONFIG_DIR = 'EXT:install/Configuration/ExtensionScanner/Php';
 
     private readonly ScanResultFormatter $formatter;
 

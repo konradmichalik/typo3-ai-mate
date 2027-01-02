@@ -42,9 +42,9 @@ use function trim;
  */
 final readonly class ConfigLayerResolver
 {
-    private const LAYER_DEFAULT = 'default';
-    private const LAYER_SETTINGS = 'settings.php';
-    private const LAYER_BEYOND_SETTINGS = 'beyond-settings-php';
+    private const string LAYER_DEFAULT = 'default';
+    private const string LAYER_SETTINGS = 'settings.php';
+    private const string LAYER_BEYOND_SETTINGS = 'beyond-settings-php';
 
     /**
      * @param array<string, mixed>      $default  TYPO3 core's DefaultConfiguration.php

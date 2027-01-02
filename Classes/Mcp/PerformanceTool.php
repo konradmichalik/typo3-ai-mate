@@ -28,10 +28,10 @@ use function sprintf;
  */
 final readonly class PerformanceTool
 {
-    private const NO_PROFILES = 'No profiles found. Trigger a frontend request in the Development context first.';
-    private const HEADER_FIELDS = ['token', 'url', 'status', 'resource_uri'];
-    private const TRIAGE_FIELDS = ['token', 'url', 'status', 'total_ms', 'query_count', 'resource_uri'];
-    private const TRIAGE_MAX_ENTRIES = 5;
+    private const string NO_PROFILES = 'No profiles found. Trigger a frontend request in the Development context first.';
+    private const array HEADER_FIELDS = ['token', 'url', 'status', 'resource_uri'];
+    private const array TRIAGE_FIELDS = ['token', 'url', 'status', 'total_ms', 'query_count', 'resource_uri'];
+    private const int TRIAGE_MAX_ENTRIES = 5;
 
     public function __construct(private ProfileProvider $profiles) {}
 

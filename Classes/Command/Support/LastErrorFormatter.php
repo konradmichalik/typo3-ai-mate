@@ -39,9 +39,9 @@ use const PHP_INT_MAX;
  */
 final class LastErrorFormatter
 {
-    private const MESSAGE_LIMIT = 2000;
-    private const FRAME_LIMIT = 300;
-    private const FRAME_COUNT = 5;
+    private const int MESSAGE_LIMIT = 2000;
+    private const int FRAME_LIMIT = 300;
+    private const int FRAME_COUNT = 5;
 
     /**
      * @param array<string, mixed> $entry

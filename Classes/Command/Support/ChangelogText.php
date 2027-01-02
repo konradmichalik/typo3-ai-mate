@@ -37,9 +37,9 @@ use function trim;
  */
 final class ChangelogText
 {
-    private const EXCERPT_LENGTH = 400;
-    private const FILENAME_PATTERN = '/^(Breaking|Deprecation|Feature|Important)-(\d+)-/';
-    private const HEADLINE_PATTERN = '/^(?:Breaking|Deprecation|Feature|Important): #\d+ - (.+)$/m';
+    private const int EXCERPT_LENGTH = 400;
+    private const string FILENAME_PATTERN = '/^(Breaking|Deprecation|Feature|Important)-(\d+)-/';
+    private const string HEADLINE_PATTERN = '/^(?:Breaking|Deprecation|Feature|Important): #\d+ - (.+)$/m';
 
     /**
      * @return list<string> lowercased, non-empty search words

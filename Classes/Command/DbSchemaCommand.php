@@ -45,7 +45,7 @@ use function str_contains;
 )]
 final class DbSchemaCommand extends AbstractJsonCommand
 {
-    private const MAX_TABLES = 300;
+    private const int MAX_TABLES = 300;
 
     public function __construct(private readonly ConnectionPool $connectionPool)
     {

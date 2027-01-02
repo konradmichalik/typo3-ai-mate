@@ -25,7 +25,7 @@ use function in_array;
  */
 final class LastErrorSelector
 {
-    private const ERROR_LEVELS = ['ERROR', 'CRITICAL', 'ALERT', 'EMERGENCY'];
+    private const array ERROR_LEVELS = ['ERROR', 'CRITICAL', 'ALERT', 'EMERGENCY'];
 
     /**
      * The newest entry at level error or above. Entries may come from several

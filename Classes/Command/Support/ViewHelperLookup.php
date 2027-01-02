@@ -27,9 +27,9 @@ use function strlen;
  */
 final class ViewHelperLookup
 {
-    private const DESCRIPTION_LENGTH = 200;
+    private const int DESCRIPTION_LENGTH = 200;
 
-    private const CLASS_SUFFIX = 'ViewHelper';
+    private const string CLASS_SUFFIX = 'ViewHelper';
 
     /**
      * Accepts the name as written in a template too, e.g. `<f:link.page />`.

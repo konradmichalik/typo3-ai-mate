@@ -33,7 +33,7 @@ use function strlen;
  */
 final class DeprecationBacktraceProcessor extends AbstractProcessor
 {
-    public const DATA_KEY = 'typo3-ai-mate-origin';
+    public const string DATA_KEY = 'typo3-ai-mate-origin';
 
     public function processLogRecord(LogRecord $logRecord): LogRecord
     {

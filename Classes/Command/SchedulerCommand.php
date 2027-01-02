@@ -49,7 +49,7 @@ final class SchedulerCommand extends AbstractJsonCommand
      * Minutes after which the core assumes a running execution is dead
      * (EXT:scheduler maxLifetime, same default as the core).
      */
-    private const DEFAULT_MAX_LIFETIME = 1440;
+    private const int DEFAULT_MAX_LIFETIME = 1440;
 
     /**
      * @param object|null $taskRepository SchedulerTaskRepository, or null when EXT:scheduler is not installed

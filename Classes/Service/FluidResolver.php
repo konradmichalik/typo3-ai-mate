@@ -30,14 +30,14 @@ use function sprintf;
  */
 final readonly class FluidResolver
 {
-    private const CANDIDATE_LIMIT = 50;
+    private const int CANDIDATE_LIMIT = 50;
 
     /**
      * Depth cap for the view-path walk in {@see viewPathCandidates()}: view
      * configurations live near the top (plugin.tx_x.view, tt_content.x.20.view),
      * a resolved setup tree does not.
      */
-    private const CANDIDATE_DEPTH = 8;
+    private const int CANDIDATE_DEPTH = 8;
 
     public function __construct(private TypoScriptResolver $typoScript) {}
 

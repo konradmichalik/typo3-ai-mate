@@ -31,12 +31,12 @@ final class InstructionsBudgetTest extends TestCase
      * 3.7 kB, the rest are the rules for `unsupported`, `_truncated` and `untrusted_data`), so the
      * limit leaves room for one more table row. Detail belongs in a skill, not here.
      */
-    private const INSTRUCTIONS_BUDGET_BYTES = 6500;
+    private const int INSTRUCTIONS_BUDGET_BYTES = 6500;
 
     /**
      * Clients list every skill description against one shared budget and drop whole entries.
      */
-    private const SKILL_DESCRIPTION_MAX_CHARS = 250;
+    private const int SKILL_DESCRIPTION_MAX_CHARS = 250;
 
     private string $root;
 

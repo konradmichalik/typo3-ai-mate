@@ -26,13 +26,13 @@ final class Redactor
      * A key and its separator, any whitespace around it, so a value on the next
      * line still counts. `::` is a static call in traces. Possessive, so linear.
      */
-    private const KEY = '/(?<![\w.\-])([\w.\-]++)["\']?\]?\s*+(?:=>|=|:(?!:))\s*+/i';
+    private const string KEY = '/(?<![\w.\-])([\w.\-]++)["\']?\]?\s*+(?:=>|=|:(?!:))\s*+/i';
 
     /**
      * The value at the given offset (group 2). A quoted one runs to its closing
      * quote, escapes included, or to the line end.
      */
-    private const VALUE = '/\G(?:string\(\d++\)[ \t]++)?(["\'])?(?:(?:Bearer|Basic)[ \t]+)?((?(1)(?:\\\\.|(?!\1)[^\\\\\r\n])++|[^\s"\'&,;]++))/i';
+    private const string VALUE = '/\G(?:string\(\d++\)[ \t]++)?(["\'])?(?:(?:Bearer|Basic)[ \t]+)?((?(1)(?:\\\\.|(?!\1)[^\\\\\r\n])++|[^\s"\'&,;]++))/i';
 
     /**
      * The credential after an HTTP auth scheme, keeping the scheme. The token
@@ -40,22 +40,22 @@ final class Redactor
      * authentication" stays readable. A purely alphabetic credential after a
      * bare scheme is not caught, one behind `Authorization:` is.
      */
-    private const BEARER = '/\b(Bearer[ \t]+)(?=[A-Za-z0-9\-._~+\/]*[\d.\-_~+\/=])[A-Za-z0-9\-._~+\/]{8,}=*/i';
+    private const string BEARER = '/\b(Bearer[ \t]+)(?=[A-Za-z0-9\-._~+\/]*[\d.\-_~+\/=])[A-Za-z0-9\-._~+\/]{8,}=*/i';
 
-    private const BASIC = '/\b(Basic[ \t]+)(?=[A-Za-z0-9+\/]*[\d+\/=])[A-Za-z0-9+\/]{8,}=*/i';
+    private const string BASIC = '/\b(Basic[ \t]+)(?=[A-Za-z0-9+\/]*[\d+\/=])[A-Za-z0-9+\/]{8,}=*/i';
 
     /**
      * The userinfo of a `scheme://user:pass@host` URL (DSNs, connection URLs).
      */
-    private const URL_USERINFO = '#\b([a-z][a-z0-9+.\-]*://)[^\s/?\#]+@#i';
+    private const string URL_USERINFO = '#\b([a-z][a-z0-9+.\-]*://)[^\s/?\#]+@#i';
 
-    private const EMAIL = '/[\p{L}\p{N}._%+\-]+@[\p{L}\p{N}.\-]+\.[\p{L}]{2,}/u';
+    private const string EMAIL = '/[\p{L}\p{N}._%+\-]+@[\p{L}\p{N}.\-]+\.[\p{L}]{2,}/u';
 
     /**
      * Four dotted octets. Version strings are rarely four-part, so the small
      * over-redaction risk is acceptable for a privacy default.
      */
-    private const IPV4 = '/\b(?:\d{1,3}\.){3}\d{1,3}\b/';
+    private const string IPV4 = '/\b(?:\d{1,3}\.){3}\d{1,3}\b/';
 
     /**
      * Strip personal data and credentials from a free-text string (log message,

@@ -39,7 +39,7 @@ use function array_column;
  */
 final class SchedulerCommandTest extends FunctionalTestCase
 {
-    private const COMMAND = 'typo3-ai-mate:records:query';
+    private const string COMMAND = 'typo3-ai-mate:records:query';
 
     protected array $coreExtensionsToLoad = [
         'install',

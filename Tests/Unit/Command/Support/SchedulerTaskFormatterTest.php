@@ -27,8 +27,8 @@ use function json_encode;
  */
 final class SchedulerTaskFormatterTest extends TestCase
 {
-    private const NOW = 1_800_000_000;
-    private const STALE_AFTER = 86_400;
+    private const int NOW = 1_800_000_000;
+    private const int STALE_AFTER = 86_400;
 
     #[Test]
     public function v14TaskIsMappedToTheCompactListShape(): void

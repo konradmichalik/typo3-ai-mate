@@ -23,7 +23,7 @@ use KonradMichalik\Typo3AiMate\Support\{Cast, Redactor};
  */
 final class LogTrimmer
 {
-    private const MARKER = '…[truncated]';
+    private const string MARKER = '…[truncated]';
 
     /**
      * Redact PII/credentials, then cap the length. Redaction runs first so the

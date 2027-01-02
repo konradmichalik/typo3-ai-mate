@@ -33,14 +33,14 @@ use function is_array;
  */
 final class FlexFormMultiSheetTest extends FunctionalTestCase
 {
-    private const DATA_STRUCTURE = 'FILE:EXT:typo3_ai_mate/Tests/Functional/Fixtures/FlexForms/Listing.xml';
+    private const string DATA_STRUCTURE = 'FILE:EXT:typo3_ai_mate/Tests/Functional/Fixtures/FlexForms/Listing.xml';
 
     /**
      * Three of these are declared by the structure, `settings.limit` is not: it
      * is the renamed field the tool exists to surface, and it sits in the same
      * sheet as its replacement.
      */
-    private const STORED_FLEXFORM = <<<'XML'
+    private const string STORED_FLEXFORM = <<<'XML'
         <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
         <T3FlexForms>
             <data>

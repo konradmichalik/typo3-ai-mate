@@ -37,7 +37,7 @@ This _dev-only_ extension hands the assistant that already-resolved state instea
 ### Requirements
 
 - TYPO3 13.4 LTS & 14.3 LTS
-- PHP 8.2+
+- PHP 8.3+
 - Composer mode
 
 ### Composer

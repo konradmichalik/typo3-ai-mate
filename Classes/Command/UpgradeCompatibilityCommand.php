@@ -42,7 +42,7 @@ use function sprintf;
 )]
 final class UpgradeCompatibilityCommand extends AbstractJsonCommand
 {
-    private const STATUS_ORDER = ['blocking' => 0, 'unknown' => 1, 'compatible' => 2];
+    private const array STATUS_ORDER = ['blocking' => 0, 'unknown' => 1, 'compatible' => 2];
 
     private readonly VersionParser $versionParser;
 

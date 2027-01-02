@@ -36,7 +36,7 @@ return RectorConfig::configure()
         Typo3SetList::GENERAL,
         Typo3LevelSetList::UP_TO_TYPO3_13,
     ])
-    ->withPhpSets(php82: true)
+    ->withPhpSets(php83: true)
     ->withPHPStanConfigs([
         Typo3Option::PHPSTAN_FOR_RECTOR_PATH,
     ])
@@ -44,7 +44,7 @@ return RectorConfig::configure()
         AddVoidReturnTypeWhereNoReturnRector::class,
     ])
     ->withConfiguredRule(ExtEmConfRector::class, [
-        ExtEmConfRector::PHP_VERSION_CONSTRAINT => '8.2.0-8.6.99',
+        ExtEmConfRector::PHP_VERSION_CONSTRAINT => '8.3.0-8.6.99',
         ExtEmConfRector::TYPO3_VERSION_CONSTRAINT => '13.4.0-14.4.99',
         ExtEmConfRector::ADDITIONAL_VALUES_TO_BE_REMOVED => [],
     ])

@@ -33,10 +33,10 @@ use function is_string;
  */
 final class ProfileComparison
 {
-    private const MAX_DIFFERENCES = 5;
-    private const MAX_CONTRIBUTORS = 5;
+    private const int MAX_DIFFERENCES = 5;
+    private const int MAX_CONTRIBUTORS = 5;
 
-    private const METRICS = [
+    private const array METRICS = [
         'timing.total_ms',
         'memory.peak_mb',
         'queries.count',
@@ -51,7 +51,7 @@ final class ProfileComparison
      * The profiler omits these sections on a request where nothing happened,
      * so their absence next to a recorded counterpart means zero, not unknown.
      */
-    private const ZERO_WHEN_ABSENT = ['log', 'http', 'duplicate_queries'];
+    private const array ZERO_WHEN_ABSENT = ['log', 'http', 'duplicate_queries'];
 
     /**
      * @param array<string, mixed> $a

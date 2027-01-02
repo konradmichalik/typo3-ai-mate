@@ -32,7 +32,7 @@ use function is_array;
  */
 final class SchedulerTaskFormatter
 {
-    private const TEXT_LIMIT = 300;
+    private const int TEXT_LIMIT = 300;
 
     /**
      * @param array<mixed> $task  task entry of getGroupedTasks()

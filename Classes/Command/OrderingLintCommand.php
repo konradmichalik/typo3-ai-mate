@@ -43,7 +43,7 @@ use function count;
 )]
 final class OrderingLintCommand extends AbstractJsonCommand
 {
-    private const LISTENER_TAG = 'event.listener';
+    private const string LISTENER_TAG = 'event.listener';
 
     public function __construct(
         private readonly ContainerInterface $container,
